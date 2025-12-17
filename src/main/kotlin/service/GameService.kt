@@ -1,6 +1,16 @@
 package service
+import entity.*
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.decodeFromString
 
 class GameService(private val rootService: RootService) : AbstractRefreshingService() {
+
+
+    val allCards = loadAllCards()
+
+    val regionCardsStack = createRegionCardsStack(allCards)
+    val sanctuaryCardsStack = createSanctuaryCardsStack(allCards)
+
     /**
      * Initializes and starts a new Faraway game or loads an existing saved one.
      * This method handles these processes:
@@ -31,9 +41,9 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      *  - the table is initialized correctly.
      *  - current player is set to the first player.
      */
-    fun startGame(gameVariant: boolean, gameMode: boolean, players: List<Player>, loadedGameState: Faraway? = null): Faraway {
-        return null // replace with valid code
-    }
+    //   fun startGame(gameVariant: boolean, gameMode: boolean, players: List<Player>, loadedGameState: Faraway? = null): Faraway {
+    //     return null // replace with valid code
+    // }
 
     /**
      * Adds a player to the game. Initializes a new player with their name and type (human or bot). For bot players,
@@ -58,9 +68,9 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      *  - player's collected cards are initialized as empty lists.
      *  - if the player is a not a bot, isBot is set to null.
      */
-    fun addPlayer(isBot: Bot?, playerName: String): Player {
-        return null // replace with valid code
-    }
+    //  fun addPlayer(isBot: Bot?, playerName: String): Player {
+    //    return null // replace with valid code
+    // }
 
     /**
      * Calculates the points of all the players and prepares the results for the display on the UI.
@@ -80,16 +90,16 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      *  - each player in the returned Faraway state has their points updated with final calculated score
      *  - the winner can be determined from the updated player points
      */
-    fun showResults(gameState: Faraway) : Faraway {
-        return null // replace with valid code
-    }
+    // fun showResults(gameState: Faraway) : Faraway {
+    //    return null // replace with valid code
+    // }
 
     /**
      * Saves the current [GameState] of the game, if it exists.
      *
      * @throws IllegalArgumentException if there is no active game to save
      */
-    fun saveGame() {}
+    fun saveGame(path: String) {}
 
     /**
      * Attempts to read [GameState] data from a given file path.
@@ -99,4 +109,33 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * @throws java.util.IllegalFormatException if the file at the given path has the wrong format
      */
     fun loadGame(path: String) {}
+
+
+    fun loadAllCards(): List<Card> {
+        val inputStream = Thread.currentThread()
+            .contextClassLoader
+            .getResourceAsStream("faraway_cards.json")
+
+        val jsonText = requireNotNull(inputStream) {
+            "faraway_cards.json not found in resources"
+        }.bufferedReader().use { it.readText() }
+
+        return Json.decodeFromString(jsonText)
+    }
+
+
+    fun createRegionCardsStack(allCards: List<Card>): MutableList<Card> {
+        return allCards
+            .filter { !it.sanctuary }
+            .shuffled()
+            .toMutableList()
+    }
+
+    fun createSanctuaryCardsStack(allCards: List<Card>): MutableList<Card> {
+        return allCards
+            .filter { it.sanctuary }
+            .shuffled()
+            .toMutableList()
+    }
+
 }

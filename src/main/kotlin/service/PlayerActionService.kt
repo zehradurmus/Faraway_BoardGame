@@ -1,5 +1,5 @@
 package service
-
+ import entity.*
 class PlayerActionService(private val rootService: RootService) : AbstractRefreshingService() {
     /**
      * Goes one step back in the game by restoring the last saved state
@@ -67,7 +67,11 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * @throws IllegalArgumentException If `sanctuaryCard` is null.
      *
      */
-    fun findSanctuaryCards(sanctuaryCard: Card){}
+    fun findSanctuaryCards(sanctuaryCard: Card){
+     if (!sanctuaryCard.sanctuary) {
+        throw IllegalArgumentException("not a sanctuary card")
+    }
+}
 
     /**
      * Allows the player to select and play a region card form their hand. The played card is then the next region the
@@ -90,5 +94,8 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * @throws IllegalStateException If the GameState is not `ACTIVE`.
      * @throws IllegalArgumentException If `regionCard` is not in the player's hand/null.
      */
-    fun playRegionCards(regionCard: Card) {}
+   fun playRegionCards(regionCard: Card) {
+   if (regionCard.sanctuary) {
+    throw IllegalArgumentException("not a region card") }
+   }
 }
