@@ -2,7 +2,11 @@ package service
 import entity.*
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.decodeFromString
+import java.io.File
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
 
+@Serializable
 class GameService(private val rootService: RootService) : AbstractRefreshingService() {
 
 
@@ -99,7 +103,28 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      *
      * @throws IllegalArgumentException if there is no active game to save
      */
-    fun saveGame(path: String) {}
+    // I should change docs
+    fun saveGame(fileName: String) {
+        val game = rootService.currentGame
+        checkNotNull(game){
+            throw IllegalStateException("no active game exists")
+        }
+        val path = "src/main/resources"
+        val dir = File(path)
+        val jsonFormat = Json.encodeToString(game)
+        val file = File("${path}/${fileName}")
+        if(checkNotNull(dir.listFiles()).size>=5 && !file.exists()){
+            throw IllegalArgumentException("user can save up to 5 files")
+        }
+        if(file.exists()){
+            println("SAVING AN EXISTING FILE")
+            file.writeText(jsonFormat) }
+        else{
+            println("SAVING A NEW FILE")
+            file.createNewFile()
+            file.writeText(jsonFormat)
+        }
+    }
 
     /**
      * Attempts to read [GameState] data from a given file path.
@@ -108,7 +133,17 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * @throws IllegalArgumentException if no valid path is given
      * @throws java.util.IllegalFormatException if the file at the given path has the wrong format
      */
-    fun loadGame(path: String) {}
+
+    // I should change docs
+    fun loadGame(fileName: String) {
+        val path = "src/main/resources"
+        val file = File("${path}/${fileName}")
+        if(!file.exists()){
+            throw IllegalArgumentException("file does not exist")
+        }
+        val savedGame = Json.decodeFromString<Faraway>(file.readText())
+        rootService.currentGame = savedGame
+    }
 
 
     fun loadAllCards(): List<Card> {

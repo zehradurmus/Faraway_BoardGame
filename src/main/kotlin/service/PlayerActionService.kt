@@ -1,5 +1,8 @@
 package service
  import entity.*
+ import kotlinx.serialization.Serializable
+
+@Serializable
 class PlayerActionService(private val rootService: RootService) : AbstractRefreshingService() {
     /**
      * Goes one step back in the game by restoring the last saved state
