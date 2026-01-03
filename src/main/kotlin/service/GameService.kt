@@ -6,6 +6,7 @@ import java.io.File
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 
+
 @Serializable
 class GameService(private val rootService: RootService) : AbstractRefreshingService() {
 
@@ -76,27 +77,183 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
     //    return null // replace with valid code
     // }
 
+
     /**
-     * Calculates the points of all the players and prepares the results for the display on the UI.
-     * This method is called at the end of the game to perform final scoring. It calculates the players'
-     * region cards from right to left, checking the requirements using the collected symbols and determines the winner.
+     * Calculates the final scores for all players at the end of the game.
      *
-     * @param gameState the final Faraway game state after the last round (8) is completed.
-     *
-     * @return Faraway The updated game state with final scores calculated for all players
-     *
-     * @throws IllegalStateException if the game is not in round 8 and has not ended yet.
-     *
-     * Preconditions:
-     *  - round must be equal to 8.
-     *  - players must have played 8 region cards.
-     * Postconditions:
-     *  - each player in the returned Faraway state has their points updated with final calculated score
-     *  - the winner can be determined from the updated player points
+     * @param gameState The final state of the game, which must be in the last round.
+     * @return A list of [Pair] objects containing the player's name and their total score.
+     * @throws IllegalStateException If the method is called before the game reaches round 8.
      */
-    // fun showResults(gameState: Faraway) : Faraway {
-    //    return null // replace with valid code
-    // }
+    fun showResults(gameState: GameState): List<Pair<String, Int>> {
+        //Ensuring the game has reached the last round
+        check(gameState.round == 8) { "Game must be in round 8 to show results" }
+
+        //Calculate score for every player and add it to the list
+        val results =  gameState.playerList.map { player ->
+            //create pairs for each player. (player.name, score)
+            player.name to calculatePlayerScore(player)
+        }
+        //determine the winner with a helper method
+        val winner = determineWinner(results,gameState)
+        println("The winner is ${winner.first} with ${winner.second} points!")
+        return results //everybody's scores are returned for UI
+    }
+
+    /**
+     * Calculates the total score for an individual player.
+     *
+     * 1. Initialize a pool with all symbols from the player's Sanctuary cards.
+     * 2. Iterate through region cards in reverse order.
+     * 3. For each region card, add its symbols to the pool and check if the card's quest prerequisites are met.
+     * 4. If met, calculate points based on the visible region cards.
+     * 5. Finally, calculate scores for Sanctuary cards.
+     *
+     * @param player The player whose score is being calculated.
+     * @return The total fame points for the player.
+     */
+    private fun calculatePlayerScore(player: Player): Int {
+        var totalScore = 0
+
+        //the collected symbols from sanctuary cards are collected in a pool
+        var mineral  = player.playerSanctuaryCards.sumOf { it.wonders.mineral }
+        var animal = player.playerSanctuaryCards.sumOf { it.wonders.animal }
+        var plant = player.playerSanctuaryCards.sumOf { it.wonders.plant }
+
+        //the revealed cards are added to a list to ensure tracking
+        val visibleCards = mutableListOf<Card>()
+        visibleCards.addAll(player.playerSanctuaryCards)
+
+        //process region card from right to left
+        player.playerRegionCards.reversed().forEach { card ->
+            visibleCards.add(card) //add the corresponding card to the revealed list
+            //add the symbols on the visible card to the collected symbols
+            mineral += card.wonders.mineral
+            animal += card.wonders.animal
+            plant += card.wonders.plant
+
+            //not every card has a quest so this block will not work for cards with no quests, it will only calculate the ones with quests.
+            card.quest?.let { quest ->
+                //identify cards with no prerequisites
+                val hasNoRequirements = quest.prerequisites.mineral == 0 && quest.prerequisites.animal == 0 && quest.prerequisites.plant == 0
+
+                //if the collected symbols satisfy the prerequisites or there are no prerequisites at all, update the score
+                if (hasNoRequirements || (mineral >= quest.prerequisites.mineral &&
+                            animal >= quest.prerequisites.animal &&
+                            plant >= quest.prerequisites.plant)) {
+                    totalScore += calculateFameByQuestType(quest, visibleCards)
+                }
+            }
+        }
+
+        //the same scoring will be done with sanctuary cards. (sanctuary cards have no prerequisites)
+        player.playerSanctuaryCards.reversed().forEach { sCard ->
+            sCard.quest?.let { quest ->
+                totalScore += calculateFameByQuestType(quest, visibleCards)
+            }
+        }
+        return totalScore //after each card is scored, the total score will be returned for each player.
+    }
+
+    /**
+     * Calculates the fame points for the quests based on the visible cards of the player.
+     *
+     * @param quest The quest containing the fame score.
+     * @param currentlyVisible The list of cards (Sanctuary + Region cards processed so far) used for calculations.
+     * @return The total fame earned from this specific quest.
+     */
+    private fun calculateFameByQuestType(quest: Quest, currentlyVisible: List<Card>): Int {
+        //if there is no specific quest, just add fame value.
+        if (quest.types.isEmpty()) return quest.fame
+
+        var fameSum = 0
+
+        //for each quest type a different score needs to be added. For example if the quest includes night, the number of the
+        //night cards which are currently visible will be counted and multiplied with the fame score.
+        quest.types.forEach { type ->
+            fameSum += when (type) {
+                QuestType.NIGHT -> currentlyVisible.count { it.time.night } * quest.fame
+                QuestType.CLUE -> currentlyVisible.count { it.clue } * quest.fame
+                QuestType.BIOMEBLUE -> currentlyVisible.count { it.biome == Biome.BLUE } * quest.fame
+                QuestType.BIOMEGREEN -> currentlyVisible.count { it.biome == Biome.GREEN } * quest.fame
+                QuestType.BIOMERED -> currentlyVisible.count { it.biome == Biome.RED } * quest.fame
+                QuestType.BIOMEYELLOW -> currentlyVisible.count { it.biome == Biome.YELLOW } * quest.fame
+                QuestType.WONDERSMINERAL -> currentlyVisible.sumOf { it.wonders.mineral } * quest.fame
+                QuestType.WONDERSANIMAL -> currentlyVisible.sumOf { it.wonders.animal } * quest.fame
+                QuestType.WONDERSPLANT -> currentlyVisible.sumOf { it.wonders.plant } * quest.fame
+                QuestType.BIOMEALL -> if (checkBiomeAll(currentlyVisible)) quest.fame else 0
+                QuestType.BIOMEYELLOWGREEN -> (currentlyVisible.count { it.biome == Biome.YELLOW } + currentlyVisible.count{ it.biome == Biome.GREEN }) * quest.fame
+                QuestType.BIOMEYELLOWBLUE ->  (currentlyVisible.count { it.biome == Biome.YELLOW } + currentlyVisible.count{ it.biome == Biome.BLUE }) * quest.fame
+                QuestType.BIOMEYELLOWRED ->  (currentlyVisible.count { it.biome == Biome.YELLOW } + currentlyVisible.count{ it.biome == Biome.RED }) * quest.fame
+                QuestType.BIOMENONE -> currentlyVisible.count { it.biome == Biome.NONE } * quest.fame
+                QuestType.WONDERTRIPLESET -> {
+                    //there needs to be a triple set of the three wonders. That's why the all of them are counted and minimum value
+                    //is taken in order to ensure the triple set.
+                    val mineral = currentlyVisible.sumOf { it.wonders.mineral }
+                    val animal = currentlyVisible.sumOf { it.wonders.animal }
+                    val plant = currentlyVisible.sumOf { it.wonders.plant }
+                    minOf(mineral, animal, plant) * quest.fame
+                }
+            }
+        }
+        return fameSum
+    }
+
+    /**
+     * Checks if the provided list of cards contains at least one of each main biome (Blue, Green, Red, Yellow).
+     *
+     * @param checkAllBiomes The list of cards to check.
+     * @return True if all four primary biomes are present, false otherwise.
+     */
+    private fun checkBiomeAll(checkAllBiomes: List<Card>): Boolean {
+        val playerBiomes = mutableSetOf<Biome>() //create a set of biomes to eliminate duplicates
+
+        for (card in checkAllBiomes) { //add every biome of the player's cards to the set
+            playerBiomes.add(card.biome)
+        }
+        val requiredBiomes = setOf(Biome.BLUE, Biome.GREEN, Biome.RED, Biome.YELLOW) //the set needs to include all 4 biomes.
+        return playerBiomes.containsAll(requiredBiomes) //check if the player has all required biomes in their acquired biomes.
+    }
+    /**
+     * Determines the winner of the game based on the highest fame score.
+     * If there is a tie, the player with the lowest total exploration
+     * time is declared the winner.
+     *
+     * @param results The calculated scores for each player
+     * @param gameState The current state of the game, used to retrieve player data.
+     * @return A [Pair] containing the winning player's name and their total fame score.
+     * @throws IllegalStateException if the results list is empty.
+     */
+    private fun determineWinner(results: List<Pair<String,Int>>, gameState: GameState): Pair<String, Int> {
+        //pinpoint the maximum scores (it.second refers to Int (score of the player)
+        val maxScore = results.maxOf { it.second }
+        //filter the maximum scores in the case of multiplicity
+        val topPlayers = results.filter { it.second == maxScore }
+
+        //if there is only one max score, return it as such.
+        if (topPlayers.size == 1) return topPlayers.first()
+
+        //if there is indeed more than 1 max score, return the one with the min. exploration time using a helper method
+        return topPlayers.minBy { calculateTotalTime(it.first, gameState) }
+    }
+
+    /**
+     * Calculates the total exploration time for a specific player to resolve ties.
+     *
+     * @param playerName The name of the player to look up.
+     * @param gameState The current game state containing the player list.
+     * @return The time for the player's region cards.
+     */
+    private fun calculateTotalTime(playerName: String, gameState: GameState): Int {
+        //find the first player that matches the corresponding name delivered by the previous method
+        val player = gameState.playerList.first { it.name == playerName }
+
+        //calculate the exploration time of the region cards
+        return player.playerRegionCards.sumOf { it.id }
+    }
+}
+
+
 
     /**
      * Saves the current [GameState] of the game, if it exists.

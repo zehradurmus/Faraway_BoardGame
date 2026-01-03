@@ -5,14 +5,20 @@ import kotlinx.serialization.Serializable
 @Serializable
 
 enum class QuestType {
-    clue,
-    night,
-    wondersAnimal,
-    wondersMineral,
-    wondersPlant,
-    biomeBlue,
-    biomeGreen,
-    biomeYellow,
-    biomeRed,
-    biomeAll
+    CLUE,
+    NIGHT,
+    WONDERSANIMAL,
+    WONDERSMINERAL,
+    WONDERSPLANT,
+    BIOMEBLUE,
+    BIOMEGREEN,
+    BIOMEYELLOW,
+    BIOMERED,
+    BIOMEALL,
+    BIOMEYELLOWGREEN,
+    BIOMEYELLOWBLUE,
+    BIOMEYELLOWRED,
+    BIOMENONE,
+    WONDERTRIPLESET
+
 }
