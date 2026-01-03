@@ -6,7 +6,6 @@ import java.io.File
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 
-
 @Serializable
 class GameService(private val rootService: RootService) : AbstractRefreshingService() {
 
@@ -251,7 +250,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         //calculate the exploration time of the region cards
         return player.playerRegionCards.sumOf { it.id }
     }
-}
+
 
 
 
