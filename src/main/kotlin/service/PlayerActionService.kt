@@ -1,5 +1,6 @@
 package service
- import entity.*
+import entity.*
+
  import kotlinx.serialization.Serializable
 
 @Serializable
@@ -70,11 +71,11 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * @throws IllegalArgumentException If `sanctuaryCard` is null.
      *
      */
-    fun findSanctuaryCards(sanctuaryCard: Card){
-     if (!sanctuaryCard.sanctuary) {
-        throw IllegalArgumentException("not a sanctuary card")
+    fun findSanctuaryCard(sanctuaryCard: Card) {
+        if (!sanctuaryCard.sanctuary) {
+            throw IllegalArgumentException("not a sanctuary card")
+        }
     }
-}
 
     /**
      * Allows the player to select and play a region card form their hand. The played card is then the next region the
@@ -83,22 +84,56 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * @param regionCard the region card picked from the player's hand to be played this turn.
      *
      * Pre-conditions:
-     * The GameState mus be 'ACTIVE'
-     * The chosen card must exist in the player's hand
+     * The GameState must be active.
+     * The selected card must be a valid region card.
+     * The chosen card must exist in the player's hand.
      *
      * Post-conditions:
      * The region card is added to player's 'played cards area' at the rightmost position.
      * The card is removed from the player's hand.
-     * The GameState needs to reflect that the play is able to find a sanctuary if the region card's exploration duration is
-     * higher than the region card played before.
+     * The GameState needs to reflect that the play is able to find a sanctuary if the region card's exploration
+     * duration is higher than the region card played before.
+     * If the game is played offline, the previous game state is stored in the
+     * undo stack and the redo stack is cleared.
      *
      * @returns no value (Unit)
      *
-     * @throws IllegalStateException If the GameState is not `ACTIVE`.
-     * @throws IllegalArgumentException If `regionCard` is not in the player's hand/null.
+     * @throws IllegalStateException If no active game exists.
+     * @throws IllegalArgumentException If the selected card is not a region card or
+     * is not contained in the player's hand.
      */
-   fun playRegionCards(regionCard: Card) {
-   if (regionCard.sanctuary) {
-    throw IllegalArgumentException("not a region card") }
-   }
+    fun playRegionCard(regionCard: Card) {
+        // Access the current game or fail if no game is active
+        val game = rootService.currentGame
+            ?: throw IllegalStateException("No active game.")
+
+        // Access the current game state and the active player
+        val gameState = game.gameState
+        val player = gameState.playerList[gameState.currentPlayer]
+
+        // Check that the selected card is a region card
+        if (regionCard.sanctuary) {
+            throw IllegalArgumentException("Not a region card.")
+        }
+
+        // Check that the card is contained in the player's hand
+        if (!player.handCards.contains(regionCard)) {
+            throw IllegalArgumentException("The selected region card is not in the player's hand.")
+        }
+
+        // Store the current state for undo functionality for offline games
+        if (!gameState.isOnline) {
+            game.undoStack.add(gameState)
+            game.redoStack.clear()
+        }
+
+        // Remove the card from the player's hand and add it to the played region cards
+        player.handCards.remove(regionCard)
+        player.playerRegionCards.add(regionCard)
+
+        // Notify all refreshables
+        onAllRefreshables { refreshAfterPlayRegionCard() }
+    }
+
+
 }

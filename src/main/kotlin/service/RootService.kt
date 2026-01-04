@@ -1,6 +1,7 @@
 package service
 
 import entity.Faraway
+import entity.GameState
 import kotlinx.serialization.Serializable
 
 /**
