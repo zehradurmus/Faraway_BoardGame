@@ -135,5 +135,91 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         onAllRefreshables { refreshAfterPlayRegionCard() }
     }
 
+    /**
+     * Allows the current player to select a region card from the center field.
+     * This action is performed during the end of the exploration phase, after all players have played
+     * their Region card for the round.
+     *
+     * The picked Region card is removed from the table.
+     *
+     * @param regionCard the Region card picked by the current player.
+     *
+     * Pre-conditions:
+     * The GameState mus be 'ACTIVE'
+     * The GameState must not be in the last round (8th round)
+     * The chosen Region card must exist in the center field
+     *
+     * Post-conditions:
+     * The selected Region card is removed from the center field
+     * The selected Region card is added to the current player's hand
+     * The center field contains one less Region card
+     *
+     * @returns no value (Unit)
+     *
+     * @throws IllegalStateException If the GameState is not 'ACTIVE'.
+     * @throws IllegalArgumentException If the selected region card is not available or if the action is attempted
+     * in the last round
+     */
+    fun pickRegionCard(regionCard: Card) {
+        val game= rootService.currentGame?: throw IllegalStateException("No active game.")
+        val gameState= checkNotNull(game.gameState)
+        val player = gameState.playerList[gameState.currentPlayer]
+
+        if(gameState.round ==8 ){
+            throw IllegalArgumentException("Regions cannot be picked during the last round.")
+        }
+        if(!gameState.newRegionsField.contains(regionCard)){
+            throw IllegalArgumentException("The selected region cannot be picked.")
+        }
+
+        gameState.newRegionsField.remove(regionCard)
+        player.handCards.add(regionCard)
+
+        onAllRefreshables { refreshAfterPickRegionCard() }
+    }
+
+    /**
+     * Allows the current player to select one Sanctuary card
+     *
+     * @param sanctuaryCard  chosen by the current player from the selectable sanctuary cards of this round.
+     *
+     * Pre-conditions:
+     * GameState must be 'ACTIVE'
+     * The player must have drawn at least one sanctuary card this round
+     * The chosen sanctuary card must exist in the player's selectable sanctuary cards
+     *
+     * Post-conditions:
+     * The chosen sanctuary card is added to the player's sanctuary area
+     * All other selectable sanctuary cards are moved to the discard pile
+     * The player's selectable sanctuary cards list is cleared
+     *
+     * @returns no value (Unit)
+     *
+     * @throws IllegalStateException If the GameState is not 'ACTIVE'.
+     * @throws IllegalArgumentException If no 'sanctuaryCard' is not available for selection
+     */
+    fun pickSanctuaryCard(sanctuaryCard: Card) {
+        val game = rootService.currentGame?: throw IllegalStateException("No active game.")
+        val gameState= checkNotNull(game.gameState)
+        val player = gameState.playerList[gameState.currentPlayer]
+        val selectableCard = player.selectableSanctuaryCards
+
+
+        if(!selectableCard.contains(sanctuaryCard)){
+            throw IllegalArgumentException("The selected sanctuary cannot be picked.")
+        }
+
+        player.playerSanctuaryCards.add(sanctuaryCard)
+
+        for(card in selectableCard){
+            if(card!= sanctuaryCard){
+                gameState.discardPile.add(card)
+            }
+        }
+        selectableCard.clear()
+
+        onAllRefreshables {refreshAfterPickSanctauryCard() }
+    }
+
 
 }
