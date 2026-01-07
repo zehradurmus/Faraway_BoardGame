@@ -1,5 +1,6 @@
 import gui.SopraApplication
 
+
 /**
  * Main entry point that starts the [SopraApplication]
  *

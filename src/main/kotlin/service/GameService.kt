@@ -1,7 +1,7 @@
 package service
 import entity.*
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.decodeFromString
+
 import java.io.File
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -10,10 +10,8 @@ import kotlinx.serialization.encodeToString
 class GameService(private val rootService: RootService) : AbstractRefreshingService() {
 
 
-    val allCards = loadAllCards()
 
-    val regionCardsStack = createRegionCardsStack(allCards)
-    val sanctuaryCardsStack = createSanctuaryCardsStack(allCards)
+
 
     /**
      * Initializes and starts a new Faraway game or loads an existing saved one.
@@ -25,11 +23,9 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * Initializing player states and starting order.
      * Preparing the piles for region and sanctuary cards.
      *
-     * @param gameVariant The variant of the game. (true for advanced mode with 5 starting cards, false for basic mode with 3 starting cards)
-     * @param gameMode The mode of the game. (true for network mode using BGW net, false for hot-seat mode for local play)
+     * @param advanced The variant of the game. (true for advanced mode with 5 starting cards, false for basic mode with 3 starting cards)
+     * @param isOnline The mode of the game. (true for network mode using BGW net, false for hot-seat mode for local play)
      * @param players The list of players participating in the game. (human or bot with difficulty level)
-     * @param loadedGameState A previously saved game state that the player can continue to play. If it exists,
-     * other parameters need to be ignored and the saved game needs to be recalled.
      *
      * @return Faraway Returns an initialized Faraway game state ready for the first round or the previously saved  one.
      *
@@ -45,9 +41,68 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      *  - the table is initialized correctly.
      *  - current player is set to the first player.
      */
-    //   fun startGame(gameVariant: boolean, gameMode: boolean, players: List<Player>, loadedGameState: Faraway? = null): Faraway {
-    //     return null // replace with valid code
-    // }
+    fun startGame(
+        isOnline: Boolean,
+        advanced: Boolean,
+        random: Boolean,
+        playerNames: MutableList<String>
+    ): Faraway {
+
+        require(playerNames.size in 2..6) { "Player count must be between 2 and 6." }
+
+        val gameState = GameState(
+            currentPlayer = 0,
+            round = 1,
+            isOnline = isOnline,
+            simSpeed = 1,
+            random = random,
+            advanced = advanced
+        )
+
+        val game = Faraway(gameState)
+
+        val allCards = loadAllCards()
+        gameState.regionCardsStack = createRegionCardsStack(allCards)
+        gameState.sanctuaryCardsStack = createSanctuaryCardsStack(allCards)
+
+        gameState.discardPile = mutableListOf()
+        gameState.newRegionsField = mutableListOf()
+
+        val playerList = mutableListOf<Player>()
+
+        for (name in playerNames) {
+            addPlayer(playerList, name)
+        }
+
+        gameState.playerList = playerList
+
+        if (gameState.random) {
+            playerList.shuffle()
+        }
+
+        gameState.currentPlayer = 0
+
+        if (!advanced) {
+            repeat(3) {
+                for (player in gameState.playerList) {
+                    player.handCards.add(gameState.regionCardsStack.removeAt(0))
+                }
+            }
+        } else {
+            repeat(5) {
+                for (player in gameState.playerList) {
+                    player.advancedHandCards.add(gameState.regionCardsStack.removeAt(0))
+                }
+            }
+        }
+
+
+        rootService.currentGame = game
+        onAllRefreshables { refreshAfterStartGame() }
+
+        return game
+
+    }
 
     /**
      * Adds a player to the game. Initializes a new player with their name and type (human or bot). For bot players,
@@ -55,7 +110,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * false for random bot). Human players have isBot set to null. The player starts with empty
      * cards and zero points.
      *
-     * @param isBot The bot configuration if this is a bot player or null for human players
      * @param playerName The name of the player
      *
      * @return Player returns a player object that can be added to the game.
@@ -72,10 +126,21 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      *  - player's collected cards are initialized as empty lists.
      *  - if the player is a not a bot, isBot is set to null.
      */
-    //  fun addPlayer(isBot: Bot?, playerName: String): Player {
-    //    return null // replace with valid code
-    // }
+    private fun addPlayer(
+        players: MutableList<Player>,
+        playerName: String,
 
+    ): MutableList<Player> {
+
+        val player = Player(
+            name = playerName,
+            isHost = false,
+            isBot = false
+        )
+
+        players.add(player)
+        return players
+    }
 
     /**
      * Calculates the final scores for all players at the end of the game.

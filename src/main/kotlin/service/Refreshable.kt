@@ -53,7 +53,11 @@ interface Refreshable {
      * The GUI should update the player's hand and the region card stacks.
      */
     fun refreshAfterPickRegionCard(){}
-
+    /**
+     * Called after a player picks a region card.
+     * The GUI should update the player's hand and the region card stacks.
+     */
+    fun refreshAfterAdvancedCardSelected(){}
     /**
      * Called after the game ends.
      * The GUI should display the final points and the winner.

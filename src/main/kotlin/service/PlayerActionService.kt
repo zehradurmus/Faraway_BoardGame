@@ -250,5 +250,30 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         onAllRefreshables {refreshAfterPickSanctauryCard() }
     }
 
+    fun pickAdvancedHandCards(
+        player: Player,
+        card1: Card,
+        card2: Card,
+        card3: Card
+    ) {
+        val game = requireNotNull(rootService.currentGame)
+        require(
+            player.advancedHandCards.containsAll(listOf(card1, card2, card3)) &&
+                    card1 != card2 && card1 != card3 && card2 != card3
+        ) {
+            "Selected cards must be three different cards from advancedHandCards."
+        }
+        player.handCards.add(card1)
+        player.handCards.add(card2)
+        player.handCards.add(card3)
+        player.advancedHandCards.remove(card1)
+        player.advancedHandCards.remove(card2)
+        player.advancedHandCards.remove(card3)
 
+        //player.advancedHandCards.clear()
+
+        onAllRefreshables {
+            refreshAfterAdvancedCardSelected()
+        }
+    }
 }
