@@ -299,6 +299,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         }
         val savedGame = Json.decodeFromString<Faraway>(file.readText())
         rootService.currentGame = savedGame
+
+        onAllRefreshables { refreshAfterLoadGame() }
     }
 
 

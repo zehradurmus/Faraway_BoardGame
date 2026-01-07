@@ -5,20 +5,33 @@ import entity.*
 
 @Serializable
 class PlayerActionService(private val rootService: RootService) : AbstractRefreshingService() {
+
     /**
      * Goes one step back in the game by restoring the last saved state
      * from the undo stack.
      *
      * - Check if the undo stack is not empty
-     * - Push the current state onto the redo stack
+     * - Push the current gamestate onto the redo stack
      * - Pop the last state from the undo stack
-     * - Restore it as the current game state
-     * - Call refreshAfterUndo()
-     *
+     * - Restore it as the current gamestate
+     * - Load the new current gamestate
      *
      * @throws IllegalStateException If the undo stack is empty.
      */
-    fun undo() {}
+    fun undo() {
+        val game = rootService.currentGame
+            ?: throw IllegalStateException("No active game.")
+
+        if (game.undoStack.isEmpty())
+            throw IllegalStateException("Undo stack is empty")
+
+        game.redoStack.add(game.gameState)
+        game.gameState = game.undoStack.removeLast()
+
+        // Since a undo simply exchanges game states, refreshAfterLoadGame() does effectively the same
+        // as refreshAfterUndo()
+        onAllRefreshables { refreshAfterLoadGame() }
+    }
 
     /**
      * Goes one step forward again if an undo was done before,
@@ -27,13 +40,25 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * - Check if the redo stack is not empty
      * - Push the current state onto the undo stack
      * - Pop the next state from the redo stack
-     * - Restore it as the current game state
-     * - Call refreshAfterRedo()
-     *
+     * - Restore it as the current gamestate
+     * - Load the new current gamestate
      *
      * @throws IllegalStateException If the redo stack is empty.
      */
-    fun redo() {}
+    fun redo() {
+        val game = rootService.currentGame
+            ?: throw IllegalStateException("No active game.")
+
+        if (game.redoStack.isEmpty())
+            throw IllegalStateException("Undo stack is empty")
+
+        game.undoStack.add(game.gameState)
+        game.gameState = game.redoStack.removeLast()
+
+        val gameState = game.gameState
+
+        onAllRefreshables { refreshAfterLoadGame() }
+    }
 
     /**
      * ends the current player's turn.
@@ -161,11 +186,11 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * in the last round
      */
     fun pickRegionCard(regionCard: Card) {
-        val game= rootService.currentGame?: throw IllegalStateException("No active game.")
-        val gameState= checkNotNull(game.gameState)
+        val game = rootService.currentGame?: throw IllegalStateException("No active game.")
+        val gameState = checkNotNull(game.gameState)
         val player = gameState.playerList[gameState.currentPlayer]
 
-        if(gameState.round ==8 ){
+        if(gameState.round >= 8){
             throw IllegalArgumentException("Regions cannot be picked during the last round.")
         }
         if(!gameState.newRegionsField.contains(regionCard)){
@@ -174,6 +199,8 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         gameState.newRegionsField.remove(regionCard)
         player.handCards.add(regionCard)
+
+        game.undoStack.add(game.gameState)
 
         onAllRefreshables { refreshAfterPickRegionCard() }
     }
@@ -217,6 +244,8 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             }
         }
         selectableCard.clear()
+
+        game.undoStack.add(game.gameState)
 
         onAllRefreshables {refreshAfterPickSanctauryCard() }
     }
