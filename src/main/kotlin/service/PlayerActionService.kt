@@ -25,7 +25,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         if (game.undoStack.isEmpty())
             throw IllegalStateException("Undo stack is empty")
 
-        game.redoStack.add(game.gameState)
+        game.redoStack.add(game.gameState.deepCopy())
         game.gameState = game.undoStack.removeLast()
 
         // Since a undo simply exchanges game states, refreshAfterLoadGame() does effectively the same
@@ -52,10 +52,9 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         if (game.redoStack.isEmpty())
             throw IllegalStateException("Undo stack is empty")
 
-        game.undoStack.add(game.gameState)
+        game.undoStack.add(game.gameState.deepCopy())
         game.gameState = game.redoStack.removeLast()
 
-        val gameState = game.gameState
 
         onAllRefreshables { refreshAfterLoadGame() }
     }
@@ -121,7 +120,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         // Store the current state for undo functionality for offline games
         if (!gameState.isOnline) {
-            game.undoStack.add(gameState)
+            game.undoStack.add(game.gameState.deepCopy())
             game.redoStack.clear()
         }
 
@@ -170,14 +169,15 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             throw IllegalArgumentException("The selected region cannot be picked.")
         }
 
+        // Store the current state for undo functionality for offline games
+        if (!gameState.isOnline) {
+            game.undoStack.add(game.gameState.deepCopy())
+            game.redoStack.clear()
+        }
+
         gameState.newRegionsField.remove(regionCard)
         player.handCards.add(regionCard)
 
-        // Store the current state for undo functionality for offline games
-        if (!gameState.isOnline) {
-            game.undoStack.add(gameState)
-            game.redoStack.clear()
-        }
 
         onAllRefreshables { refreshAfterPickRegionCard() }
     }
@@ -213,6 +213,12 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             throw IllegalArgumentException("The selected sanctuary cannot be picked.")
         }
 
+        // Store the current state for undo functionality for offline games
+        if (!gameState.isOnline) {
+            game.undoStack.add(game.gameState.deepCopy())
+            game.redoStack.clear()
+        }
+
         player.playerSanctuaryCards.add(sanctuaryCard)
 
         for(card in selectableCard){
@@ -221,12 +227,6 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             }
         }
         selectableCard.clear()
-
-        // Store the current state for undo functionality for offline games
-        if (!gameState.isOnline) {
-            game.undoStack.add(gameState)
-            game.redoStack.clear()
-        }
 
         onAllRefreshables {refreshAfterPickSanctauryCard() }
     }
