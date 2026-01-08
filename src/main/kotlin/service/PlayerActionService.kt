@@ -76,33 +76,6 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
     fun endTurn() {}
 
     /**
-     *determines if the player discovered a sanctuary after they played a region card and before they select which
-     * sanctuary card to keep during the end of their turn (end of region exploration)
-     *
-     * @param sanctuaryCard card representing a sanctuary that the player finds.
-     *
-     * Pre-conditions:
-     * Last played region card needs to have a higher rank than the previously played region card, which makes the player
-     * eligible to pick a sanctuary card
-     *
-     * Post-conditions:
-     * The drawn sanctuary cards are saved for the player to select later during the game.
-     * No sanctuary card is added to the player's area because the final selection happens later on.
-     * The GameState is updated to reflect the changes.
-     *
-     * @returns no value (Unit)
-     *
-     * @throws IllegalStateException If the player is not eligible to find a sanctuary this turn.
-     * @throws IllegalArgumentException If `sanctuaryCard` is null.
-     *
-     */
-    fun findSanctuaryCard(sanctuaryCard: Card) {
-        if (!sanctuaryCard.sanctuary) {
-            throw IllegalArgumentException("not a sanctuary card")
-        }
-    }
-
-    /**
      * Allows the player to select and play a region card form their hand. The played card is then the next region the
      * exploration and may enable sanctuary discovery depending on its rank (exploration duration)
      *
@@ -200,7 +173,11 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         gameState.newRegionsField.remove(regionCard)
         player.handCards.add(regionCard)
 
-        game.undoStack.add(game.gameState)
+        // Store the current state for undo functionality for offline games
+        if (!gameState.isOnline) {
+            game.undoStack.add(gameState)
+            game.redoStack.clear()
+        }
 
         onAllRefreshables { refreshAfterPickRegionCard() }
     }
@@ -245,7 +222,11 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         }
         selectableCard.clear()
 
-        game.undoStack.add(game.gameState)
+        // Store the current state for undo functionality for offline games
+        if (!gameState.isOnline) {
+            game.undoStack.add(gameState)
+            game.redoStack.clear()
+        }
 
         onAllRefreshables {refreshAfterPickSanctauryCard() }
     }
