@@ -8,20 +8,20 @@ class BotService(private val rootService: RootService): AbstractRefreshingServic
     fun onNotifyBot(player: Player,actionType: ActionType){
 
     }
-    private fun stupidBotEvaluate(player: Player){
+    private fun stupidBotEvaluate(player: Player,actionType: ActionType){
 
     }
-    private fun smartBotEvaluate(player: Player){
+    private fun smartBotEvaluate(player: Player,actionType: ActionType){
 
     }
-    private fun evaluateNextMove(player: Player){
+    private fun evaluateNextMove(player: Player,actionType: ActionType){
         val game = rootService.currentGame
         checkNotNull(game)
         if(game.areBotsHard){
-            smartBotEvaluate(player)
+            smartBotEvaluate(player, actionType)
         }
         else{
-            stupidBotEvaluate(player)
+            stupidBotEvaluate(player,actionType)
         }
     }
 
