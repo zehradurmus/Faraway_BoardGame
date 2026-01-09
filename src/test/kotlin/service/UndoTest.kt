@@ -1,0 +1,91 @@
+package service
+
+import entity.*
+import kotlin.test.*
+import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.api.assertDoesNotThrow
+
+/**
+ * This class tests the behavior of [RootService.playerActionService.undo] to ensure
+ * that undo operations correctly restore the previous game state.
+ */
+class UndoTest {
+
+    private lateinit var rootService: RootService
+
+    /**
+     * Sets up a new game with two players and a single card in the new regions field.
+     */
+    @BeforeTest
+    fun setup() {
+        rootService = RootService()
+
+        rootService.gameService.startGame(
+            isOnline = false,
+            advanced = false,
+            random = false,
+            playerNames = mutableListOf("Asya", "Veronika")
+        )
+
+        val game = checkNotNull(rootService.currentGame)
+        val gameState = game.gameState
+
+        val card = Card(
+            id = 1,
+            sanctuary = false,
+            biome = Biome.green,
+            time = Time(false, 3),
+            wonders = Wonders(1, 0, 0),
+            clue = false,
+            quest = null
+        )
+        gameState.newRegionsField.add(card)
+
+        rootService.playerActionService.pickRegionCard(card)
+    }
+
+    /**
+     * Tests that undo restores the previous game state correctly.
+     *
+     * Verifies that the player's hand cards and new regions field are reverted,
+     * and that the redo stack contains the undo action.
+     */
+    @Test
+    fun testUndoRestoresPreviousState() {
+        assertDoesNotThrow {
+            rootService.playerActionService.undo()
+        }
+
+        val game = checkNotNull(rootService.currentGame)
+        val gameStateAfterUndo = game.gameState
+
+        assertEquals(3, gameStateAfterUndo.playerList[0].handCards.size)
+        assertEquals(1, gameStateAfterUndo.newRegionsField.size)
+        assertEquals(1, game.redoStack.size)
+    }
+
+    /**
+     * Tests that calling undo when the undo stack is empty throws an exception.
+     */
+    @Test
+    fun testUndoEmptyStackThrows() {
+        val game = checkNotNull(rootService.currentGame)
+        game.undoStack.clear()
+
+        assertThrows<IllegalStateException> {
+            rootService.playerActionService.undo()
+        }
+    }
+
+    /**
+     * Tests that calling undo when there is no active game throws an exception.
+     */
+    @Test
+    fun testUndoNoGame() {
+        rootService.currentGame = null
+
+        assertThrows<IllegalStateException> {
+            rootService.playerActionService.undo()
+        }
+    }
+}

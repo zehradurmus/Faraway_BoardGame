@@ -1,9 +1,11 @@
 package entity
+import kotlinx.serialization.Serializable
 
+@Serializable
 enum class Biome {
-    BLUE,
-    GREEN,
-    RED,
-    YELLOW,
-    NONE
+    blue,
+    green,
+    yellow,
+    red,
+    none
 }
