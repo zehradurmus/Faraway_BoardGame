@@ -114,4 +114,45 @@ class PickSanctuaryCardTest {
             rootService.playerActionService.pickSanctuaryCard(card)
         }
     }
+
+    /**
+     * Tests that picking a sanctuary card in an online game does not store an undo state.
+     */
+    @Test
+    fun testPickSanctuaryCardOnlineDoesNotStoreUndo() {
+        rootService.gameService.startGame(
+            isOnline = true,
+            advanced = false,
+            random = false,
+            playerNames = mutableListOf("Vanessa", "Stefan")
+        )
+
+        val game = checkNotNull(rootService.currentGame)
+        val gameState = game.gameState
+        val player = gameState.playerList[gameState.currentPlayer]
+
+        game.undoStack.clear()
+        game.redoStack.clear()
+
+        val card = Card(
+            id = 50,
+            sanctuary = false,
+            biome = Biome.BLUE,
+            time = Time(false, 2),
+            wonders = Wonders(0, 0, 0),
+            clue = false,
+            quest = null
+        )
+
+        player.selectableSanctuaryCards.clear()
+        player.selectableSanctuaryCards.add(card)
+
+        rootService.playerActionService.pickSanctuaryCard(card)
+
+        assertTrue(player.playerSanctuaryCards.contains(card))
+        assertEquals(0, gameState.discardPile.size)
+        assertTrue(player.selectableSanctuaryCards.isEmpty())
+        assertTrue(game.undoStack.isEmpty())
+        assertTrue(game.redoStack.isEmpty())
+    }
 }

@@ -76,4 +76,16 @@ class UndoTest {
             rootService.playerActionService.undo()
         }
     }
+
+    /**
+     * Tests that calling undo when there is no active game throws an exception.
+     */
+    @Test
+    fun testUndoNoGame() {
+        rootService.currentGame = null
+
+        assertThrows<IllegalStateException> {
+            rootService.playerActionService.undo()
+        }
+    }
 }

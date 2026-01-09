@@ -126,4 +126,44 @@ class PickRegionCardTest {
             rootService.playerActionService.pickRegionCard(selectedCard)
         }
     }
+
+    /**
+     * Tests that picking a region card in an online game does not store an undo state.
+     */
+    @Test
+    fun testPickRegionCardOnlineDoesNotStoreUndo() {
+        rootService.gameService.startGame(
+            isOnline = true,
+            advanced = false,
+            random = false,
+            playerNames = mutableListOf("Vanessa", "Stefan")
+        )
+
+        val game = checkNotNull(rootService.currentGame)
+        val gameState = game.gameState
+        val player = gameState.playerList[gameState.currentPlayer]
+
+        game.undoStack.clear()
+        game.redoStack.clear()
+
+        val card = Card(
+            id = 50,
+            sanctuary = false,
+            biome = Biome.BLUE,
+            time = Time(false, 2),
+            wonders = Wonders(0, 0, 0),
+            clue = false,
+            quest = null
+        )
+
+        gameState.newRegionsField.clear()
+        gameState.newRegionsField.add(card)
+
+        rootService.playerActionService.pickRegionCard(card)
+
+        assertTrue(player.handCards.contains(card))
+        assertFalse(gameState.newRegionsField.contains(card))
+        assertTrue(game.undoStack.isEmpty())
+        assertTrue(game.redoStack.isEmpty())
+    }
 }
