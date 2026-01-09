@@ -70,4 +70,5 @@ interface Refreshable {
      * and reveal the next player's hand.
      */
     fun refreshAfterEndTurn(){}
+
 }

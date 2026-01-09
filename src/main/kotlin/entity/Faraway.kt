@@ -5,4 +5,5 @@ import kotlinx.serialization.Serializable
 class Faraway (var gameState: GameState){
     var undoStack: MutableList<GameState> = mutableListOf()
     var redoStack: MutableList<GameState> = mutableListOf()
+    val areBotsHard: Boolean = false
 }
