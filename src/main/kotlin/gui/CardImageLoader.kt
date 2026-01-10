@@ -23,7 +23,7 @@ class CardImageLoader {
 
         return visualCache.getOrPut(cardId) {
             // calculate tileXXX
-            val fileName = "tile%03d.png".format(cardId + 1)
+            val fileName = "tile%03d.jpg".format(cardId + 1)
             ImageVisual("cards/$fileName")
         }
     }
@@ -34,7 +34,7 @@ class CardImageLoader {
      * isSanctuary = true  -> tile114.png (Sanctuary)
      */
     fun getBackside(isSanctuary: Boolean): ImageVisual {
-        val fileName = if (isSanctuary) "tile114.png" else "tile000.png"
+        val fileName = if (isSanctuary) "tile114.jpg" else "tile000.jpg"
         return backSideCache.getOrPut(fileName) {
             ImageVisual("cards/$fileName")
         }

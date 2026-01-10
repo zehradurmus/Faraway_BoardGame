@@ -1,30 +1,36 @@
 package gui
 
-import tools.aqua.bgw.core.BoardGameApplication
 import service.RootService
+import tools.aqua.bgw.core.BoardGameApplication
 
 /**
  * Represents the main application for the SoPra board game.
- * The application initializes the [RootService] and displays the scenes.
+ * The application initializes the RootService and displays the GameScene.
  */
 class SopraApplication : BoardGameApplication("SoPra Game") {
 
-    /**
-     * The root service instance. This is used to call service methods and access the entity layer.
-     */
-    val rootService: RootService = RootService()
+    private val rootService = RootService()
+    private val gameScene = GameScene(rootService)
 
-    /**
-     * The main game scene displayed in the application.
-     */
-    private val helloScene = HelloScene()
-
-    /**
-     * Initializes the application by displaying the [HelloScene].
-     */
     init {
-        this.showGameScene(helloScene)
+        // Refreshables registrieren
+        rootService.addRefreshable(gameScene)
+
+        // GameScene anzeigen
+        showGameScene(gameScene)
+
+        // test gamestart
+        rootService.gameService.startGame(
+            isOnline = false,
+            advanced = false,
+            random = false,
+            playerNames = mutableListOf(
+                "pedri ",
+                "yamal",
+                "rapha",
+                "fermin",
+                "gavi"
+            )
+        )
     }
-
 }
-
