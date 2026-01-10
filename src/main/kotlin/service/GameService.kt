@@ -25,7 +25,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      *
      * @param advanced The variant of the game. (true for advanced mode with 5 starting cards, false for basic mode with 3 starting cards)
      * @param isOnline The mode of the game. (true for network mode using BGW net, false for hot-seat mode for local play)
-     * @param players The list of players participating in the game. (human or bot with difficulty level)
+     * @param random Gives if the game should Start in a random order
+     * @param playerNames The list of players participating in the game. (human or bot with difficulty level)
      *
      * @return Faraway Returns an initialized Faraway game state ready for the first round or the previously saved  one.
      *
@@ -34,7 +35,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * Preconditions:
      *  - player list should contain at least 2 and at most 6 player objects.
      *  - if loadedGameState is null, player list must not be empty
-     * Postconditons:
+     * Post conditions:
      *  - returned a Faraway objects with round set to 1 or the corresponding round in the saved game.
      *  - each player has a correct number of hand cards
      *  - region and sanctuary decks are both shuffled and initialized.
@@ -94,6 +95,13 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                     player.advancedHandCards.add(gameState.regionCardsStack.removeAt(0))
                 }
             }
+
+        }
+
+        repeat(gameState.playerList.size + 1) {
+            gameState.newRegionsField.add(
+                gameState.regionCardsStack.removeAt(0)
+            )
         }
 
 

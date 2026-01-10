@@ -8,6 +8,8 @@ package service
 abstract class AbstractRefreshingService {
     private val refreshables = mutableListOf<Refreshable>()
 
+    private val rootService = RootService()
+
     /**
      * Adds a new [Refreshable] to the list of refreshables.
      *
@@ -22,7 +24,11 @@ abstract class AbstractRefreshingService {
      *
      * @param method The [Refreshable]s to be added
      */
-    fun onAllRefreshables(method: Refreshable.() -> Unit) =
+    fun onAllRefreshables(method: Refreshable.() -> Unit){
         refreshables.forEach { it.method() }
+        rootService.notifyAllBots(method)
+
+    }
+
 
 }
