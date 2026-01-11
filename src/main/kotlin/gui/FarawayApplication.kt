@@ -19,6 +19,7 @@ class FarawayApplication :
     private lateinit var setPlayerOrderScene: SetPlayerOrderScene
     private lateinit var hostScene: HostScene
     private lateinit var lobbyScene: LobbyScene
+    private val gameScene = GameScene(rootService)
 
     init {
         mainMenuScene = MainMenuScene(
@@ -41,16 +42,15 @@ class FarawayApplication :
                         lobbyScene = LobbyScene(
                             rootService = rootService,
                             advanced = adv,
-                            isHost = true,                          // ⬅ Host!
+                            isHost = true,
                             initialRoomCode = roomCode,
-                            initialPlayerNames = listOf("Host"),    // z.B. "Host"
+                            initialPlayerNames = listOf("Host"),
                             onLeaveToMain = { showMenuScene(mainMenuScene) }
                         )
                         rootService.addRefreshable(lobbyScene)
                         showMenuScene(lobbyScene)
                     },
                     onJoinedRoom = { roomCode, adv ->
-                        // Client tritt Raum bei → Lobby als Client
                         lobbyScene = LobbyScene(
                             rootService = rootService,
                             advanced = adv,
@@ -67,14 +67,24 @@ class FarawayApplication :
                 showMenuScene(hostScene)
             },
             onLoadGame = {
-                // TODO: später loadGame-Dialog
+                rootService.gameService.loadGame("save1.json")
             },
             onQuit = {
                 exit()
             }
         )
 
-        rootService.addRefreshables(this, mainMenuScene)
+        rootService.addRefreshables(this, mainMenuScene, gameScene)
         showMenuScene(mainMenuScene)
+    }
+
+    /** Wird vom GameService nach startGame() aufgerufen */
+    override fun refreshAfterStartGame() {
+        showGameScene(gameScene)
+    }
+
+    /** Wird vom GameService nach loadGame() aufgerufen */
+    override fun refreshAfterLoadGame() {
+        showGameScene(gameScene)
     }
 }

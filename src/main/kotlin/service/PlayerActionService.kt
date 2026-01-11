@@ -11,10 +11,10 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * from the undo stack.
      *
      * - Check if the undo stack is not empty
-     * - Push the current gamestate onto the redo stack
+     * - Push the current gameState onto the redo stack
      * - Pop the last state from the undo stack
-     * - Restore it as the current gamestate
-     * - Load the new current gamestate
+     * - Restore it as the current gameState
+     * - Load the new current gameState
      *
      * @throws IllegalStateException If the undo stack is empty.
      */
@@ -28,7 +28,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         game.redoStack.add(game.gameState.deepCopy())
         game.gameState = game.undoStack.removeLast()
 
-        // Since a undo simply exchanges game states, refreshAfterLoadGame() does effectively the same
+        // Since an undo simply exchanges game states, refreshAfterLoadGame() does effectively the same
         // as refreshAfterUndo()
         onAllRefreshables { refreshAfterLoadGame() }
     }

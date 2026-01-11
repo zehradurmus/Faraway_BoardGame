@@ -3,7 +3,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 open class Player (val name : String, var points:Int = 0, val isHost: Boolean = false,
-                   val isBot: Boolean = false){
+                   val isBot: Boolean = false , val Id: Int = -1){
     var handCards : MutableList<Card> = mutableListOf()
     var playerRegionCards : MutableList<Card> = mutableListOf()
     var playerSanctuaryCards : MutableList<Card> = mutableListOf()

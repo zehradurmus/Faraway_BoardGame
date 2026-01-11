@@ -21,7 +21,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      *
      * @param advanced The variant of the game. (true for advanced mode with 5 starting cards, false for basic mode with 3 starting cards)
      * @param isOnline The mode of the game. (true for network mode using BGW net, false for hot-seat mode for local play)
-     * @param players The list of players participating in the game. (human or bot with difficulty level)
+     * @param random Gives if the game should Start in a random order
+     * @param playerNames The list of players participating in the game. (human or bot with difficulty level)
      *
      * @return Faraway Returns an initialized Faraway game state ready for the first round or the previously saved  one.
      *
@@ -30,7 +31,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * Preconditions:
      *  - player list should contain at least 2 and at most 6 player objects.
      *  - if loadedGameState is null, player list must not be empty
-     * Postconditons:
+     * Post conditions:
      *  - returned a Faraway objects with round set to 1 or the corresponding round in the saved game.
      *  - each player has a correct number of hand cards
      *  - region and sanctuary decks are both shuffled and initialized.
@@ -90,6 +91,13 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                     player.advancedHandCards.add(gameState.regionCardsStack.removeAt(0))
                 }
             }
+
+        }
+
+        repeat(gameState.playerList.size + 1) {
+            gameState.newRegionsField.add(
+                gameState.regionCardsStack.removeAt(0)
+            )
         }
 
 
@@ -232,28 +240,16 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         //night cards which are currently visible will be counted and multiplied with the fame score.
         quest.types.forEach { type ->
             fameSum += when (type) {
-                QuestType.NIGHT -> currentlyVisible.count { it.time.night } * quest.fame
-                QuestType.CLUE -> currentlyVisible.count { it.clue } * quest.fame
-                QuestType.BIOMEBLUE -> currentlyVisible.count { it.biome == Biome.BLUE } * quest.fame
-                QuestType.BIOMEGREEN -> currentlyVisible.count { it.biome == Biome.GREEN } * quest.fame
-                QuestType.BIOMERED -> currentlyVisible.count { it.biome == Biome.RED } * quest.fame
-                QuestType.BIOMEYELLOW -> currentlyVisible.count { it.biome == Biome.YELLOW } * quest.fame
-                QuestType.WONDERSMINERAL -> currentlyVisible.sumOf { it.wonders.mineral } * quest.fame
-                QuestType.WONDERSANIMAL -> currentlyVisible.sumOf { it.wonders.animal } * quest.fame
-                QuestType.WONDERSPLANT -> currentlyVisible.sumOf { it.wonders.plant } * quest.fame
-                QuestType.BIOMEALL -> if (checkBiomeAll(currentlyVisible)) quest.fame else 0
-                QuestType.BIOMEYELLOWGREEN -> (currentlyVisible.count { it.biome == Biome.YELLOW } + currentlyVisible.count{ it.biome == Biome.GREEN }) * quest.fame
-                QuestType.BIOMEYELLOWBLUE ->  (currentlyVisible.count { it.biome == Biome.YELLOW } + currentlyVisible.count{ it.biome == Biome.BLUE }) * quest.fame
-                QuestType.BIOMEYELLOWRED ->  (currentlyVisible.count { it.biome == Biome.YELLOW } + currentlyVisible.count{ it.biome == Biome.RED }) * quest.fame
-                QuestType.BIOMENONE -> currentlyVisible.count { it.biome == Biome.NONE } * quest.fame
-                QuestType.WONDERTRIPLESET -> {
-                    //there needs to be a triple set of the three wonders. That's why the all of them are counted and minimum value
-                    //is taken in order to ensure the triple set.
-                    val mineral = currentlyVisible.sumOf { it.wonders.mineral }
-                    val animal = currentlyVisible.sumOf { it.wonders.animal }
-                    val plant = currentlyVisible.sumOf { it.wonders.plant }
-                    minOf(mineral, animal, plant) * quest.fame
-                }
+                QuestType.night -> currentlyVisible.count { it.time.night } * quest.fame
+                QuestType.clue -> currentlyVisible.count { it.clue } * quest.fame
+                QuestType.biome_blue -> currentlyVisible.count { it.biome == Biome.blue } * quest.fame
+                QuestType.biome_green -> currentlyVisible.count { it.biome == Biome.green } * quest.fame
+                QuestType.biome_red -> currentlyVisible.count { it.biome == Biome.red } * quest.fame
+                QuestType.biome_yellow -> currentlyVisible.count { it.biome == Biome.yellow } * quest.fame
+                QuestType.wonders_mineral -> currentlyVisible.sumOf { it.wonders.mineral } * quest.fame
+                QuestType.wonders_animal -> currentlyVisible.sumOf { it.wonders.animal } * quest.fame
+                QuestType.wonders_plant -> currentlyVisible.sumOf { it.wonders.plant } * quest.fame
+                QuestType.biome_all -> if (checkBiomeAll(currentlyVisible)) quest.fame else 0
             }
         }
         return fameSum
@@ -271,7 +267,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         for (card in checkAllBiomes) { //add every biome of the player's cards to the set
             playerBiomes.add(card.biome)
         }
-        val requiredBiomes = setOf(Biome.BLUE, Biome.GREEN, Biome.RED, Biome.YELLOW) //the set needs to include all 4 biomes.
+        val requiredBiomes = setOf(Biome.blue, Biome.green, Biome.red, Biome.yellow) //the set needs to include all 4 biomes.
         return playerBiomes.containsAll(requiredBiomes) //check if the player has all required biomes in their acquired biomes.
     }
     /**

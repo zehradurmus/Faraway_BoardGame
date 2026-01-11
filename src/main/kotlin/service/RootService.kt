@@ -2,6 +2,7 @@ package service
 
 import entity.Faraway
 import entity.GameState
+import entity.Player
 import kotlinx.serialization.Serializable
 
 /**
@@ -21,8 +22,9 @@ class RootService {
     val playerActionService = PlayerActionService(this)
 
     /**
-     * The currently active [entity.KartentreppeGame]. Can be `null`, if no game has started yet.
+     * The currently active [entity.Faraway]. Can be `null`, if no game has started yet.
      */
+
     var currentGame: Faraway? = null
 
     /**
@@ -33,6 +35,7 @@ class RootService {
     fun addRefreshable(newRefreshable: Refreshable) {
         gameService.addRefreshable(newRefreshable)
         playerActionService.addRefreshable(newRefreshable)
+
     }
 
     /**
@@ -44,5 +47,7 @@ class RootService {
     fun addRefreshables(vararg newRefreshables: Refreshable) {
         newRefreshables.forEach { addRefreshable(it) }
     }
+
+
 }
 
