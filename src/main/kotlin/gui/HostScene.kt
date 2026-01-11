@@ -11,6 +11,33 @@ import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
 
+/**
+ * [HostScene] used for configuring and entering an online game using the BGW-Net networking module.
+ *
+ * This scene allows a player to either create a new online room (host mode) or join an existing room
+ * by entering a room code. The scene itself does not perform networking logic but delegates the actions
+ * through provided callback functions. Upon room creation or successful join, control is forwarded
+ * to the [LobbyScene].
+ *
+ * Features:
+ * - Displays whether the game runs in advanced mode.
+ * - Allows the user to enter a room code and join as client.
+ * - Allows the user to create a new room as host.
+ * - Returns to the main menu via a back action (no room created/joined).
+ *
+ * According to project requirements:
+ * - Online mode corresponds to the BGW-Net mode of the game.
+ * - Advanced mode configuration is decided at game start and forwarded to subsequent scenes.
+ * - Random start order configuration does not occur here, but later in the lobby or hot-seat flow.
+ * - Mixed game modes are not supported: networking games remain pure online sessions.
+ *
+ * @param rootService Provides access to game service logic and refresh events.
+ * @param advanced Whether the game is started using the advanced variant (5-hand-card rule).
+ * @param onBackToMain Callback invoked when returning to the main menu without joining/creating a room.
+ * @param onCreatedRoom Callback invoked when the user creates a room; arguments deliver the generated room code and the advanced flag.
+ * @param onJoinedRoom Callback invoked when a user joins an existing room; arguments deliver the entered room code and the advanced flag.
+ */
+
 class HostScene(
     private val rootService: RootService,
     private val advanced: Boolean,
@@ -111,7 +138,7 @@ class HostScene(
     }
 
     init {
-        background = ImageVisual("MainMenuBackground.png") // oder dein NET-join-or-new.png
+        background = ImageVisual("MainMenuBackground.png")
         addComponents(
             titleLabel,
             infoLabel,

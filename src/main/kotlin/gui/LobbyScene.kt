@@ -11,11 +11,34 @@ import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
 
 /**
- * Online-Lobby:
- * - zeigt Room-Code und Spielerliste (max. 6)
- * - Host kann (bei 2–6 Spielern) das Spiel starten
- * - Keine Random-Funktion, Reihenfolge ist z.B. Join-Reihenfolge
+ * [LobbyScene] representing the online lobby of a network game using BGW-Net.
+ *
+ * This scene is shown after a room has been created or joined. It displays the
+ * current room code and the list of currently connected players. While in this lobby:
+ *
+ * - The host may start the game (if 2–6 players are present).
+ * - Non-host players must wait until the host starts.
+ * - Players may leave the lobby and return to the main menu.
+ *
+ * The lobby does not perform networking logic by itself. Instead, changes to
+ * room membership (e.g., join/leave events) are propagated externally via
+ * [updateLobby].
+ *
+ * According to project requirements:
+ * - Online mode corresponds to BGW-Net operation.
+ * - Player order follows join order (no randomization here).
+ * - Advanced mode configuration is forwarded to the game start.
+ * - Mixed online/hot-seat play is not allowed.
+ * - Undo/Redo and Save/Load features are disabled for online games.
+ *
+ * @param rootService Access to application services and refresh notifications.
+ * @param advanced Whether the game is played in the advanced variant (5-card start).
+ * @param isHost Whether this client is the host of the room.
+ * @param initialRoomCode Room code string shown when entering the lobby.
+ * @param initialPlayerNames Names of the players currently in the lobby.
+ * @param onLeaveToMain Callback executed when the player leaves the lobby.
  */
+
 class LobbyScene(
     private val rootService: RootService,
     private val advanced: Boolean,
@@ -126,7 +149,7 @@ class LobbyScene(
         visual = ColorVisual(221, 80, 80, 230)
         font = Font(size = 18, color = Color.WHITE)
         onMouseClicked = {
-            // später: NetworkService.leaveRoom(roomCode)
+            // später: NetworkService
             onLeaveToMain()
         }
     }

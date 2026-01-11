@@ -11,7 +11,6 @@ import tools.aqua.bgw.core.BoardGameApplication
 class FarawayApplication :
     BoardGameApplication("Faraway"), Refreshable {
 
-    /** Service-Zentrale */
     val rootService = RootService()
 
     /** Scenes */
@@ -22,39 +21,54 @@ class FarawayApplication :
     private val gameScene = GameScene(rootService)
 
     init {
+        // Main Menu erstellen
         mainMenuScene = MainMenuScene(
             rootService = rootService,
+
+            // HOT-SEAT SPIEL AUSWAHL
+            // Wenn der Nutzer "Start New Game" -> HotSeat auswählt:
             onHotSeatSelected = { advanced ->
+                // Szene zur Player-Reihenfolge erstellen
                 setPlayerOrderScene = SetPlayerOrderScene(
                     rootService = rootService,
                     advanced = advanced,
-                    onBackToMain = { showMenuScene(mainMenuScene) }
+                    onBackToMain = { showMenuScene(mainMenuScene) } // zurück ins Hauptmenü
                 )
+
+                // Szene registrieren & anzeigen
                 rootService.addRefreshable(setPlayerOrderScene)
                 showMenuScene(setPlayerOrderScene)
             },
+
+            // ONLINE SPIEL AUSWAHL,
+            // wenn der Nutzer Online-BGW-Net auswählt:
             onOnlineSelected = { advanced ->
+                // Szene für Lobby/Room-Handling
                 hostScene = HostScene(
                     rootService = rootService,
                     advanced = advanced,
                     onBackToMain = { showMenuScene(mainMenuScene) },
+
+                    // Wenn ein Raum erstellt wurde (Host):
                     onCreatedRoom = { roomCode, adv ->
                         lobbyScene = LobbyScene(
                             rootService = rootService,
                             advanced = adv,
-                            isHost = true,
+                            isHost = true,                        // Host darf Spiel starten
                             initialRoomCode = roomCode,
-                            initialPlayerNames = listOf("Host"),
+                            initialPlayerNames = listOf("Host"),  // eigener Name
                             onLeaveToMain = { showMenuScene(mainMenuScene) }
                         )
                         rootService.addRefreshable(lobbyScene)
                         showMenuScene(lobbyScene)
                     },
+
+                    // Wenn ein Raum beigetreten wurde (Client):
                     onJoinedRoom = { roomCode, adv ->
                         lobbyScene = LobbyScene(
                             rootService = rootService,
                             advanced = adv,
-                            isHost = false,
+                            isHost = false,                       // Client kann nicht starten
                             initialRoomCode = roomCode,
                             initialPlayerNames = listOf("You"),
                             onLeaveToMain = { showMenuScene(mainMenuScene) }
@@ -63,27 +77,32 @@ class FarawayApplication :
                         showMenuScene(lobbyScene)
                     }
                 )
+
+                // HostScene anzeigen & refreshable registrieren
                 rootService.addRefreshable(hostScene)
                 showMenuScene(hostScene)
             },
+
+            // SPIEL LADEN
             onLoadGame = {
-                rootService.gameService.loadGame("save1.json")
+                rootService.gameService.loadGame("loadGameBeispiel.json")
             },
+
+            // APP BEENDEN
             onQuit = {
                 exit()
             }
         )
 
-        rootService.addRefreshables(this, mainMenuScene, gameScene)
+    rootService.addRefreshables(this, mainMenuScene, gameScene)
         showMenuScene(mainMenuScene)
     }
 
-    /** Wird vom GameService nach startGame() aufgerufen */
     override fun refreshAfterStartGame() {
+        hideMenuScene()
         showGameScene(gameScene)
     }
 
-    /** Wird vom GameService nach loadGame() aufgerufen */
     override fun refreshAfterLoadGame() {
         showGameScene(gameScene)
     }

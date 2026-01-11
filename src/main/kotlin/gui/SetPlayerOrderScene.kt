@@ -12,10 +12,31 @@ import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
 
 /**
- * Szene: Spieler-Namen festlegen und Reihenfolge bestimmen (Hot-Seat).
- * - 2–6 Spieler
- * - Reihenfolge per ↑ / ↓ Buttons
+ * [SetPlayerOrderScene]  is used for configuring player names and their initial turn order before starting a local
+ * Hot-Seat game.
+ *
+ * This scene fulfills the requirement that the start order of players must be both:
+ * freely selectable (manual reordering), and
+ * optionally randomizable.
+ *
+ * The scene allows:
+ * entering/editing player names,
+ * adding or removing players (2–6 required),
+ * rearranging the player order manually (up/down controls),
+ * randomizing the turn order once before game start,
+ * starting the game when the configuration is valid.
+ *
+ * According to project requirements:
+ * Human players share a single screen (Hot-Seat mode).
+ * At least one name must be configurable.
+ * Advanced mode affects the number of starting cards and is passed forward.
+ * Mixed network usage is not supported in Hot-Seat mode.
+ *
+ * @param rootService Access to application services and refresh notifications.
+ * @param advanced Whether the game is played with the advanced ruleset (5-card start).
+ * @param onBackToMain Callback invoked when returning to the main menu.
  */
+
 class SetPlayerOrderScene(
     private val rootService: RootService,
     private val advanced: Boolean,
@@ -50,11 +71,10 @@ class SetPlayerOrderScene(
         height = 30,
         posX = 0,
         posY = 150,
-        text = "2–6 Spieler • Reihenfolge über ↑ / ↓ ändern • Advanced: ${if (advanced) "ON" else "OFF"}",
+        text = "2–6 players • reorder via ↑ / ↓ • Advanced:\n ${if (advanced) "ON" else "OFF"}",
         font = Font(size = 18, color = Color.WHITE)
     )
 
-    /** Buttons, die in updateButtonsState() benutzt werden → müssen VOR init existieren */
     private val addPlayerButton = Button(
         width = 150,
         height = 40,
@@ -115,7 +135,7 @@ class SetPlayerOrderScene(
         onMouseClicked = { onBackToMain() }
     }
 
-    /** Hilfsfunktion für eine neue Player-Zeile (ohne Positionierung) */
+    //Hilfsfunktion für eine neue Player-Zeile (ohne Positionierung)
     private fun createRow(defaultName: String): PlayerRow {
         val field = TextField(
             width = 380,
@@ -155,7 +175,6 @@ class SetPlayerOrderScene(
         upButton.onMouseClicked = { moveRowUp(row) }
         downButton.onMouseClicked = { moveRowDown(row) }
 
-        // Komponenten zur Scene hinzufügen
         addComponents(field, upButton, downButton)
 
         return row
@@ -179,7 +198,7 @@ class SetPlayerOrderScene(
         }
     }
 
-    /** Positioniert die Zeilen-UI entsprechend der Reihenfolge in playerRows */
+    //Positioniert die Zeilen-UI entsprechend der Reihenfolge in playerRows
     private fun layoutRows() {
         var y = 210
         val step = 45
@@ -210,7 +229,6 @@ class SetPlayerOrderScene(
     init {
         background = ImageVisual("MainMenuBackground.png")
 
-        // statische Komponenten zuerst hinzufügen
         addComponents(
             titleLabel,
             infoLabel,
@@ -240,6 +258,6 @@ class SetPlayerOrderScene(
         // Zwei Standard-Spieler
         playerRows += createRow("Player 1")
         playerRows += createRow("Player 2")
-        layoutRows()  // ruft updateButtonsState auf, aber jetzt sind die Buttons sicher initialisiert
+        layoutRows()  // ruft updateButtonsState auf
     }
 }

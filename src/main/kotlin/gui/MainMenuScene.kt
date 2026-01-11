@@ -10,6 +10,33 @@ import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
 
+/**
+ * [MainMenuScene] is used  for:
+ * selecting how the game should be played and which rule variant should be used.
+ *
+ * From this scene the user may:
+ * start a new Hot-Seat game,
+ * start a new online game using BGW-Net,
+ * load a previously saved local game,
+ * toggle advanced mode,
+ * quit the application.
+ *
+ * According to project requirements:
+ * The game supports two distinct modes that must not be mixed: Hot-Seat and Online.
+ * The advanced rule variant must be selectable at game start.
+ * Saved games and undo/redo are only available for local play (Hot-Seat).
+ * Network games must disable saving and undo/redo.
+ *
+ * This scene does not perform networking or start the game directly; it delegates
+ * control through callback functions to the corresponding scenes.
+ *
+ * @param rootService Access to services, including game creation and loading.
+ * @param onHotSeatSelected Callback executed when Hot-Seat mode is chosen.
+ * @param onOnlineSelected Callback executed when Online mode is chosen.
+ * @param onLoadGame Callback executed when the user attempts to load a previous game.
+ * @param onQuit Callback executed when the user quits the application.
+ */
+
 class MainMenuScene(
     private val rootService: RootService,
     private val onHotSeatSelected: (advanced: Boolean) -> Unit,
@@ -24,22 +51,22 @@ class MainMenuScene(
     private var advanced = false
     private var isOnline = false
 
-    private val titleLabel = Label(
-        width = sceneW,
-        height = 70,
-        posX = 0,
-        posY = 80,
-        text = "FARAWAY",
-        font = Font(size = 40, color = Color.WHITE)
-    ).apply {
-        visual = ColorVisual(0, 0, 0, 150)
-    }
+//    private val titleLabel = Label(
+//        width = sceneW,
+//        height = 70,
+//        posX = 0,
+//        posY = 80,
+//        text = "FARAWAY",
+//        font = Font(size = 40, color = Color.WHITE)
+//    ).apply {
+//        visual = ColorVisual(0, 0, 0, 150)
+//    }
 
     private val modeButton = Button(
         width = 260,
         height = 60,
-        posX = centerX - 130,
-        posY = 220,
+        posX = 80,                // links
+        posY = 260,
         text = "Mode: Hot-Seat"
     ).apply {
         visual = ColorVisual(200, 200, 200, 230)
@@ -53,11 +80,12 @@ class MainMenuScene(
     private val advancedButton = Button(
         width = 260,
         height = 60,
-        posX = centerX - 130,
-        posY = 300,
-        text = "Advanced Rules"
+        posX = sceneW - 260 - 80, // rechts
+        posY = 260,
+        text = "Advanced: OFF"
     ).apply {
-        font = Font(size = 20, color = Color.DARK_GRAY)
+        visual = ColorVisual(200, 200, 200, 230)
+        font = Font(size = 20, color = Color.BLACK)
         onMouseClicked = {
             advanced = !advanced
             updateAdvancedVisual()
@@ -77,8 +105,8 @@ class MainMenuScene(
     val continueButton = Button(
         width = 220,
         height = 60,
-        posX = centerX - 110,
-        posY = 400,
+        posX = centerX - 110,     // mittig
+        posY = 360,
         text = "Continue"
     ).apply {
         visual = ColorVisual(80, 200, 120, 230)
@@ -119,7 +147,7 @@ class MainMenuScene(
     init {
         background = ImageVisual("MainMenuBackground.png")
         addComponents(
-            titleLabel,
+//            titleLabel,
             modeButton,
             advancedButton,
             continueButton,
