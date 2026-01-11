@@ -22,9 +22,9 @@ class RootService {
     val playerActionService = PlayerActionService(this)
 
     /**
-     * The currently active [entity.KartentreppeGame]. Can be `null`, if no game has started yet.
+     * The currently active [entity.Faraway]. Can be `null`, if no game has started yet.
      */
-    val botService = BotService(this)
+
     var currentGame: Faraway? = null
 
     /**
@@ -35,7 +35,7 @@ class RootService {
     fun addRefreshable(newRefreshable: Refreshable) {
         gameService.addRefreshable(newRefreshable)
         playerActionService.addRefreshable(newRefreshable)
-        botService.addRefreshable(newRefreshable)
+
     }
 
     /**
@@ -48,15 +48,6 @@ class RootService {
         newRefreshables.forEach { addRefreshable(it) }
     }
 
-    fun notifyAllBots(method: Refreshable.() -> Unit){
-        val game = currentGame
-        checkNotNull(game)
-        game.gameState.playerList.forEach {player ->
-            if(player.isBot){
-                botService.onNotifyBot(player, ActionType.getActionTypeFromRefreshable(method))
-            }
-        }
 
-    }
 }
 
