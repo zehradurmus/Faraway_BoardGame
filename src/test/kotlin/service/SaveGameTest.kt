@@ -25,7 +25,7 @@ class SaveGameTest {
 
         val testDir = File(resourcePath)
         if (testDir.exists()) {
-            testDir.deleteRecursively() // Clear old saves to prevent limit errors
+            testDir.deleteRecursively() // Clear old saves to prevent limit errors.
         }
         testDir.mkdirs()
     }
