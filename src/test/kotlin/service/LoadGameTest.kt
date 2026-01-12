@@ -9,7 +9,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 /**
- * Tests for the [GameService.loadGame] functionality.
+ * Tests for the [GameService.loadGame] functionality
  */
 class LoadGameTest {
 
