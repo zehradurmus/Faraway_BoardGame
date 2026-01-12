@@ -13,15 +13,23 @@ class SaveGameTest {
 
     private lateinit var rootService: RootService
     private lateinit var gameService: GameService
-    private val resourcePath = "src/main/resources"
+    private val resourcePath = "src/main/resources/saves"
 
+    /**
+     * Initializes the service and cleans the save directory before each test.
+     */
     @BeforeEach
     fun setUp() {
         rootService = RootService()
         gameService = GameService(rootService)
-        // Ensure the directory exists for testing
-        File(resourcePath).mkdirs()
+
+        val testDir = File(resourcePath)
+        if (testDir.exists()) {
+            testDir.deleteRecursively() // Clear old saves to prevent limit errors
+        }
+        testDir.mkdirs()
     }
+
 
     /**
      * Verifies that [IllegalStateException] is thrown when attempting to save
@@ -54,5 +62,23 @@ class SaveGameTest {
 
         // Clean up to keep the resources folder clean for other tests
         savedFile.delete()
+    }
+
+    /**
+     * Verifies that an [IllegalArgumentException] is thrown when exceeding the 5-file limit.
+     */
+    @Test
+    fun testSaveGameLimitReached() {
+        rootService.currentGame = Faraway(GameState(0, 1, false, 1, false, false))
+
+        // Create 5 dummy files
+        for (i in 1..5) {
+            File(resourcePath, "save_$i.json").writeText("{}")
+        }
+
+        // Attempting to create the 6th file should fail
+        assertFailsWith<IllegalArgumentException> {
+            gameService.saveGame("save_6.json")
+        }
     }
 }
