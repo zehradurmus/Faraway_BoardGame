@@ -85,7 +85,7 @@ class FarawayApplication :
 
             // SPIEL LADEN
             onLoadGame = {
-                rootService.gameService.loadGame("loadGameBeispiel.json")
+                rootService.gameService.loadGame("save_1.json")
             },
 
             // APP BEENDEN
