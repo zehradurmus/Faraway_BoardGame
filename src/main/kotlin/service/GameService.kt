@@ -322,7 +322,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         checkNotNull(game){
             throw IllegalStateException("no active game exists")
         }
-        val path = "src/main/resources"
+        val path = "src/main/resources/saves"
         val dir = File(path)
         val jsonFormat = Json.encodeToString(game)
         val file = File("${path}/${fileName}")
@@ -349,7 +349,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
     // I should change docs
     fun loadGame(fileName: String) {
-        val path = "src/main/resources"
+        val path = "src/main/resources/saves"
         val file = File("${path}/${fileName}")
         if(!file.exists()){
             throw IllegalArgumentException("file does not exist")

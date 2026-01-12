@@ -9,7 +9,7 @@ class BotService(private val rootService: RootService): Refreshable{
 
     }
     private fun stupidBotEvaluate(player: Player){
-
+        
     }
     private fun smartBotEvaluate(player: Player){
 
