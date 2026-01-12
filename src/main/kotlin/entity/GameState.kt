@@ -8,6 +8,7 @@ data class GameState(var currentPlayer: Int, var round: Int, val isOnline: Boole
     var sanctuaryCardsStack: MutableList<Card> = mutableListOf()
     var newRegionsField: MutableList<Card> = mutableListOf()
     var playerList : MutableList<Player> = mutableListOf()
+    var currentPhase : Phase = Phase.NOT_DEFINED
 
     // For better readability in Tests
     fun isTheSameAs(other: Any?): Boolean
