@@ -16,7 +16,7 @@ class LoadGameTest {
     private lateinit var rootService: RootService
     private lateinit var gameService: GameService
     private val testFileName = "test_load_game.json"
-    private val testPath = "src/main/resources/$testFileName"
+    private val testPath = "src/main/resources/saves/$testFileName"
 
     @BeforeEach
     fun setUp() {
