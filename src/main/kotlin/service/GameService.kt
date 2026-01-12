@@ -9,10 +9,6 @@ import kotlinx.serialization.encodeToString
 @Serializable
 class GameService(private val rootService: RootService) : AbstractRefreshingService() {
 
-
-
-
-
     /**
      * Initializes and starts a new Faraway game or loads an existing saved one.
      * This method handles these processes:
