@@ -4,7 +4,7 @@ import entity.Player
 import kotlinx.serialization.Serializable
 
 @Serializable
-class BotService(private val rootService: RootService): AbstractRefreshingService(){
+class BotService(private val rootService: RootService): Refreshable{
     fun onNotifyBot(player: Player){
 
     }
@@ -25,13 +25,13 @@ class BotService(private val rootService: RootService): AbstractRefreshingServic
         }
     }
 
-    /*
-    override fun refreshAfterEndTurn() {
-      nexplayer = game.currentPlayer
-      if (nextplayer is bot) {
-        onNotifyBot(nextplayer)
-      }
-      }
-     */
+    override fun refreshAfterEndTurn(){
+        val game = checkNotNull(rootService.currentGame).gameState
+        val nextPlayer = game.playerList[(game.currentPlayer + 1 ) % game.playerList.size]
+        if(nextPlayer.isBot){
+            onNotifyBot(nextPlayer)
+        }
+    }
+
 
 }
