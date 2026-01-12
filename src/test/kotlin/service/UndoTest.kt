@@ -39,6 +39,7 @@ class UndoTest {
             clue = false,
             quest = null
         )
+        gameState.newRegionsField.clear()
         gameState.newRegionsField.add(card)
 
         rootService.playerActionService.pickRegionCard(card)
