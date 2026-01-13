@@ -182,6 +182,47 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         onAllRefreshables { refreshAfterPickRegionCard() }
     }
 
+
+    /**
+     * Allows the current player to add Sanctuary cards to a selectable list of them.
+     *
+     * This action is performed when the player qualifies to find Sanctuaries after playing a Region card with a highrer
+     * exploration duration than the previously played Region.
+     * The selected Sanctuary cards can later be picked.
+     *
+     * @param listSize the number of sanctuary cards to be drawn from the sanctuary cards stack.
+     *
+     * Pre-conditions:
+     * GameState must be 'ACTIVE'
+     * The Sanctuary card stack must be initialized
+     *
+     * Post-conditions:
+     * Up to a selected number(listSize) of Sanctuary cards are removed from the stack.
+     * The drawn Sanctuary cards are added to the current player's selectable Sanctuary cards lsit
+     *
+     * @return no value (Unit)
+     *
+     * @throws IllegalStateException If the GameSate is not 'ACTIVE'
+     */
+    fun selectSanctuaryCards(listSize:Int){
+        val game = rootService.currentGame?: throw IllegalStateException("No active game.")
+        val gameState= checkNotNull(game.gameState)
+        val player = gameState.playerList[gameState.currentPlayer]
+
+
+        repeat(listSize){
+            if(gameState.sanctuaryCardsStack.isNotEmpty()){
+                val card = gameState.sanctuaryCardsStack.removeAt(0)
+                player.selectableSanctuaryCards.add(card)
+            }
+        }
+
+        onAllRefreshables {
+            refreshAfterSanctuaryCardsSelected()
+        }
+
+    }
+
     /**
      * Allows the current player to select one Sanctuary card
      *
