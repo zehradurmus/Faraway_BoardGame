@@ -1,14 +1,16 @@
-package service
+package service.bot
 
 import entity.GameState
 import entity.Phase
 import entity.Player
 
 import kotlinx.serialization.Serializable
+import service.Refreshable
+import service.RootService
 import kotlin.random.Random
 
 @Serializable
-class BotService(private val rootService: RootService): Refreshable{
+class BotService(private val rootService: RootService): Refreshable {
     fun onNotifyBot(player: Player){
 
     }
@@ -29,6 +31,8 @@ class BotService(private val rootService: RootService): Refreshable{
     private fun smartBotEvaluate(player: Player){
 
     }
+
+
     private fun evaluateNextMove(player: Player){
         val game = rootService.currentGame
         checkNotNull(game)
