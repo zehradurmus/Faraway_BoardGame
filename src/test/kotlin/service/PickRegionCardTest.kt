@@ -33,7 +33,7 @@ class PickRegionCardTest {
         val card1 = Card(
             id = 1,
             sanctuary = false,
-            biome = Biome.green,
+            biome = Biome.GREEN,
             time = Time(false, 3),
             wonders = Wonders(1, 0, 0),
             clue = false,
@@ -43,7 +43,7 @@ class PickRegionCardTest {
         val card2 = Card(
             id = 2,
             sanctuary = false,
-            biome = Biome.red,
+            biome = Biome.RED,
             time = Time(true, 2),
             wonders = Wonders(0, 1, 0),
             clue = false,
@@ -85,7 +85,7 @@ class PickRegionCardTest {
         val invalidCard = Card(
             id = 999,
             sanctuary = false,
-            biome = Biome.none,
+            biome = Biome.NONE,
             time = Time(false, 0),
             wonders = Wonders(0, 0, 0),
             clue = false,
@@ -149,7 +149,7 @@ class PickRegionCardTest {
         val card = Card(
             id = 50,
             sanctuary = false,
-            biome = Biome.blue,
+            biome = Biome.BLUE,
             time = Time(false, 2),
             wonders = Wonders(0, 0, 0),
             clue = false,

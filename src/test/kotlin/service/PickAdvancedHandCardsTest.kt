@@ -39,9 +39,9 @@ class PickAdvancedHandCardsTest {
         val gameState = game.gameState
         val player = gameState.playerList[gameState.currentPlayer]
 
-        val card1 = Card(1, false, Biome.green, Time(false, 1), Wonders(0, 0, 0), false, null)
-        val card2 = Card(2, false, Biome.red, Time(false, 1), Wonders(0, 0, 0), false, null)
-        val card3 = Card(3, false, Biome.blue, Time(false, 1), Wonders(0, 0, 0), false, null)
+        val card1 = Card(1, false, Biome.GREEN, Time(false, 1), Wonders(0, 0, 0), false, null)
+        val card2 = Card(2, false, Biome.RED, Time(false, 1), Wonders(0, 0, 0), false, null)
+        val card3 = Card(3, false, Biome.BLUE, Time(false, 1), Wonders(0, 0, 0), false, null)
 
         player.advancedHandCards.clear()
         player.handCards.clear()
@@ -83,7 +83,7 @@ class PickAdvancedHandCardsTest {
         val cards = player.advancedHandCards.toList()
 
         val invalidCard = Card(
-            999, false, Biome.none, Time(false, 0), Wonders(0, 0, 0), false, null
+            999, false, Biome.NONE, Time(false, 0), Wonders(0, 0, 0), false, null
         )
 
         assertThrows<IllegalArgumentException> {
