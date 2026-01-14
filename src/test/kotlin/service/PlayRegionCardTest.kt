@@ -41,7 +41,7 @@ class PlayRegionCardTest {
         val regionCard = Card(
             id = 1,
             sanctuary = false,
-            biome = Biome.green,
+            biome = Biome.GREEN,
             time = Time(false, 5),
             wonders = Wonders(1, 0, 0),
             clue = false,
@@ -88,7 +88,7 @@ class PlayRegionCardTest {
         val regionCard = Card(
             id = 2,
             sanctuary = false,
-            biome = Biome.blue,
+            biome = Biome.BLUE,
             time = Time(false, 1),
             wonders = Wonders(0, 0, 0),
             clue = false,
@@ -110,7 +110,7 @@ class PlayRegionCardTest {
         val invalidRegionCard = Card(
             id = 2,
             sanctuary = false,
-            biome = Biome.red,
+            biome = Biome.RED,
             time = Time(true, 3),
             wonders = Wonders(0, 1, 0),
             clue = false,
@@ -134,7 +134,7 @@ class PlayRegionCardTest {
         val sanctuaryCard = Card(
             id = 2,
             sanctuary = true,
-            biome = Biome.none,
+            biome = Biome.NONE,
             time = Time(false, 1),
             wonders = Wonders(0, 0, 0),
             clue = false,
