@@ -206,64 +206,88 @@ class GameScene(
         }
 
 
+
+
+    private fun drawHandCards(playerIndex: Int) {
+        val game = rootService.currentGame ?: return
+        val player = game.gameState.playerList[playerIndex]
+
+        val area =
+            if (playerIndex == 0) bottomPlayerArea
+            else topPlayerAreas[playerIndex - 1]
+
+        area.clear()
+
+        player.handCards.forEach {
+            area.add(createCardView(it))
+        }
+    }
+
+
+
+    private fun drawPlayedRegionCards(playerIndex: Int) {
+        val game = rootService.currentGame ?: return
+        val player = game.gameState.playerList[playerIndex]
+
+        val area =
+            if (playerIndex == 0) bottomPlayedArea
+            else topPlayedAreas[playerIndex - 1]
+
+        area.clear()
+
+        player.playerRegionCards.forEach {
+            area.add(createCardView(it))
+        }
+
+        repeat(8 - player.playerRegionCards.size) {
+            area.add(createEmptySlot())
+        }
+    }
+
+
     override fun refreshAfterStartGame() {
         val game = rootService.currentGame ?: return
-        val players = game.gameState.playerList
         val state = game.gameState
-// aktiv spieler name
-        bottomPlayerLabel.text = players[0].name
-// anderen namen
-        players.drop(1).forEachIndexed { index, player ->
-            topPlayerLabels[index].text = player.name
+
+        bottomPlayerLabel.text = state.playerList[0].name
+        state.playerList.drop(1).forEachIndexed { i, p ->
+            topPlayerLabels[i].text = p.name
         }
 
-        bottomPlayerArea.clear()
-        topPlayerAreas.forEach { it.clear() }
-// handcards zeichnen
-        players.forEachIndexed { index, player ->
-            val area =
-                if (index == 0) bottomPlayerArea
-                else topPlayerAreas[index - 1]
-
-            player.handCards.forEach { card ->
-                area.addAll(createCardView(card))
-            }
-        }
-        //gespielte karten je spieler
-        //  Player 1 (unten)
-        bottomPlayedArea.clear()
-
-        val playedBottom = players[0].playerRegionCards
-
-        playedBottom.forEach {
-            bottomPlayedArea.add(createCardView(it))
+        state.playerList.indices.forEach { i ->
+            drawHandCards(i)
+            drawPlayedRegionCards(i)
         }
 
-        repeat(8 - playedBottom.size) {
-            bottomPlayedArea.add(createEmptySlot())
-        }
-        // Player 2–6 (oben)
-        players.drop(1).forEachIndexed { i, player ->
-            val area = topPlayedAreas[i]
-            area.clear()
-
-            player.playerRegionCards.forEach {
-                area.add(createCardView(it))
-            }
-
-            repeat(8 - player.playerRegionCards.size) {
-                area.add(createEmptySlot())
-            }
-        }
-        // newRegionsField
         centerCardsArea.clear()
-        state.newRegionsField.forEach { card ->
-            centerCardsArea.add(createCardView(card))
+        state.newRegionsField.forEach {
+            centerCardsArea.add(createCardView(it))
         }
-
 
         regionDeckView.isVisible = state.regionCardsStack.isNotEmpty()
         sanctuaryDeckView.isVisible = state.sanctuaryCardsStack.isNotEmpty()
     }
+
+
+
+    override fun refreshAfterLoadGame() {
+        refreshAfterStartGame()
+    }
+
+
+    override fun refreshAfterPlayRegionCard() {
+
+        val game = rootService.currentGame ?: return
+        val currentPlayerIndex = game.gameState.currentPlayer
+
+        drawHandCards(currentPlayerIndex)
+        drawPlayedRegionCards(currentPlayerIndex)
+    }
+
+
+
+
+
+
 
 }
