@@ -33,7 +33,7 @@ class UndoTest {
         val card = Card(
             id = 1,
             sanctuary = false,
-            biome = Biome.green,
+            biome = Biome.GREEN,
             time = Time(false, 3),
             wonders = Wonders(1, 0, 0),
             clue = false,

@@ -65,7 +65,7 @@ class MainMenuScene(
     private val modeButton = Button(
         width = 260,
         height = 60,
-        posX = 80,                // links
+        posX = 80,
         posY = 260,
         text = "Mode: Hot-Seat"
     ).apply {
@@ -80,7 +80,7 @@ class MainMenuScene(
     private val advancedButton = Button(
         width = 260,
         height = 60,
-        posX = sceneW - 260 - 80, // rechts
+        posX = sceneW - 260 - 80,
         posY = 260,
         text = "Advanced: OFF"
     ).apply {
@@ -88,16 +88,17 @@ class MainMenuScene(
         font = Font(size = 20, color = Color.BLACK)
         onMouseClicked = {
             advanced = !advanced
+            text = "Advanced: ${if (advanced) "ON" else "OFF"}"
             updateAdvancedVisual()
         }
     }
 
     private fun updateAdvancedVisual() {
         if (advanced) {
-            advancedButton.visual = ColorVisual(240, 240, 200, 255) // hell
+            advancedButton.visual = ColorVisual(240, 240, 200, 255)
             advancedButton.font = Font(size = 20, color = Color.BLACK)
         } else {
-            advancedButton.visual = ColorVisual(140, 140, 140, 200) // grau
+            advancedButton.visual = ColorVisual(140, 140, 140, 200)
             advancedButton.font = Font(size = 20, color = Color.DARK_GRAY)
         }
     }

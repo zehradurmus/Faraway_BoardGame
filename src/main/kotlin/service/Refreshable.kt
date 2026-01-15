@@ -71,4 +71,11 @@ interface Refreshable {
      */
     fun refreshAfterEndTurn(){}
 
+    /**
+     * Called after selectable Sanctuary cards have been added
+     * for the current player.
+     *The GUI displays the available cards.
+     */
+    fun refreshAfterSanctuaryCardsSelected(){}
+
 }

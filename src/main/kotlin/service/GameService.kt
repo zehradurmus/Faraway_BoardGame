@@ -1,5 +1,6 @@
 package service
 import entity.*
+import entity.Card
 import kotlinx.serialization.json.Json
 
 import java.io.File
@@ -139,7 +140,9 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         val player = Player(
             name = playerName,
             isHost = false,
-            isBot = false
+            isBot = false,
+            playedRegion = null
+
         )
 
         players.add(player)
@@ -240,21 +243,20 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         //night cards which are currently visible will be counted and multiplied with the fame score.
         quest.types.forEach { type ->
             fameSum += when (type) {
-                QuestType.night -> currentlyVisible.count { it.time.night } * quest.fame
-                QuestType.clue -> currentlyVisible.count { it.clue } * quest.fame
-                QuestType.biome_blue -> currentlyVisible.count { it.biome == Biome.blue } * quest.fame
-                QuestType.biome_green -> currentlyVisible.count { it.biome == Biome.green } * quest.fame
-                QuestType.biome_red -> currentlyVisible.count { it.biome == Biome.red } * quest.fame
-                QuestType.biome_yellow -> currentlyVisible.count { it.biome == Biome.yellow } * quest.fame
-                QuestType.wonders_mineral -> currentlyVisible.sumOf { it.wonders.mineral } * quest.fame
-                QuestType.wonders_animal -> currentlyVisible.sumOf { it.wonders.animal } * quest.fame
-                QuestType.wonders_plant -> currentlyVisible.sumOf { it.wonders.plant } * quest.fame
-                QuestType.biome_all -> if (checkBiomeAll(currentlyVisible)) quest.fame else 0
+                QuestType.NIGHT -> currentlyVisible.count { it.time.night } * quest.fame
+                QuestType.CLUE -> currentlyVisible.count { it.clue } * quest.fame
+                QuestType.BIOME_BLUE -> currentlyVisible.count { it.biome == Biome.BLUE } * quest.fame
+                QuestType.BIOME_GREEN -> currentlyVisible.count { it.biome == Biome.GREEN } * quest.fame
+                QuestType.BIOME_RED -> currentlyVisible.count { it.biome == Biome.RED } * quest.fame
+                QuestType.BIOME_YELLOW -> currentlyVisible.count { it.biome == Biome.YELLOW } * quest.fame
+                QuestType.WONDERS_MINERAL -> currentlyVisible.sumOf { it.wonders.mineral } * quest.fame
+                QuestType.WONDERS_ANIMAL -> currentlyVisible.sumOf { it.wonders.animal } * quest.fame
+                QuestType.WONDERS_PLANT -> currentlyVisible.sumOf { it.wonders.plant } * quest.fame
+                QuestType.BIOME_ALL -> if (checkBiomeAll(currentlyVisible)) quest.fame else 0
             }
         }
         return fameSum
     }
-
     /**
      * Checks if the provided list of cards contains at least one of each main biome (Blue, Green, Red, Yellow).
      *
@@ -267,7 +269,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         for (card in checkAllBiomes) { //add every biome of the player's cards to the set
             playerBiomes.add(card.biome)
         }
-        val requiredBiomes = setOf(Biome.blue, Biome.green, Biome.red, Biome.yellow) //the set needs to include all 4 biomes.
+        val requiredBiomes = setOf(Biome.BLUE, Biome.GREEN, Biome.RED, Biome.YELLOW) //the set needs to include all 4 biomes.
         return playerBiomes.containsAll(requiredBiomes) //check if the player has all required biomes in their acquired biomes.
     }
     /**
@@ -322,7 +324,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         checkNotNull(game){
             throw IllegalStateException("no active game exists")
         }
-        val path = "src/main/resources"
+        val path = "src/main/resources/saves"
         val dir = File(path)
         val jsonFormat = Json.encodeToString(game)
         val file = File("${path}/${fileName}")
@@ -349,7 +351,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
     // I should change docs
     fun loadGame(fileName: String) {
-        val path = "src/main/resources"
+        val path = "src/main/resources/saves"
         val file = File("${path}/${fileName}")
         if(!file.exists()){
             throw IllegalArgumentException("file does not exist")

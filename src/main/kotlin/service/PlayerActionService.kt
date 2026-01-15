@@ -59,20 +59,6 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         onAllRefreshables { refreshAfterLoadGame() }
     }
 
-    /**
-     * ends the current player's turn.
-     * responsible for ending the turn of the current player after calling it,
-     * it will check whether the player correctly ended his turn after performing a valid action playing a region card or
-     * picking
-     * a sanctuary card and a region card after end of exploration
-     * it will determine the order of players (according to the order of exploration time of chosen cards)
-     * it will put the last card on table under the region deck
-     * it will check whether the game is finished :
-     * -when round 8 is finished
-     * @throws IllegalArgumentException if the current player has not taken a valid action ( playing a region card or
-     * picking a sanctuary card and a region card after end of exploration)
-     */
-    fun endTurn() {}
 
     /**
      * Allows the player to select and play a region card form their hand. The played card is then the next region the
@@ -117,6 +103,10 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         if (!player.handCards.contains(regionCard)) {
             throw IllegalArgumentException("The selected region card is not in the player's hand.")
         }
+        // player can play only one region card per round
+        if (player.playedRegion != null) {
+            throw IllegalArgumentException("Player already played a region card this round.")
+        }
 
         // Store the current state for undo functionality for offline games
         if (!gameState.isOnline) {
@@ -127,6 +117,8 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         // Remove the card from the player's hand and add it to the played region cards
         player.handCards.remove(regionCard)
         player.playerRegionCards.add(regionCard)
+
+        player.playedRegion = regionCard
 
         // Notify all refreshables
         onAllRefreshables { refreshAfterPlayRegionCard() }
@@ -158,16 +150,20 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * in the last round
      */
     fun pickRegionCard(regionCard: Card) {
-        val game = rootService.currentGame?: throw IllegalStateException("No active game.")
+        val game = rootService.currentGame ?: throw IllegalStateException("No active game.")
         val gameState = checkNotNull(game.gameState)
         val player = gameState.playerList[gameState.currentPlayer]
 
-        if(gameState.round >= 8){
+        if (gameState.round >= 8) {
             throw IllegalArgumentException("Regions cannot be picked during the last round.")
         }
-        if(!gameState.newRegionsField.contains(regionCard)){
+        if (player.selectableSanctuaryCards.isNotEmpty()) {
+            throw IllegalArgumentException("Pick a sanctuary card first.")
+        }
+        if (!gameState.newRegionsField.contains(regionCard)) {
             throw IllegalArgumentException("The selected region cannot be picked.")
         }
+
 
         // Store the current state for undo functionality for offline games
         if (!gameState.isOnline) {
@@ -182,6 +178,72 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         onAllRefreshables { refreshAfterPickRegionCard() }
     }
 
+
+    /**
+     * Adds Sanctuary cards to the current player's selectable Sanctuary cards list,
+     * if the player is allowed to discover a Sanctuary.
+     *
+     * This action is performed after a player has played a Region card with a higher
+     * exploration duration than their previously played Region card.
+     *
+     * If the player is allowed to discover a Sanctuary, a number of Sanctuary cards
+     * equal to (number of visible CLUE symbols + 1) is drawn from the Sanctuary cards stack
+     * and added to the player's selectable Sanctuary cards.
+     *
+     * If the player is not allowed to discover a Sanctuary, this method does nothing.
+     *
+     * Pre-conditions:
+     * - A game must be active.
+     * - The Sanctuary cards stack must be initialized.
+     *
+     * Post-conditions (if the player is allowed):
+     * - (visible CLUE count + 1) Sanctuary cards are removed from the Sanctuary cards stack.
+     * - The removed Sanctuary cards are added to the current player's selectable Sanctuary cards.
+     *
+     * @return no value (Unit)
+     */
+    private fun selectSanctuaryCards() {
+        val game = rootService.currentGame ?: throw IllegalStateException("No active game.")
+        val gameState = game.gameState
+        val player = gameState.playerList[gameState.currentPlayer]
+
+        if (canDiscoverSanctuary(player)) {
+
+            // Store the current state for undo functionality for offline games
+            if (!gameState.isOnline) {
+                game.undoStack.add(game.gameState.deepCopy())
+                game.redoStack.clear()
+            }
+
+            val clueCount = currentlyVisibleCards(player).count { it.clue }
+
+            repeat(clueCount + 1) {
+                if (gameState.sanctuaryCardsStack.isNotEmpty()) {
+                    player.selectableSanctuaryCards.add(
+                        gameState.sanctuaryCardsStack.removeAt(0)
+                    )
+                }
+            }
+
+            onAllRefreshables { refreshAfterSanctuaryCardsSelected() }
+        }
+    }
+
+    private fun canDiscoverSanctuary(player: Player): Boolean {
+        // Need at least 2 played region cards to compare "previous" and "current"
+        if (player.playerRegionCards.size < 2) return false
+
+        val last = player.playerRegionCards[player.playerRegionCards.lastIndex]
+        val prev = player.playerRegionCards[player.playerRegionCards.lastIndex - 1]
+
+        return last.time.duration > prev.time.duration
+    }
+    private fun currentlyVisibleCards(player: Player): List<Card> {
+        val visible = mutableListOf<Card>()
+        visible.addAll(player.playerRegionCards)
+        visible.addAll(player.playerSanctuaryCards)
+        return visible
+    }
     /**
      * Allows the current player to select one Sanctuary card
      *
@@ -203,13 +265,13 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * @throws IllegalArgumentException If no 'sanctuaryCard' is not available for selection
      */
     fun pickSanctuaryCard(sanctuaryCard: Card) {
-        val game = rootService.currentGame?: throw IllegalStateException("No active game.")
-        val gameState= checkNotNull(game.gameState)
+        val game = rootService.currentGame ?: throw IllegalStateException("No active game.")
+        val gameState = checkNotNull(game.gameState)
         val player = gameState.playerList[gameState.currentPlayer]
         val selectableCard = player.selectableSanctuaryCards
 
 
-        if(!selectableCard.contains(sanctuaryCard)){
+        if (!selectableCard.contains(sanctuaryCard)) {
             throw IllegalArgumentException("The selected sanctuary cannot be picked.")
         }
 
@@ -221,14 +283,14 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         player.playerSanctuaryCards.add(sanctuaryCard)
 
-        for(card in selectableCard){
-            if(card!= sanctuaryCard){
-                gameState.discardPile.add(card)
+        for (card in selectableCard) {
+            if (card != sanctuaryCard) {
+                gameState.sanctuaryCardsStack.add(card)
             }
         }
         selectableCard.clear()
 
-        onAllRefreshables {refreshAfterPickSanctauryCard() }
+        onAllRefreshables { refreshAfterPickSanctauryCard() }
     }
 
     fun pickAdvancedHandCards(
@@ -237,24 +299,141 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         card2: Card,
         card3: Card
     ) {
-        val game = requireNotNull(rootService.currentGame)
+        val game = rootService.currentGame ?: throw IllegalStateException("No active game.")
+        val gameState = checkNotNull(game.gameState)
+
         require(
             player.advancedHandCards.containsAll(listOf(card1, card2, card3)) &&
                     card1 != card2 && card1 != card3 && card2 != card3
         ) {
             "Selected cards must be three different cards from advancedHandCards."
         }
+        // Store the current state for undo functionality for offline games
+        if (!gameState.isOnline) {
+            game.undoStack.add(game.gameState.deepCopy())
+            game.redoStack.clear()
+        }
         player.handCards.add(card1)
         player.handCards.add(card2)
         player.handCards.add(card3)
+
         player.advancedHandCards.remove(card1)
         player.advancedHandCards.remove(card2)
         player.advancedHandCards.remove(card3)
 
-        //player.advancedHandCards.clear()
+        // remaining two cards go back to the bottom of the region stack
+        for (remaining in player.advancedHandCards) {
+            gameState.regionCardsStack.add(remaining)
+        }
+
+        player.advancedHandCards.clear()
 
         onAllRefreshables {
             refreshAfterAdvancedCardSelected()
         }
     }
-}
+    /**
+     * Ends the current player's turn and advances the game flow.
+     *
+     * The behavior depends on the current phase of the round:
+     *
+     * Phase 1 – Region selection:
+     * - Players take turns playing exactly one Region card.
+     * - After each call, the next player becomes the current player.
+     * - Once all players have played a Region card, the players are sorted
+     *   by the exploration duration of their played Region cards (ascending).
+     * - The first player in the sorted order becomes the current player and
+     *   the resolution phase begins.
+     *
+     * Phase 2 – Resolution phase:
+     * - Players act in the sorted order determined in Phase 1.
+     * - For each player, Sanctuary cards are prepared if the player is allowed
+     *   to discover a Sanctuary.
+     * - The player may then pick a Sanctuary card (if available) and must pick
+     *   a Region card from the center field.
+     * - After the last player has finished, the round ends.
+
+     * @throws IllegalStateException if no active game exists.
+     */
+    fun endTurn() {
+        val game = rootService.currentGame ?: throw IllegalStateException("No active game.")
+        val gameState = game.gameState
+
+        val allPlayedBefore = gameState.playerList.all { it.playedRegion != null }
+
+        if (!allPlayedBefore) {
+            // rotate through players until everyone played a region card
+            gameState.currentPlayer = (gameState.currentPlayer + 1) % gameState.playerList.size
+
+            val allPlayedNow = gameState.playerList.all { it.playedRegion != null }
+            if (allPlayedNow) {
+                gameState.playerList.sortBy {
+                    requireNotNull(it.playedRegion).time.duration
+                }
+                gameState.currentPlayer = 0
+
+                // prepare sanctuary cards for the first player in sorted order (if allowed)
+                selectSanctuaryCards()
+
+                onAllRefreshables { refreshAfterEndTurn() }
+                return
+            }
+            onAllRefreshables { refreshAfterEndTurn() }
+            return
+        }
+
+            gameState.currentPlayer++
+
+            if (gameState.currentPlayer >= gameState.playerList.size) {
+             endRound()
+            }
+
+            if (gameState.currentPlayer < gameState.playerList.size) {
+                selectSanctuaryCards()
+            }
+
+            onAllRefreshables { refreshAfterEndTurn() }
+        }
+    /**
+    * endRound does:
+    * - The round counter is increased.
+    * - Player flags are reset.
+    * - The center field is refilled with new Region cards.
+    */
+    private fun endRound() {
+        val game = rootService.currentGame ?: throw IllegalStateException("No active game.")
+        val gameState = game.gameState
+
+        // Store the current state for undo functionality for offline games
+        if (!gameState.isOnline) {
+            game.undoStack.add(game.gameState.deepCopy())
+            game.redoStack.clear()
+        }
+
+        //Remove the remaining region card from the game
+        if (gameState.newRegionsField.isNotEmpty()) {
+            gameState.newRegionsField.clear()
+        }
+
+        //Reset all round flags for players
+        for (player in gameState.playerList) {
+            player.playedRegion = null
+            player.selectableSanctuaryCards.clear()
+        }
+
+        //Increase round number
+        gameState.round += 1
+
+        //Refill newRegionsField with (players + 1) region cards
+        repeat(gameState.playerList.size + 1) {
+            check(gameState.regionCardsStack.isNotEmpty()) { "Not enough region cards to refill the center field." }
+            gameState.newRegionsField.add(gameState.regionCardsStack.removeAt(0))
+        }
+
+        //Start next round with player index 0
+        gameState.currentPlayer = 0
+
+        onAllRefreshables { refreshAfterEndTurn() }
+    }
+
+    }
