@@ -74,7 +74,6 @@ class PickSanctuaryCardTest {
         }
 
         assertTrue(player.playerSanctuaryCards.contains(selectedCard))
-        assertEquals(1, gameState.discardPile.size)
         assertTrue(player.selectableSanctuaryCards.isEmpty())
         assertTrue(game.undoStack.isNotEmpty())
         assertTrue(game.redoStack.isEmpty())

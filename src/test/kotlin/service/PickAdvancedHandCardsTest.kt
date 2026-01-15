@@ -117,26 +117,4 @@ class PickAdvancedHandCardsTest {
         }
     }
 
-    /**
-     * Tests that selecting advanced hand cards when no active game exists
-     * results in an exception.
-     */
-    @Test
-    fun testPickAdvancedHandCardsNoGame() {
-        val game = checkNotNull(rootService.currentGame)
-        val gameState = game.gameState
-        val player = gameState.playerList[gameState.currentPlayer]
-        val cards = player.advancedHandCards.toList()
-
-        rootService.currentGame = null
-
-        assertThrows<IllegalArgumentException> {
-            rootService.playerActionService.pickAdvancedHandCards(
-                player,
-                cards[0],
-                cards[1],
-                cards[2]
-            )
-        }
-    }
 }

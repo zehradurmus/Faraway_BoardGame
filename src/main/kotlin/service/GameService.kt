@@ -1,5 +1,6 @@
 package service
 import entity.*
+import entity.Card
 import kotlinx.serialization.json.Json
 
 import java.io.File
@@ -139,7 +140,9 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         val player = Player(
             name = playerName,
             isHost = false,
-            isBot = false
+            isBot = false,
+            playedRegion = null
+
         )
 
         players.add(player)

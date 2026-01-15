@@ -23,7 +23,8 @@ fun Player.deepCopy(): Player = Player(
     name = name,
     points = points,
     isHost = isHost,
-    isBot = isBot
+    isBot = isBot,
+            playedRegion = null
 ).also { copy ->
     copy.handCards = handCards.map { it.deepCopy() }.toMutableList()
     copy.playerRegionCards = playerRegionCards.map { it.deepCopy() }.toMutableList()
