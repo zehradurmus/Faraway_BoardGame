@@ -24,7 +24,10 @@ class PickRegionCardTest {
             isOnline = false,
             advanced = false,
             random = false,
-            playerNames = mutableListOf("Asya", "Veronika")
+            playerNames = mutableListOf("Asya", "Veronika"),
+            false,
+            null,
+            null
         )
 
         val game = checkNotNull(rootService.currentGame)
@@ -136,7 +139,10 @@ class PickRegionCardTest {
             isOnline = true,
             advanced = false,
             random = false,
-            playerNames = mutableListOf("Vanessa", "Stefan")
+            playerNames = mutableListOf("Vanessa", "Stefan"),
+            true,
+            null,
+            null
         )
 
         val game = checkNotNull(rootService.currentGame)

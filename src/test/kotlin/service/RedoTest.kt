@@ -26,7 +26,10 @@ class RedoTest {
             isOnline = false,
             advanced = false,
             random = false,
-            playerNames = mutableListOf("A", "B")
+            playerNames = mutableListOf("A", "B"),
+            false,
+            null,
+            null
         )
 
         val game = checkNotNull(rootService.currentGame)
