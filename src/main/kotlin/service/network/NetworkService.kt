@@ -1,0 +1,248 @@
+package service.network
+
+import edu.udo.cs.sopra.ntf.*
+import entity.Card
+import service.AbstractRefreshingService
+import service.RootService
+
+class NetworkService(private val rootService: RootService) : AbstractRefreshingService() {
+
+    companion object {
+        const val SERVER_ADDRESS = "sopra.cs.tu-dortmund.de:80/bgw-net/connect"
+
+        const val GAME_ID = "NetFaraway7"
+    }
+    var client: FarawayNetworkClient? = null
+        private set
+
+    var connectionState: ConnectionState = ConnectionState.DISCONNECTED
+        private set
+    var pickedStartingHand: Boolean = false
+
+    var receivedStartingHandMessages = 0
+
+    var turnCounter: Int = 0
+
+    val allAdvancedStartingHandCards = mutableListOf<Card>()
+    val selectedStartingHandCards = mutableListOf<Card>()
+
+    val allCards: List<Card> = rootService.gameService.loadAllCards()
+
+    fun hostGame(secret: String, name: String, sessionID: String?){
+        if(!connect(secret, name)){
+            error("Error while connecting to the server")
+        }
+        updateConnectionState(ConnectionState.CONNECTED)
+        if(sessionID.isNullOrBlank()){
+            client?.createGame(GAME_ID, "Hi")
+        }
+        else{
+            client?.createGame(GAME_ID, secret, "Hi")
+        }
+        updateConnectionState(ConnectionState.WAITING_FOR_HOST_CONFIRMATION)
+
+    }
+
+    fun joinGame(secret: String, name: String, sessionID: String){
+        if(!connect(secret, name)){
+            error("Error while connecting to the server")
+        }
+        updateConnectionState(ConnectionState.CONNECTED)
+        client?.joinGame(sessionID, "Hi")
+        updateConnectionState(ConnectionState.WAITING_FOR_JOIN_CONFIRMATION)
+    }
+    fun startNewHostedGame(players: List<String>, isAdvanced: Boolean = false, isRandom: Boolean = false){
+        check(connectionState == ConnectionState.WAITING_FOR_GUESTS)
+
+        rootService.gameService.startGame(true,
+            isAdvanced,
+            isRandom,
+            players,
+            false,
+            null,
+            null)
+        val game = rootService.currentGame
+        checkNotNull(game)
+        val message = InitMessage (
+            game.gameState.playerList.map{player ->
+                player.name to player.handCards.map { it.id } },
+            game.gameState.regionCardsStack.map { card -> card.id},
+            game.gameState.sanctuaryCardsStack.map { card -> card.id },
+            isAdvanced = isAdvanced
+        )
+        client?.sendGameActionMessage(message)
+        if(!isAdvanced){
+            if(game.gameState.playerList[0].name == players[0]) {
+                updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+            }
+            else {
+                updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+            }
+        }
+        else {
+            updateConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
+        }
+
+    }
+
+    fun startNewJoinedGame(message: InitMessage, playerName: String){
+        val players = message.players.map { it.first }
+        val handCards = message.players.map { it.second }
+        rootService.gameService.startGame(true, message.isAdvanced, false, players, true,message.drawStack, message.sanctuaryStack)
+        val game = rootService.currentGame
+        checkNotNull(game)
+        if (!message.isAdvanced){
+            for (i in 0..<game.gameState.playerList.size) {
+                game.gameState.playerList[i].handCards.add(allCards[handCards[i-1][0]])
+                game.gameState.playerList[i].handCards.add(allCards[handCards[i-1][1]])
+                game.gameState.playerList[i].handCards.add(allCards[handCards[i-1][2]])
+            }
+            if(game.gameState.playerList[game.gameState.currentPlayer].name == playerName){
+                updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+            } else {
+                updateConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
+            }
+        }
+        /*game.gameState.regionCardsStack.clear()
+        message.drawStack.forEach { id ->
+            val card = cards.find { it.id == id }
+                ?: error("Card with ID $id doesnt exist in cards")
+            game.gameState.regionCardsStack.add(card)
+        }
+        game.gameState.sanctuaryCardsStack.clear()
+        message.sanctuaryStack.forEach { id ->
+            val card = cards.find { it.id == id }
+            ?: error("Card with ID $id doesnt exist in cards")
+            game.gameState.sanctuaryCardsStack.add(card)
+        }*/
+
+    }
+
+    private fun connect(secret: String, name: String): Boolean{
+        require(connectionState == ConnectionState.DISCONNECTED && client == null){}
+
+        require(secret.isNotBlank()) {}
+        require(name.isNotBlank()) {}
+
+        val newClient = FarawayNetworkClient(
+            playerName = name,
+            host = SERVER_ADDRESS,
+            secret = secret,
+            networkService = this)
+        if (newClient.connect()) {
+            this.client = newClient
+            return true
+        }
+        else{
+            return false
+        }
+    }
+    fun disconnect() {
+        client?.apply {
+            if (sessionId != null){
+                leaveGame("Ciao")
+            }
+            if (isOpen){
+                disconnect()
+            }
+        }
+        client = null
+        connectionState = ConnectionState.DISCONNECTED
+    }
+
+
+    fun updateConnectionState(newState: ConnectionState){
+        this.connectionState = newState
+    }
+    fun sendSelectedRegionCard(card: Card){
+        require(connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD){} //missing check if its actually phase1
+        val message = SelectedRegionCardMessage(card.id)
+        client?.sendGameActionMessage(message)
+        turnCounter++
+
+    }
+    fun receiveSelectedRegionCard(message: SelectedRegionCardMessage, sender: String){
+        require(connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT){}//missing check if its actually phase1
+        val selectedRegionCard = allCards.find{ card -> card.id == message.selectedCard  }
+        checkNotNull(selectedRegionCard)
+        rootService.playerActionService.playRegionCard(selectedRegionCard, false)
+        val game = rootService.currentGame
+        checkNotNull(game)
+        if(game.gameState.playerList[game.gameState.currentPlayer].name == client?.playerName){
+            updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+        }
+        turnCounter++
+    }
+
+    fun sendPhaseTwo(sanctuaryCard: Card?,  card: Card){
+        require(connectionState == ConnectionState.PLAYING_PHASE_TWO) //missing check if its actually phase2
+        val message = PhaseTwoMessage(sanctuaryCard?.id, card.id)
+        client?.sendGameActionMessage(message)
+        turnCounter++
+    }
+
+    fun receivePhaseTwo(message: PhaseTwoMessage, sender: String){
+        require(connectionState == ConnectionState.PLAYING_PHASE_TWO) //missing check if its actually phase2
+        if(message.selectedSanctuaryCard != null) {
+            val sanctuaryCard = allCards.find{ card -> card.id == message.selectedSanctuaryCard}
+            checkNotNull(sanctuaryCard)
+            rootService.playerActionService.pickSanctuaryCard(sanctuaryCard, false)
+            }
+        val regionCard = allCards.find{ card -> card.id == message.selectedRegionCard }
+        checkNotNull(regionCard)
+        rootService.playerActionService.pickRegionCard(regionCard)
+        turnCounter++
+    }
+    fun sendStartingHand(selectedCards: List<Card>){
+        val game = rootService.currentGame
+        checkNotNull(game)
+        selectedCards.forEach { card ->
+            selectedStartingHandCards.add(card)
+        }
+        val message = SelectedStartingHandMessage(selectedCards.map { card -> card.id })
+        client?.sendGameActionMessage(message)
+        pickedStartingHand = true
+        if(receivedStartingHandMessages == game.gameState.playerList.size-1){
+            allAdvancedStartingHandCards.removeAll(selectedStartingHandCards)
+            game.gameState.regionCardsStack.addAll(allAdvancedStartingHandCards)
+            if(game.gameState.playerList[0].name == client?.playerName){
+                updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+            } else {
+                updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+            }
+
+        }
+        turnCounter++
+
+
+
+    }
+
+    fun receiveStartingHand(message: SelectedStartingHandMessage, sender: String){
+        val game = rootService.currentGame
+        checkNotNull(game)
+        val player = game.gameState.playerList.find { it.name == sender }
+        checkNotNull(player)
+        receivedStartingHandMessages++
+        val allCards = rootService.gameService.loadAllCards()
+        for(id in message.selectedCards){
+            allCards.find { it.id == id }?.let {
+                player.handCards.add(it)
+                selectedStartingHandCards.add(it)
+            }
+
+        }
+        if(receivedStartingHandMessages == game.gameState.playerList.size-1 && pickedStartingHand){
+            allAdvancedStartingHandCards.removeAll(selectedStartingHandCards)
+            game.gameState.regionCardsStack.addAll(allAdvancedStartingHandCards)
+            if(game.gameState.playerList[0].name == client?.playerName){
+                updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+            } else {
+                updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+            }
+        }
+        turnCounter++
+
+    }
+
+}

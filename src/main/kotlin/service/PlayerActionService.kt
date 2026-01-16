@@ -2,9 +2,11 @@ package service
 import entity.*
 
  import kotlinx.serialization.Serializable
+import service.network.ConnectionState
 
-@Serializable
+
 class PlayerActionService(private val rootService: RootService) : AbstractRefreshingService() {
+    private var pickedSanctuaryCard: Card? = null
 
     /**
      * Goes one step back in the game by restoring the last saved state
@@ -85,7 +87,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * @throws IllegalArgumentException If the selected card is not a region card or
      * is not contained in the player's hand.
      */
-    fun playRegionCard(regionCard: Card) {
+    fun playRegionCard(regionCard: Card, ourTurn: Boolean = true) {
         // Access the current game or fail if no game is active
         val game = rootService.currentGame
             ?: throw IllegalStateException("No active game.")
@@ -120,6 +122,10 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         player.playedRegion = regionCard
 
+        if(game.gameState.isOnline && ourTurn ){
+            require(rootService.networkService.connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD)
+            rootService.networkService.sendSelectedRegionCard(regionCard)
+        }
         // Notify all refreshables
         onAllRefreshables { refreshAfterPlayRegionCard() }
     }
@@ -149,7 +155,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * @throws IllegalArgumentException If the selected region card is not available or if the action is attempted
      * in the last round
      */
-    fun pickRegionCard(regionCard: Card) {
+    fun pickRegionCard(regionCard: Card, ourTurn: Boolean = true) {
         val game = rootService.currentGame ?: throw IllegalStateException("No active game.")
         val gameState = checkNotNull(game.gameState)
         val player = gameState.playerList[gameState.currentPlayer]
@@ -173,6 +179,11 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         gameState.newRegionsField.remove(regionCard)
         player.handCards.add(regionCard)
+
+        if(game.gameState.isOnline && ourTurn){
+            require(rootService.networkService.connectionState == ConnectionState.PLAYING_PHASE_TWO)
+            rootService.networkService.sendPhaseTwo(pickedSanctuaryCard, regionCard)
+        }
 
 
         onAllRefreshables { refreshAfterPickRegionCard() }
@@ -264,7 +275,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * @throws IllegalStateException If the GameState is not 'ACTIVE'.
      * @throws IllegalArgumentException If no 'sanctuaryCard' is not available for selection
      */
-    fun pickSanctuaryCard(sanctuaryCard: Card) {
+    fun pickSanctuaryCard(sanctuaryCard: Card, ourTurn: Boolean = true) {
         val game = rootService.currentGame ?: throw IllegalStateException("No active game.")
         val gameState = checkNotNull(game.gameState)
         val player = gameState.playerList[gameState.currentPlayer]
@@ -288,6 +299,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
                 gameState.sanctuaryCardsStack.add(card)
             }
         }
+        pickedSanctuaryCard = sanctuaryCard
         selectableCard.clear()
 
         onAllRefreshables { refreshAfterPickSanctauryCard() }
@@ -297,7 +309,8 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         player: Player,
         card1: Card,
         card2: Card,
-        card3: Card
+        card3: Card,
+        ourTurn: Boolean = true
     ) {
         val game = rootService.currentGame ?: throw IllegalStateException("No active game.")
         val gameState = checkNotNull(game.gameState)
@@ -324,6 +337,11 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         // remaining two cards go back to the bottom of the region stack
         for (remaining in player.advancedHandCards) {
             gameState.regionCardsStack.add(remaining)
+        }
+        if(ourTurn && game.gameState.isOnline){
+            check(rootService.networkService.connectionState == ConnectionState.SELECT_ADVANCED_MODE_CARDS)
+            rootService.networkService.sendStartingHand(player.handCards)
+
         }
 
         player.advancedHandCards.clear()
