@@ -118,7 +118,10 @@ class SetPlayerOrderScene(
                 isOnline = false,
                 advanced = advanced,
                 random = false,
-                playerNames = names
+                playerNames = names,
+                true,
+                null,
+                null
             )
         }
     }

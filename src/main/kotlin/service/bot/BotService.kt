@@ -9,7 +9,7 @@ import service.Refreshable
 import service.RootService
 import kotlin.random.Random
 
-@Serializable
+
 class BotService(private val rootService: RootService): Refreshable {
     fun onNotifyBot(player: Player){
 

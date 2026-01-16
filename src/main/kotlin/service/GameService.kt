@@ -107,6 +107,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             repeat(5) {
                 for (player in gameState.playerList) {
                     player.advancedHandCards.add(gameState.regionCardsStack.removeAt(0))
+                    rootService.networkService.allAdvancedStartingHandCards.add(player.advancedHandCards.last())
                 }
             }
 
