@@ -4,6 +4,7 @@ import entity.*
 import kotlin.test.*
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.assertDoesNotThrow
+import service.network.ConnectionState
 
 /**
  * This class tests the function of [RootService.playerActionService.pickRegionCard] under
@@ -140,7 +141,7 @@ class PickRegionCardTest {
             advanced = false,
             random = false,
             playerNames = mutableListOf("Vanessa", "Stefan"),
-            true,
+            false,
             null,
             null
         )
@@ -148,6 +149,7 @@ class PickRegionCardTest {
         val game = checkNotNull(rootService.currentGame)
         val gameState = game.gameState
         val player = gameState.playerList[gameState.currentPlayer]
+        rootService.networkService.updateConnectionState(ConnectionState.PLAYING_PHASE_TWO)
 
         game.undoStack.clear()
         game.redoStack.clear()

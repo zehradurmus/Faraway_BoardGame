@@ -7,6 +7,7 @@ import entity.Time
 import entity.Wonders
 import org.junit.jupiter.api.Assertions.assertDoesNotThrow
 import org.junit.jupiter.api.assertThrows
+import service.network.ConnectionState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -189,7 +190,7 @@ class PlayRegionCardTest {
 
         game.undoStack.clear()
         game.redoStack.clear()
-
+        rootService.networkService.updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
         rootService.playerActionService.playRegionCard(regionCard)
 
         assertFalse(player.handCards.contains(regionCard))
