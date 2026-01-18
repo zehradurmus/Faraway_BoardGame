@@ -239,6 +239,51 @@ class PlayRegionCardTest {
         }
     }
 
+    /**
+     *Tests playing a region card online during a player's turn and when the network is in the correct state.
+     */
+    @Test
+    fun testPlayRegionCardOnlineOurTurn(){
+        rootService.gameService.startGame(
+            isOnline = true,
+            advanced = false,
+            random = false,
+            playerNames = mutableListOf("Alice", "Bob"),
+            false,
+            null,
+            null
+        )
+
+        val game = checkNotNull(rootService.currentGame)
+        val gameState = game.gameState
+        val player = gameState.playerList[gameState.currentPlayer]
+
+
+
+        val regionCard = Card(
+            id = 10,
+            sanctuary = false,
+            biome = Biome.GREEN,
+            time = Time(false, 4),
+            wonders = Wonders(0, 0, 1),
+            clue = false,
+            quest = null
+        )
+
+        player.handCards.clear()
+        player.playerRegionCards.clear()
+        player.handCards.add(regionCard)
+
+
+        rootService.networkService.updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+
+        rootService.playerActionService.playRegionCard(regionCard, ourTurn = true)
+
+        assertFalse(player.handCards.contains(regionCard))
+        assertTrue (player.playerRegionCards.contains(regionCard))
+
+    }
+
 }
 
 
