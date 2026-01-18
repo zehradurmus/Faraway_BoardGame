@@ -198,6 +198,46 @@ class PlayRegionCardTest {
         assertTrue (game.redoStack.isEmpty())
     }
 
+    /**
+     * Tests that a player can't play more than one region card per round.
+     */
+    @Test
+    fun testPlayRegionCardAlreadyPlayed(){
+        val game = checkNotNull(rootService.currentGame)
+        val gameState = game.gameState
+        val player = gameState.playerList[gameState.currentPlayer]
+
+        val firstCard =Card(
+            id = 1,
+            sanctuary = false,
+            biome = Biome.YELLOW,
+            time = Time(false, 2),
+            wonders = Wonders(0, 0, 0),
+            clue = false,
+            quest = null
+        )
+
+        val secondCard =Card(
+            id = 2,
+            sanctuary = false,
+            biome = Biome.BLUE,
+            time = Time(false, 4),
+            wonders = Wonders(0, 0, 0),
+            clue = false,
+            quest = null
+        )
+
+        player.handCards.clear()
+        player.playerRegionCards.clear()
+
+        player.playedRegion = firstCard
+
+        player.handCards.add(secondCard)
+
+        assertThrows<IllegalArgumentException>{
+            rootService.playerActionService.playRegionCard(secondCard)
+        }
+    }
 
 }
 
