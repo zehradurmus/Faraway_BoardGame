@@ -52,7 +52,7 @@ class GameScene(
         posX = 500,
         posY = 430
     ).apply {
-        width = 100.0
+        width = 140.0
         height = 140.0
     }
     // sanctuary cards stack
@@ -108,6 +108,32 @@ class GameScene(
             spacing = 8
         )
     }
+    //sanctuary cards
+    // Player 1 (unten)
+    private val bottomSanctuaryRows = List(2) { row ->
+        LinearLayout<CardView>(
+            posX = 600,
+            posY = 520 + row * 60,
+            width = 900,
+            height = 60,
+            spacing = 15
+        )
+    }
+
+    // Player 2–6 (oben)
+    private val topSanctuaryRows = List(5) { playerIndex ->
+        List(2) { row ->
+            LinearLayout<CardView>(
+                posX = 250 + playerIndex * 300,
+                posY = 240 + row * 50,
+                width = 300,
+                height = 50,
+                spacing = 10
+            )
+        }
+    }
+
+
 // Buttons
     private val pauseButton = Button(
         posX = 40,
@@ -174,12 +200,22 @@ class GameScene(
             bottomPlayedArea,
             *topPlayedAreas.toTypedArray()
         )
+        addComponents(
+            *bottomSanctuaryRows.toTypedArray(),
+            *topSanctuaryRows.flatten().toTypedArray()
+        )
 
 
         pauseButton.onMouseClicked = { println("Pause gedrückt") }
-        undoButton.onMouseClicked = { println("Undo gedrückt") }
-        redoButton.onMouseClicked = { println("Redo gedrückt") }
-        endTurnButton.onMouseClicked = { println("End Turn gedrückt") }
+        undoButton.onMouseClicked = {
+            rootService.playerActionService.undo()
+        }
+        redoButton.onMouseClicked = {
+            rootService.playerActionService.redo()
+        }
+        endTurnButton.onMouseClicked = {
+            rootService.playerActionService.endTurn()
+        }
     }
 
 
@@ -190,8 +226,10 @@ class GameScene(
             front = cardImageLoader.getCardImage(card.id),
             back = cardImageLoader.getBackside(card.sanctuary)
         ).apply {
-            width = 100.0
+            width = 140.0
             height = 140.0
+
+
         }
     }
 
@@ -206,22 +244,58 @@ class GameScene(
         }
 
 
+    private fun drawSanctuaryGrid(playerIndex: Int) {
+        val game = rootService.currentGame ?: return
+        val cards = game.gameState.playerList[playerIndex].playerSanctuaryCards
+
+        val rows =
+            if (playerIndex == 0) bottomSanctuaryRows
+            else topSanctuaryRows[playerIndex - 1]
+
+        rows.forEach { it.clear() }
+
+        cards.forEachIndexed { index, card ->
+            val row = index / 4
+            if (row < 2) {
+                val cardView = createCardView(card)
+                cardView.showFront()
+                rows[row].add(cardView)
+            }
+        }
+    }
 
 
     private fun drawHandCards(playerIndex: Int) {
         val game = rootService.currentGame ?: return
-        val player = game.gameState.playerList[playerIndex]
+        val state = game.gameState
+        val player = state.playerList[playerIndex]
+
 
         val area =
-            if (playerIndex == 0) bottomPlayerArea
-            else topPlayerAreas[playerIndex - 1]
+            if (playerIndex == state.currentPlayer) bottomPlayerArea
+            else topPlayerAreas[
+                if (playerIndex < state.currentPlayer)
+                    playerIndex
+                else
+                    playerIndex - 1
+            ]
 
         area.clear()
+        player.handCards.forEach { card ->
+            val cardView = createCardView(card)
 
-        player.handCards.forEach {
-            area.add(createCardView(it))
+            if (playerIndex == state.currentPlayer) {
+                cardView.showFront()   // unten
+            } else {
+                cardView.showBack()    // oben
+                cardView.isDisabled = true
+            }
+
+            area.add(cardView)
         }
+
     }
+
 
 
 
@@ -235,8 +309,10 @@ class GameScene(
 
         area.clear()
 
-        player.playerRegionCards.forEach {
-            area.add(createCardView(it))
+        player.playerRegionCards.forEach { card ->
+            val cardView = createCardView(card)
+            cardView.showFront()
+            area.add(cardView)
         }
 
         repeat(8 - player.playerRegionCards.size) {
@@ -257,6 +333,7 @@ class GameScene(
         state.playerList.indices.forEach { i ->
             drawHandCards(i)
             drawPlayedRegionCards(i)
+            drawSanctuaryGrid(i)
         }
 
         centerCardsArea.clear()
@@ -275,6 +352,16 @@ class GameScene(
     }
 
 
+    override fun refreshAfterUndo(){
+        refreshAfterStartGame()
+    }
+
+
+    override fun refreshAfterRedo(){
+        refreshAfterStartGame()
+    }
+
+
     override fun refreshAfterPlayRegionCard() {
 
         val game = rootService.currentGame ?: return
@@ -283,6 +370,23 @@ class GameScene(
         drawHandCards(currentPlayerIndex)
         drawPlayedRegionCards(currentPlayerIndex)
     }
+    override fun refreshAfterEndTurn() {
+        refreshAfterStartGame()
+    }
+
+    override fun refreshAfterPickSanctauryCard() {
+        val game = rootService.currentGame ?: return
+        val currentPlayerIndex = game.gameState.currentPlayer
+
+        drawSanctuaryGrid(currentPlayerIndex)
+    }
+
+
+
+
+
+
+
 
 
 
