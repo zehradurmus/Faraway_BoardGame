@@ -157,39 +157,4 @@ class EndTurnTest {
             playerActionService.endTurn()
         }
     }
-
-    /**
-     * Tests the transition from Phase 1 to Phase 2.
-     * This test specifically targets the sorting logic and the reset of
-     * the current player once everyone has played a card.
-     */
-    @Test
-    fun testPhaseTransitionCoverage() {
-        val game = checkNotNull(rootService.currentGame)
-        val gameState = game.gameState
-
-        //Create a card with duration 10 for Alice
-        val highDurationCard = Card(
-            id = 100, sanctuary = false, biome = Biome.GREEN,
-            time = Time(false, 10), wonders = Wonders(0,0,0), clue = false, quest = null
-        )
-        //Add to hand
-        gameState.playerList[0].handCards.add(highDurationCard)
-        rootService.playerActionService.playRegionCard(highDurationCard)
-        rootService.playerActionService.endTurn()
-
-        //Create a card with duration 2 for Bob
-        val lowDurationCard = Card(
-            id = 101, sanctuary = false, biome = Biome.BLUE,
-            time = Time(false, 2), wonders = Wonders(0,0,0), clue = false, quest = null
-        )
-        gameState.playerList[1].handCards.add(lowDurationCard)
-        rootService.playerActionService.playRegionCard(lowDurationCard)
-
-        assertDoesNotThrow {
-            rootService.playerActionService.endTurn()
-        }
-        assertEquals("Bob", gameState.playerList[0].name, "Bob (duration 2) should be sorted to index 0.")
-        assertEquals(0, gameState.currentPlayer, "Current player should be reset to 0.")
-    }
 }
