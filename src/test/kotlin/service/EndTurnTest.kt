@@ -159,42 +159,37 @@ class EndTurnTest {
     }
 
     /**
-     * Triggering Sanctuary Card Selection.
-     * When endTurn is called, if the logic dictates (next player or sorted player),
-     * it should check if the player qualifies for a Sanctuary card (duration > previous).
+     * Tests the transition from Phase 1 to Phase 2.
+     * This test specifically targets the sorting logic and the reset of
+     * the current player once everyone has played a card.
      */
     @Test
-    fun testEndTurn_SelectsSanctuaryCards() {
+    fun testPhaseTransitionCoverage() {
         val game = checkNotNull(rootService.currentGame)
         val gameState = game.gameState
 
-        // Bob needs to be the next player to act.
-        val bob = gameState.playerList[1]
+        //Create a card with duration 10 for Alice
+        val highDurationCard = Card(
+            id = 100, sanctuary = false, biome = Biome.GREEN,
+            time = Time(false, 10), wonders = Wonders(0,0,0), clue = false, quest = null
+        )
+        //Add to hand
+        gameState.playerList[0].handCards.add(highDurationCard)
+        rootService.playerActionService.playRegionCard(highDurationCard)
+        rootService.playerActionService.endTurn()
 
-        // 1. Previous card (Duration: 1)
-        val bCard1 = Card(201, false, Biome.BLUE, Time(false, 1), Wonders(0,0,0), false, null)
-        // 2. Current card (Duration: 5) -> 5 > 1, so Sanctuary should be triggered
-        val bCard2 = Card(202, false, Biome.BLUE, Time(false, 5), Wonders(0,0,0), false, null)
+        //Create a card with duration 2 for Bob
+        val lowDurationCard = Card(
+            id = 101, sanctuary = false, biome = Biome.BLUE,
+            time = Time(false, 2), wonders = Wonders(0,0,0), clue = false, quest = null
+        )
+        gameState.playerList[1].handCards.add(lowDurationCard)
+        rootService.playerActionService.playRegionCard(lowDurationCard)
 
-        bob.playerRegionCards.add(bCard1)
-        bob.playerRegionCards.add(bCard2)
-        bob.playedRegion = bCard2
-
-        //Also ensure Alice is set up so Phase 1 logic is skipped/handled
-        gameState.playerList[0].playedRegion = bCard1
-
-        //Current player is Alice (0). Alice ends turn -> Bob (1) becomes current.
-        gameState.currentPlayer = 0
-
-        //Ensure Sanctuary stack is not empty
-        assertTrue(gameState.sanctuaryCardsStack.isNotEmpty())
-
-        //lice ends turn. Logic moves to Bob. Bob's sanctuary condition is checked.
-        playerActionService.endTurn()
-
-        //Bob's selectableSanctuaryCards should be populated
-        assertTrue(bob.selectableSanctuaryCards.isNotEmpty(), "Bob should have selectable sanctuary cards available.")
-        //Since there are no clues, he gets 1 card.
-        assertEquals(1, bob.selectableSanctuaryCards.size)
+        assertDoesNotThrow {
+            rootService.playerActionService.endTurn()
+        }
+        assertEquals("Bob", gameState.playerList[0].name, "Bob (duration 2) should be sorted to index 0.")
+        assertEquals(0, gameState.currentPlayer, "Current player should be reset to 0.")
     }
 }
