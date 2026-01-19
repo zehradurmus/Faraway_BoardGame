@@ -87,4 +87,19 @@ class RedoTest {
             rootService.playerActionService.redo()
         }
     }
+
+    /**
+     * must throw [IllegalStateException] with message "No active game."
+     * if there is no current game session.
+     */
+    @Test
+    fun testRedoThrowsNoActiveGame() {
+        rootService.currentGame = null
+
+        val exception = assertThrows<IllegalStateException> {
+            rootService.playerActionService.redo()
+        }
+
+        assertEquals("No active game.", exception.message)
+    }
 }
