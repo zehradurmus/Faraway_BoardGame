@@ -39,7 +39,10 @@ class StartGameTest {
             isOnline = false,
             advanced = false,
             random = false,
-            playerNames = playerNames
+            playerNames = playerNames,
+            false,
+            null,
+            null
         )
 
         assertEquals(2, game.gameState.playerList.size)
@@ -71,7 +74,10 @@ class StartGameTest {
             isOnline = true,
             advanced = true,
             random = true,
-            playerNames = playerNames
+            playerNames = playerNames,
+            false,
+            null,
+            null
         )
 
         assertEquals(6, game.gameState.playerList.size)
@@ -96,7 +102,8 @@ class StartGameTest {
     fun testStartGameErrorTooFewPlayers() {
         val playerNames = mutableListOf("P1")
         assertFailsWith<IllegalArgumentException> {
-            gameService.startGame(false, false, false, playerNames)
+            gameService.startGame(false, false, false, playerNames,
+                false, null, null)
         }
     }
 
@@ -107,7 +114,8 @@ class StartGameTest {
     fun testStartGameErrorTooManyPlayers() {
         val playerNames = mutableListOf("P1", "P2", "P3", "P4", "P5", "P6", "P7")
         assertFailsWith<IllegalArgumentException> {
-            gameService.startGame(false, false, false, playerNames)
+            gameService.startGame(false, false, false, playerNames,
+                false, null, null)
         }
     }
 
@@ -119,7 +127,8 @@ class StartGameTest {
      */
     @Test
     fun testStacksAndPilesInitialization() {
-        val game = gameService.startGame(false, false, false, mutableListOf("Alice", "Bob"))
+        val game = gameService.startGame(false, false, false, mutableListOf("Alice", "Bob"),
+            false, null, null)
 
         assertNotNull(game.gameState.regionCardsStack)
         assertNotNull(game.gameState.sanctuaryCardsStack)

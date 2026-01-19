@@ -32,7 +32,10 @@ class PickAdvancedHandCardsTest {
             isOnline = false,
             advanced = true,
             random = false,
-            playerNames = mutableListOf("Asya", "Veronika")
+            playerNames = mutableListOf("Asya", "Veronika"),
+            false,
+            null,
+            null
         )
 
         val game = checkNotNull(rootService.currentGame)

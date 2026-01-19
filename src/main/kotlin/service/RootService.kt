@@ -4,6 +4,7 @@ import entity.Faraway
 import entity.GameState
 import entity.Player
 import kotlinx.serialization.Serializable
+import service.network.NetworkService
 
 /**
  * The root service class is responsible for managing services and the entity layer reference.
@@ -11,7 +12,7 @@ import kotlinx.serialization.Serializable
  */
 
 
-@Serializable
+
 class RootService {
 
 
@@ -20,6 +21,8 @@ class RootService {
 
     /** The connected [PlayerActionService] for this rootService */
     val playerActionService = PlayerActionService(this)
+
+    val networkService = NetworkService(this)
 
     /**
      * The currently active [entity.Faraway]. Can be `null`, if no game has started yet.

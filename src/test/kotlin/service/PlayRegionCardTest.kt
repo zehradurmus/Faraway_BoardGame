@@ -7,6 +7,7 @@ import entity.Time
 import entity.Wonders
 import org.junit.jupiter.api.Assertions.assertDoesNotThrow
 import org.junit.jupiter.api.assertThrows
+import service.network.ConnectionState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -30,7 +31,10 @@ class PlayRegionCardTest {
             isOnline = false,
             advanced = false,
             random = false,
-            playerNames = mutableListOf("Alice", "Bob")
+            playerNames = mutableListOf("Alice", "Bob"),
+            false,
+            null,
+            null
         )
 
         val game = checkNotNull(rootService.currentGame)
@@ -160,7 +164,10 @@ class PlayRegionCardTest {
             isOnline = true,
             advanced = false,
             random = false,
-            playerNames = mutableListOf("Alice", "Bob")
+            playerNames = mutableListOf("Alice", "Bob"),
+            false,
+            null,
+            null
         )
 
         val game = checkNotNull(rootService.currentGame)
@@ -183,7 +190,7 @@ class PlayRegionCardTest {
 
         game.undoStack.clear()
         game.redoStack.clear()
-
+        rootService.networkService.updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
         rootService.playerActionService.playRegionCard(regionCard)
 
         assertFalse(player.handCards.contains(regionCard))
@@ -191,6 +198,91 @@ class PlayRegionCardTest {
         assertTrue (game.redoStack.isEmpty())
     }
 
+    /**
+     * Tests that a player can't play more than one region card per round.
+     */
+    @Test
+    fun testPlayRegionCardAlreadyPlayed(){
+        val game = checkNotNull(rootService.currentGame)
+        val gameState = game.gameState
+        val player = gameState.playerList[gameState.currentPlayer]
+
+        val firstCard =Card(
+            id = 1,
+            sanctuary = false,
+            biome = Biome.YELLOW,
+            time = Time(false, 2),
+            wonders = Wonders(0, 0, 0),
+            clue = false,
+            quest = null
+        )
+
+        val secondCard =Card(
+            id = 2,
+            sanctuary = false,
+            biome = Biome.BLUE,
+            time = Time(false, 4),
+            wonders = Wonders(0, 0, 0),
+            clue = false,
+            quest = null
+        )
+
+        player.handCards.clear()
+        player.playerRegionCards.clear()
+
+        player.playedRegion = firstCard
+
+        player.handCards.add(secondCard)
+
+        assertThrows<IllegalArgumentException>{
+            rootService.playerActionService.playRegionCard(secondCard)
+        }
+    }
+
+    /**
+     *Tests playing a region card online during a player's turn and when the network is in the correct state.
+     */
+    @Test
+    fun testPlayRegionCardOnlineOurTurn(){
+        rootService.gameService.startGame(
+            isOnline = true,
+            advanced = false,
+            random = false,
+            playerNames = mutableListOf("Alice", "Bob"),
+            false,
+            null,
+            null
+        )
+
+        val game = checkNotNull(rootService.currentGame)
+        val gameState = game.gameState
+        val player = gameState.playerList[gameState.currentPlayer]
+
+
+
+        val regionCard = Card(
+            id = 10,
+            sanctuary = false,
+            biome = Biome.GREEN,
+            time = Time(false, 4),
+            wonders = Wonders(0, 0, 1),
+            clue = false,
+            quest = null
+        )
+
+        player.handCards.clear()
+        player.playerRegionCards.clear()
+        player.handCards.add(regionCard)
+
+
+        rootService.networkService.updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+
+        rootService.playerActionService.playRegionCard(regionCard, ourTurn = true)
+
+        assertFalse(player.handCards.contains(regionCard))
+        assertTrue (player.playerRegionCards.contains(regionCard))
+
+    }
 
 }
 

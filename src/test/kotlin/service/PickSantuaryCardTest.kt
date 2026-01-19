@@ -24,7 +24,10 @@ class PickSanctuaryCardTest {
             isOnline = false,
             advanced = false,
             random = false,
-            playerNames = mutableListOf("Asya", "Veronika")
+            playerNames = mutableListOf("Asya", "Veronika"),
+            false,
+            null,
+            null
         )
 
         val game = checkNotNull(rootService.currentGame)
@@ -123,7 +126,10 @@ class PickSanctuaryCardTest {
             isOnline = true,
             advanced = false,
             random = false,
-            playerNames = mutableListOf("Vanessa", "Stefan")
+            playerNames = mutableListOf("Vanessa", "Stefan"),
+            false,
+            null,
+            null
         )
 
         val game = checkNotNull(rootService.currentGame)

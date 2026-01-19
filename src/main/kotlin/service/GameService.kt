@@ -7,7 +7,7 @@ import java.io.File
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 
-@Serializable
+
 class GameService(private val rootService: RootService) : AbstractRefreshingService() {
 
     /**
@@ -43,7 +43,10 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         isOnline: Boolean,
         advanced: Boolean,
         random: Boolean,
-        playerNames: MutableList<String>
+        playerNames: List<String>,
+        onlineNotHost: Boolean = false,
+        hostedGameDrawStack: List<Int>?,
+        hostedGameSanctuaryStack: List<Int>?
     ): Faraway {
 
         require(playerNames.size in 2..6) { "Player count must be between 2 and 6." }
@@ -60,9 +63,23 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         val game = Faraway(gameState)
 
         val allCards = loadAllCards()
-        gameState.regionCardsStack = createRegionCardsStack(allCards)
-        gameState.sanctuaryCardsStack = createSanctuaryCardsStack(allCards)
-
+        if(!onlineNotHost) {
+            gameState.regionCardsStack = createRegionCardsStack(allCards)
+            gameState.sanctuaryCardsStack = createSanctuaryCardsStack(allCards)
+        } else {
+            checkNotNull(hostedGameSanctuaryStack)
+            checkNotNull(hostedGameDrawStack)
+            hostedGameDrawStack.forEach { id ->
+                val card = allCards.find { it.id == id }
+                    ?: error("Card with ID $id doesnt exist in cards")
+                game.gameState.regionCardsStack.add(card)
+            }
+            hostedGameSanctuaryStack.forEach { id ->
+                val card = allCards.find { it.id == id }
+                ?: error("Card with ID $id doesnt exist in cards")
+                game.gameState.sanctuaryCardsStack.add(card)
+            }
+        }
         gameState.discardPile = mutableListOf()
         gameState.newRegionsField = mutableListOf()
 
@@ -80,7 +97,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
         gameState.currentPlayer = 0
 
-        if (!advanced) {
+        if (!advanced && !onlineNotHost) {
             repeat(3) {
                 for (player in gameState.playerList) {
                     player.handCards.add(gameState.regionCardsStack.removeAt(0))
@@ -90,6 +107,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             repeat(5) {
                 for (player in gameState.playerList) {
                     player.advancedHandCards.add(gameState.regionCardsStack.removeAt(0))
+                    rootService.networkService.allAdvancedStartingHandCards.add(player.advancedHandCards.last())
                 }
             }
 

@@ -133,7 +133,10 @@ class LobbyScene(
                     isOnline = true,
                     advanced = advanced,
                     random = false, // KEIN Random in der Online-Lobby
-                    playerNames = playerNames.toMutableList()
+                    playerNames = playerNames.toMutableList(),
+                    true,
+                    null,
+                    null,
                 )
             }
         }
