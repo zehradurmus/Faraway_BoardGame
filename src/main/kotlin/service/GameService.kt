@@ -178,10 +178,14 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         //Ensuring the game has reached the last round
         check(gameState.round == 8) { "Game must be in round 8 to show results" }
 
-        //Calculate score for every player and add it to the list
         val results =  gameState.playerList.map { player ->
-            //create pairs for each player. (player.name, score)
-            player.name to calculatePlayerScore(player)
+            //get the collected scores' list for each player
+            val scoreDetailsList = calculatePlayerScore(player)
+
+            //add all scores in the list for each player
+            val totalScore = scoreDetailsList.sumOf { it.second }
+
+            player.name to totalScore
         }
         //determine the winner with a helper method
         val winner = determineWinner(results,gameState)
@@ -199,10 +203,12 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * 5. Finally, calculate scores for Sanctuary cards.
      *
      * @param player The player whose score is being calculated.
-     * @return The total fame points for the player.
+     * @return a list of pairs where first is the Card and second is the points earned.
      */
-    private fun calculatePlayerScore(player: Player): Int {
-        var totalScore = 0
+     fun calculatePlayerScore(player: Player): List<Pair<Card, Int>> {
+
+        //the list that holds the scores
+        val cardScores = mutableListOf<Pair<Card, Int>>()
 
         //the collected symbols from sanctuary cards are collected in a pool
         var mineral  = player.playerSanctuaryCards.sumOf { it.wonders.mineral }
@@ -230,7 +236,10 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                 if (hasNoRequirements || (mineral >= quest.prerequisites.mineral &&
                             animal >= quest.prerequisites.animal &&
                             plant >= quest.prerequisites.plant)) {
-                    totalScore += calculateFameByQuestType(quest, visibleCards)
+                    val points =  calculateFameByQuestType(quest, visibleCards)
+                    if(points > 0 ){
+                        cardScores.add(card to points)//add the score to list
+                    }
                 }
             }
         }
@@ -238,10 +247,13 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         //the same scoring will be done with sanctuary cards. (sanctuary cards have no prerequisites)
         player.playerSanctuaryCards.reversed().forEach { sCard ->
             sCard.quest?.let { quest ->
-                totalScore += calculateFameByQuestType(quest, visibleCards)
+                val points = calculateFameByQuestType(quest, visibleCards)
+                if(points > 0 ) {
+                    cardScores.add(sCard to points)
+                }
             }
         }
-        return totalScore //after each card is scored, the total score will be returned for each player.
+        return cardScores //return the list
     }
 
     /**
