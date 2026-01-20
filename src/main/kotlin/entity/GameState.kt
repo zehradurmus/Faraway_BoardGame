@@ -2,7 +2,7 @@ package entity
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class GameState(var currentPlayer: Int, var round: Int, val isOnline: Boolean, val simSpeed: Int, var random: Boolean, var advanced: Boolean) {
+data class GameState(var currentPlayer: Int, var round: Int, val isOnline: Boolean, var simSpeed: Int, var random: Boolean, var advanced: Boolean) {
     var regionCardsStack: MutableList<Card> = mutableListOf()
     var discardPile: MutableList<Card> = mutableListOf()
     var sanctuaryCardsStack: MutableList<Card> = mutableListOf()

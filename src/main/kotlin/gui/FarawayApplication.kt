@@ -93,6 +93,9 @@ class FarawayApplication :
                 exit()
             }
         )
+        gameScene.onQuitGame = {
+            this.showMenuScene(mainMenuScene)
+        }
 
     rootService.addRefreshables(this, mainMenuScene, gameScene)
         showMenuScene(mainMenuScene)
