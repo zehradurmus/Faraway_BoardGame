@@ -441,6 +441,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         //Increase round number
         gameState.round += 1
+        rootService.networkService.turnCounter = 0
 
         //Refill newRegionsField with (players + 1) region cards
         repeat(gameState.playerList.size + 1) {

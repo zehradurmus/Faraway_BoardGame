@@ -97,7 +97,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
         gameState.currentPlayer = 0
 
-        if (!advanced && !onlineNotHost) {
+        if (!advanced) {
             repeat(3) {
                 for (player in gameState.playerList) {
                     player.handCards.add(gameState.regionCardsStack.removeAt(0))
