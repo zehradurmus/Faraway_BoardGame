@@ -243,7 +243,9 @@ class GameScene (private val rootService: RootService) :
         spacing = 5,
         layoutFromCenter = false,
         visual = ColorVisual.TRANSPARENT
-    )
+    ).apply {
+        rotation = 180.0
+    }
 
     /**
      * REGION HAND CARDS
@@ -262,7 +264,7 @@ class GameScene (private val rootService: RootService) :
      */
     private val currentPlayerPlayedRegions = LinearLayout<CardView>(
         posX = 661,
-        posY = 750,
+        posY = 720,
         width = 1249,
         height = 150,
         spacing = 7,
@@ -833,7 +835,9 @@ class GameScene (private val rootService: RootService) :
                 width = 97,
                 front = cardImageLoader.getCardImage(card.id),
                 back = cardImageLoader.getBackside(cardImageLoader.isSanctuary(card.id))
-            )
+            ).apply {
+                rotation = 180.0
+            }
             cardView.showFront()
 
             val columnIndex = (maxColumns - 1) - (index % maxColumns)
@@ -1140,22 +1144,21 @@ class GameScene (private val rootService: RootService) :
             val isRightPhase = game.gameState.currentPhase == Phase.ENDING_EXPLORATION
 
             if (isMyTurn && isRightPhase) {
+                // hover effect
+                var isHovered = false
+                cardView.onMouseEntered = {
+                    if (!isHovered) {
+                        cardView.posY -= 20
+                        isHovered = true
+                    }
+                }
+                cardView.onMouseExited = {
+                    if (isHovered) {
+                        cardView.posY += 20
+                        isHovered = false
+                    }
+                }
                 cardView.onMouseClicked = {
-                    // hover effect
-                    var isHovered = false
-                    cardView.onMouseEntered = {
-                        if (!isHovered) {
-                            cardView.posY -= 20
-                            isHovered = true
-                        }
-                    }
-                    cardView.onMouseExited = {
-                        if (isHovered) {
-                            cardView.posY += 20
-                            isHovered = false
-                        }
-                    }
-
                     // player action
                     rootService.playerActionService.pickRegionCard(card)
                 }
