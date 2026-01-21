@@ -19,7 +19,6 @@ import tools.aqua.bgw.components.uicomponents.UIComponent
 import tools.aqua.bgw.core.Alignment
 import tools.aqua.bgw.core.Color
 import tools.aqua.bgw.event.KeyCode
-import tools.aqua.bgw.style.BorderRadius
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.CompoundVisual
 
@@ -73,7 +72,6 @@ class GameScene (private val rootService: RootService) :
         font = Font(size = 15, color = Color.BLACK, family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
         visual = undoColor
     ).apply {
-        BorderRadius.XXL
         isVisible = false
         onMouseClicked = {
             rootService.playerActionService.undo()
@@ -93,7 +91,6 @@ class GameScene (private val rootService: RootService) :
         font = Font(size = 15, color = Color.BLACK, family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
         visual = redoColor
     ).apply {
-        BorderRadius.XXL
         isVisible = false
         onMouseClicked = {
             rootService.playerActionService.redo()
@@ -113,7 +110,6 @@ class GameScene (private val rootService: RootService) :
         font = Font(size = 20, color = Color.BLACK, family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
         visual = pauseColor
     ).apply {
-        BorderRadius.XXL
         onMouseClicked = {
             pauseMenuPane.isVisible = true
         }
@@ -170,7 +166,6 @@ class GameScene (private val rootService: RootService) :
         font = Font(size = 30, color = Color.BLACK, family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
         visual = endTurnColor
     ).apply {
-        BorderRadius.XXL
         isVisible = false
         onMouseClicked = {
             switchPlayerPane.isVisible = true
@@ -188,7 +183,6 @@ class GameScene (private val rootService: RootService) :
         height = 1080,
         visual = ColorVisual(0,0,0,180)
     ).apply {
-        BorderRadius.XXL
         isVisible = false
     }
 
@@ -203,9 +197,7 @@ class GameScene (private val rootService: RootService) :
         font = Font(size = 50, color = Color.BLACK,family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
         alignment = Alignment.CENTER,
         visual = nextTurnLabelColor
-    ).apply {
-        BorderRadius.XXL
-    }
+    )
 
     // button to confirm next player
     val nextPlayerButtonColor = hexToVisual("#078d4c")
@@ -218,7 +210,6 @@ class GameScene (private val rootService: RootService) :
         font = Font(size = 50, color = Color.BLACK,family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
         visual = nextPlayerButtonColor
     ).apply {
-        BorderRadius.XXL
         onMouseClicked = {
             rootService.playerActionService.endTurn()
             switchPlayerPane.isVisible = false
@@ -285,9 +276,7 @@ class GameScene (private val rootService: RootService) :
         font = Font(size = 30, color = Color.BLACK,family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
         alignment = Alignment.CENTER,
         visual = currentNameLabelColor
-    ).apply {
-        BorderRadius.XXXL
-    }
+    )
     /**
      * ----------------------------------------------------------------------------------------------------------------
      * CURRENT PLAYER COMPONENTS END
@@ -341,7 +330,6 @@ class GameScene (private val rootService: RootService) :
         height = 1060,
         visual = ColorVisual(0,0,0,120)
     ).apply {
-        BorderRadius.XXL
         isVisible = false
     }
 
@@ -356,9 +344,7 @@ class GameScene (private val rootService: RootService) :
         font = Font(size = 30, color = Color.BLACK,family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
         visual = pauseHeadlineColor,
         alignment = Alignment.CENTER
-    ).apply {
-        BorderRadius.XXL
-    }
+    )
 
     // continue button
     val continueColor = hexToVisual("#078d4c")
@@ -371,7 +357,6 @@ class GameScene (private val rootService: RootService) :
         font = Font(size = 30, color = Color.BLACK,family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
         visual = continueColor
     ).apply {
-        BorderRadius.XXL
         onMouseClicked = {
             pauseMenuPane.isVisible = false
         }
@@ -389,7 +374,6 @@ class GameScene (private val rootService: RootService) :
         font = Font(size = 30, color = Color.BLACK,family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
         visual = safeButtonColor
     ).apply {
-        BorderRadius.XXL
         onMouseClicked = {
             pauseMenuPane.isVisible = false
             safeGamePane.isVisible = true
@@ -404,12 +388,11 @@ class GameScene (private val rootService: RootService) :
         width = 220,
         height = 100,
         text = "BOT-SIM SPEED (ms):",
+        isWrapText = true,
         font = Font(size = 20, color = Color.BLACK,family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
         visual = botSpeedLabelColor,
         alignment = Alignment.CENTER
-    ).apply {
-        BorderRadius.XXL
-    }
+    )
 
     // bot-speed input
     val botSpeedInputColor = hexToVisual("#bba534")
@@ -420,7 +403,6 @@ class GameScene (private val rootService: RootService) :
         font = Font(size = 30, color = Color.BLACK,family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
         visual = botSpeedInputColor,
     ).apply {
-        BorderRadius.XXL
         onKeyPressed = { event ->
             if (event.keyCode == KeyCode.ENTER) {
 
@@ -449,7 +431,6 @@ class GameScene (private val rootService: RootService) :
         font = Font(size = 30, color = Color.BLACK,family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
         visual = quitButtonColor
     ).apply {
-        BorderRadius.XXL
         // onMouseClicked will go back so Main Menu
         onMouseClicked = {
             onQuitGame?.invoke()
@@ -467,7 +448,6 @@ class GameScene (private val rootService: RootService) :
         font = Font(size = 20, color = Color.BLACK,family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
         visual = rulesButtonColor
     ).apply {
-        BorderRadius.XXL
         // under construction
         // onMouseClicked will make a Pane visible that presents the "how to play"
     }
@@ -492,9 +472,7 @@ class GameScene (private val rootService: RootService) :
         font = Font(size = 30, color = Color.BLACK,family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
         visual = selectSanctuaryHeadlineColor,
         alignment = Alignment.CENTER
-    ).apply {
-        BorderRadius.XXL
-    }
+    )
 
     // linear layout for sanctuary cards
     private val selectSanctuaryLayout = LinearLayout<CardView>(
@@ -503,9 +481,7 @@ class GameScene (private val rootService: RootService) :
         spacing = 10,
         alignment = Alignment.CENTER,
         visual = CompoundVisual(ColorVisual.TRANSPARENT)
-    ).apply {
-        BorderRadius.XXL
-    }
+    )
 
     // select sanctuary Pane
     private val selectSanctuaryPane = GridPane<ComponentView>(
@@ -517,7 +493,6 @@ class GameScene (private val rootService: RootService) :
         layoutFromCenter = true
         ).apply {
             visual = ColorVisual(Color(0,0,0,200))
-            BorderRadius.XXL
             this[0,0] = selectSanctuaryLabel
             this[0,1] = selectSanctuaryLayout
             isVisible = false
@@ -548,7 +523,6 @@ class GameScene (private val rootService: RootService) :
         height = 400,
         visual = ColorVisual(0,0,0,120)
     ).apply {
-        BorderRadius.XXL
         isVisible = false
     }
     // safeGame headline label
@@ -562,9 +536,7 @@ class GameScene (private val rootService: RootService) :
         font = Font(size = 30, color = Color.BLACK,family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
         visual = safeHeadlineColor,
         alignment = Alignment.CENTER
-    ).apply {
-        BorderRadius.XXL
-    }
+    )
 
     // text field to enter game name
     val gameNameInputColor = hexToVisual("#ecefec")
@@ -576,9 +548,7 @@ class GameScene (private val rootService: RootService) :
         posY = 120,
         font = Font(size = 30, color = Color.BLACK,family =  "Gagalin"),
         visual = gameNameInputColor
-    ).apply {
-        BorderRadius.XXL
-    }
+    )
 
     // button to safe the game with entered name
     // safes the game under entered name and goes back to MainMenu
@@ -590,9 +560,8 @@ class GameScene (private val rootService: RootService) :
         height = 100,
         text = "SAFE GAME AND QUIT",
         font = Font(size = 30, color = Color.BLACK,family =  "Gagalin"),
-        visual = safeUnderNameButton
+        visual = safeUnderNameButton,
     ).apply {
-        BorderRadius.XXL
         onMouseClicked = {
             pauseMenuPane.isVisible = false
 
@@ -620,7 +589,6 @@ class GameScene (private val rootService: RootService) :
         font = Font(size = 30, color = Color.BLACK,family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
         visual = closeSafeGamePaneColor
     ).apply {
-        BorderRadius.XXL
         onMouseClicked = {
             pauseMenuPane.isVisible = true
             safeGamePane.isVisible = false
@@ -833,9 +801,7 @@ class GameScene (private val rootService: RootService) :
                 font = Font(color = Color.BLACK,family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
                 alignment = Alignment.CENTER,
                 visual = otherNameLabelColor
-            ).apply {
-                BorderRadius.XXL
-            }
+            )
 
             // highlight player name if it is players turn
             if (player == game.gameState.playerList[game.gameState.currentPlayer]) {
