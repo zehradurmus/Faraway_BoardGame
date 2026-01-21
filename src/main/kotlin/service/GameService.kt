@@ -119,6 +119,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             )
         }
 
+        // set game phase
+        gameState.currentPhase = Phase.EXPLORING_REGION
 
         rootService.currentGame = game
         onAllRefreshables { refreshAfterStartGame() }
