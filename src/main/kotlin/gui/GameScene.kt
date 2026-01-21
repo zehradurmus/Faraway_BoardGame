@@ -69,7 +69,8 @@ class GameScene (private val rootService: RootService) :
         width = 80,
         height = 80,
         text = "UNDO",
-        font = Font(size = 15, color = Color.BLACK, family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
+        font = Font(size = 15, color = Color.BLACK, family =  "JetBrains Mono ExtraBold",
+            fontWeight = Font.FontWeight.BOLD),
         visual = undoColor
     ).apply {
         isVisible = false
@@ -88,7 +89,8 @@ class GameScene (private val rootService: RootService) :
         width = 80,
         height = 80,
         text = "REDO",
-        font = Font(size = 15, color = Color.BLACK, family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
+        font = Font(size = 15, color = Color.BLACK, family =  "JetBrains Mono ExtraBold",
+            fontWeight = Font.FontWeight.BOLD),
         visual = redoColor
     ).apply {
         isVisible = false
@@ -107,7 +109,8 @@ class GameScene (private val rootService: RootService) :
         width = 80,
         height = 80,
         text = "PAUSE",
-        font = Font(size = 20, color = Color.BLACK, family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
+        font = Font(size = 20, color = Color.BLACK, family =  "JetBrains Mono ExtraBold",
+            fontWeight = Font.FontWeight.BOLD),
         visual = pauseColor
     ).apply {
         onMouseClicked = {
@@ -163,7 +166,8 @@ class GameScene (private val rootService: RootService) :
         height = 80,
         width = 250,
         text = "END TURN",
-        font = Font(size = 30, color = Color.BLACK, family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
+        font = Font(size = 30, color = Color.BLACK, family =  "JetBrains Mono ExtraBold",
+            fontWeight = Font.FontWeight.BOLD),
         visual = endTurnColor
     ).apply {
         isVisible = false
@@ -181,7 +185,7 @@ class GameScene (private val rootService: RootService) :
         posY = 0,
         width = 1920,
         height = 1080,
-        visual = ColorVisual(0,0,0,180)
+        visual = ColorVisual(0,0,0,200)
     ).apply {
         isVisible = false
     }
@@ -189,12 +193,13 @@ class GameScene (private val rootService: RootService) :
     // label in switchPlayerPane
     val nextTurnLabelColor = hexToVisual("#ecefec")
     private val nextTurnLabel = Label(
-        posX = 200,
-        posY = 200,
-        width = 1700,
+        posX = 460,
+        posY = 340,
+        width = 1000,
         height = 100,
         text = "Confirm for next player:",
-        font = Font(size = 50, color = Color.BLACK,family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
+        font = Font(size = 50, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
+            fontWeight = Font.FontWeight.BOLD),
         alignment = Alignment.CENTER,
         visual = nextTurnLabelColor
     )
@@ -202,12 +207,13 @@ class GameScene (private val rootService: RootService) :
     // button to confirm next player
     val nextPlayerButtonColor = hexToVisual("#078d4c")
     private val nextPlayerButton = Button(
-        posX = 200,
-        posY = 350,
+        posX = 760,
+        posY = 640,
         width = 400,
         height = 100,
         text = "CONFIRM",
-        font = Font(size = 50, color = Color.BLACK,family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
+        font = Font(size = 50, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
+            fontWeight = Font.FontWeight.BOLD),
         visual = nextPlayerButtonColor
     ).apply {
         onMouseClicked = {
@@ -273,7 +279,8 @@ class GameScene (private val rootService: RootService) :
         width = 300,
         height = 80,
         text = "Player",
-        font = Font(size = 30, color = Color.BLACK,family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
+        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
+            fontWeight = Font.FontWeight.BOLD),
         alignment = Alignment.CENTER,
         visual = currentNameLabelColor
     )
@@ -324,9 +331,9 @@ class GameScene (private val rootService: RootService) :
      * The pane will overlay the gameScene.
      */
     private val pauseMenuPane = Pane<UIComponent>(
-        posX = 760,
+        posX = 710,
         posY = 10,
-        width = 400,
+        width = 500,
         height = 1060,
         visual = ColorVisual(0,0,0,120)
     ).apply {
@@ -341,7 +348,8 @@ class GameScene (private val rootService: RootService) :
         width = 380,
         height = 100,
         text = "PAUSE MENU",
-        font = Font(size = 30, color = Color.BLACK,family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
+        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
+            fontWeight = Font.FontWeight.BOLD),
         visual = pauseHeadlineColor,
         alignment = Alignment.CENTER
     )
@@ -354,7 +362,8 @@ class GameScene (private val rootService: RootService) :
         width = 380,
         height = 100,
         text = "CONTINUE",
-        font = Font(size = 30, color = Color.BLACK,family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
+        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
+            fontWeight = Font.FontWeight.BOLD),
         visual = continueColor
     ).apply {
         onMouseClicked = {
@@ -371,7 +380,8 @@ class GameScene (private val rootService: RootService) :
         width = 380,
         height = 100,
         text = "SAFE GAME",
-        font = Font(size = 30, color = Color.BLACK,family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
+        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
+            fontWeight = Font.FontWeight.BOLD),
         visual = safeButtonColor
     ).apply {
         onMouseClicked = {
@@ -389,7 +399,8 @@ class GameScene (private val rootService: RootService) :
         height = 100,
         text = "BOT-SIM SPEED (ms):",
         isWrapText = true,
-        font = Font(size = 20, color = Color.BLACK,family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
+        font = Font(size = 20, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
+            fontWeight = Font.FontWeight.BOLD),
         visual = botSpeedLabelColor,
         alignment = Alignment.CENTER
     )
@@ -400,7 +411,8 @@ class GameScene (private val rootService: RootService) :
         posX = 240, posY = 370,
         width = 150, height = 100,
         text = "${rootService.currentGame?.gameState?.simSpeed}",
-        font = Font(size = 30, color = Color.BLACK,family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
+        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
+            fontWeight = Font.FontWeight.BOLD),
         visual = botSpeedInputColor,
     ).apply {
         onKeyPressed = { event ->
@@ -428,7 +440,8 @@ class GameScene (private val rootService: RootService) :
         width = 380,
         height = 100,
         text = "QUIT",
-        font = Font(size = 30, color = Color.BLACK,family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
+        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
+            fontWeight = Font.FontWeight.BOLD),
         visual = quitButtonColor
     ).apply {
         // onMouseClicked will go back so Main Menu
@@ -445,7 +458,8 @@ class GameScene (private val rootService: RootService) :
         width = 380,
         height = 100,
         text = "RULES & INSTRUCTIONS",
-        font = Font(size = 20, color = Color.BLACK,family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
+        font = Font(size = 20, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
+            fontWeight = Font.FontWeight.BOLD),
         visual = rulesButtonColor
     ).apply {
         // under construction
@@ -466,10 +480,11 @@ class GameScene (private val rootService: RootService) :
     // select sanctuary headline label
     val selectSanctuaryHeadlineColor = hexToVisual("#ecefec")
     private val selectSanctuaryLabel = Label(
-        width = 400,
+        width = 500,
         height = 50,
         text = "CHOOSE ONE SANCTUARY:",
-        font = Font(size = 30, color = Color.BLACK,family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
+        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
+            fontWeight = Font.FontWeight.BOLD),
         visual = selectSanctuaryHeadlineColor,
         alignment = Alignment.CENTER
     )
@@ -477,10 +492,17 @@ class GameScene (private val rootService: RootService) :
     // linear layout for sanctuary cards
     private val selectSanctuaryLayout = LinearLayout<CardView>(
         width = 1600,
-        height = 150,
+        height = 300,
         spacing = 10,
         alignment = Alignment.CENTER,
         visual = CompoundVisual(ColorVisual.TRANSPARENT)
+    )
+
+    // spacer
+    private val spacer = Label(
+        width = 10,
+        height = 50,
+        visual = ColorVisual.TRANSPARENT
     )
 
     // select sanctuary Pane
@@ -488,19 +510,69 @@ class GameScene (private val rootService: RootService) :
         posX = 160,
         posY = 300,
         columns = 1,
-        rows = 2,
-        spacing = 20,
-        layoutFromCenter = true
+        rows = 3,
+        spacing = 40,
+        layoutFromCenter = false
         ).apply {
             visual = ColorVisual(Color(0,0,0,200))
-            this[0,0] = selectSanctuaryLabel
-            this[0,1] = selectSanctuaryLayout
+
             isVisible = false
     }
     /**
      * ----------------------------------------------------------------------------------------------------------------
      * SELECT SANCTUARY CARD PANE END
      * ---------------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * --------------------------------------------------------------------------------------------------------------
+     * NO SANCTUARIES OVERLAY BEGIN
+     * --------------------------------------------------------------------------------------------------------------
+     */
+    // no sanctuaries Pane
+    private val noSanctuariesPane = Pane<UIComponent>(
+        posX = 560,
+        posY = 340,
+        width = 800,
+        height = 310,
+        visual = ColorVisual(0,0,0,120)
+    ).apply {
+        isVisible = false
+    }
+    // no sanctuaries headline label
+    val noSanctuariesHeadlineColor = hexToVisual("#ecefec")
+    private val noSanctuariesLabel = Label(
+        posX = 50,
+        posY = 10,
+        width = 700,
+        height = 150,
+        text = "UNFORTUNATELY YOU ARE NOT ALLOWED TO PICK A SANCTUARY. PLEASE CONFIRM FOR NEXT STEP:",
+        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
+            fontWeight = Font.FontWeight.BOLD),
+        isWrapText = true,
+        visual = noSanctuariesHeadlineColor,
+        alignment = Alignment.CENTER
+    )
+    // confirm button in case no sanctuaries can be picked
+    val noSanctuariesConfirmButtonColor = hexToVisual("#078d4c")
+    private val noSanctuariesConfirmButton = Button(
+        posX = 210,
+        posY = 200,
+        width = 380,
+        height = 100,
+        text = "CONFIRM",
+        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold"),
+        visual = noSanctuariesConfirmButtonColor,
+    ).apply {
+        onMouseClicked = {
+            rootService.playerActionService.skipSanctuarySelection()
+            noSanctuariesPane.isVisible = false
+        }
+    }
+    /**
+     * --------------------------------------------------------------------------------------------------------------
+     * NO SANCTUARIES OVERLAY END
+     * --------------------------------------------------------------------------------------------------------------
      */
 
     /**
@@ -515,7 +587,6 @@ class GameScene (private val rootService: RootService) :
      * The pane will be visible after the safeGameButton of the pauseMenu is clicked.
      */
     // safeGame Pane
-
     private val safeGamePane = Pane<UIComponent>(
         posX = 560,
         posY = 340,
@@ -533,7 +604,8 @@ class GameScene (private val rootService: RootService) :
         width = 500,
         height = 100,
         text = "PLEASE ENTER A GAME NAME:",
-        font = Font(size = 30, color = Color.BLACK,family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
+        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
+            fontWeight = Font.FontWeight.BOLD),
         visual = safeHeadlineColor,
         alignment = Alignment.CENTER
     )
@@ -546,7 +618,7 @@ class GameScene (private val rootService: RootService) :
         height = 100,
         posX = 50,
         posY = 120,
-        font = Font(size = 30, color = Color.BLACK,family =  "Gagalin"),
+        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold"),
         visual = gameNameInputColor
     )
 
@@ -559,7 +631,7 @@ class GameScene (private val rootService: RootService) :
         width = 380,
         height = 100,
         text = "SAFE GAME AND QUIT",
-        font = Font(size = 30, color = Color.BLACK,family =  "Gagalin"),
+        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold"),
         visual = safeUnderNameButton,
     ).apply {
         onMouseClicked = {
@@ -586,7 +658,8 @@ class GameScene (private val rootService: RootService) :
         width = 50,
         height = 50,
         text = "X",
-        font = Font(size = 30, color = Color.BLACK,family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
+        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
+            fontWeight = Font.FontWeight.BOLD),
         visual = closeSafeGamePaneColor
     ).apply {
         onMouseClicked = {
@@ -615,6 +688,12 @@ class GameScene (private val rootService: RootService) :
 
         switchPlayerPane.addAll(nextTurnLabel, nextPlayerButton)
 
+        selectSanctuaryPane[0,0] = spacer
+        selectSanctuaryPane[0,1] = selectSanctuaryLabel
+        selectSanctuaryPane[0,2] = selectSanctuaryLayout
+
+        noSanctuariesPane.addAll(noSanctuariesLabel, noSanctuariesConfirmButton)
+
         addComponents(
             undoButton, redoButton, pauseButton,
             sanctuaryCardStack, regionCardStack, centerRegionCards, endTurnButton,
@@ -623,7 +702,8 @@ class GameScene (private val rootService: RootService) :
             pauseMenuPane,
             safeGamePane,
             switchPlayerPane,
-            selectSanctuaryPane
+            selectSanctuaryPane,
+            noSanctuariesPane
         )
     }
 
@@ -744,6 +824,9 @@ class GameScene (private val rootService: RootService) :
             }
         }
 
+        val maxColumns = 8
+        val maxRows = 2
+
         playerName.playerSanctuaryCards.forEachIndexed { index, card ->
             val cardView = CardView(
                 height = 150,
@@ -753,13 +836,15 @@ class GameScene (private val rootService: RootService) :
             )
             cardView.showFront()
 
-            // fill grid from bottom right corner
-            // column
-            val columnIndex = 7 - (index / 2)
-            // row
-            val rowIndex = 1 - (index % 2)
+            val columnIndex = (maxColumns - 1) - (index % maxColumns)
+            val rowIndex = (maxRows - 1) - (index / maxColumns)
 
-            currentPlayerSanctuaryCards[columnIndex, rowIndex] = cardView
+            // Sicherheitscheck, falls Indizes negativ werden (sollte bei korrekter Grid-Größe nicht passieren)
+            if (rowIndex >= 0) {
+                currentPlayerSanctuaryCards[columnIndex, rowIndex] = cardView
+            }
+
+            //currentPlayerSanctuaryCards[columnIndex, rowIndex] = cardView
         }
     }
 
@@ -798,7 +883,8 @@ class GameScene (private val rootService: RootService) :
                 width = 100,
                 height = 30,
                 text = player.name,
-                font = Font(color = Color.BLACK,family =  "Gagalin", fontWeight = Font.FontWeight.BOLD),
+                font = Font(color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
+                    fontWeight = Font.FontWeight.BOLD),
                 alignment = Alignment.CENTER,
                 visual = otherNameLabelColor
             )
@@ -1051,7 +1137,7 @@ class GameScene (private val rootService: RootService) :
             }
 
             // check for ENDING_EXPLORATION phase
-            val isRightPhase = game.gameState.currentPhase == Phase.EXPLORING_REGION
+            val isRightPhase = game.gameState.currentPhase == Phase.ENDING_EXPLORATION
 
             if (isMyTurn && isRightPhase) {
                 cardView.onMouseClicked = {
@@ -1152,31 +1238,46 @@ class GameScene (private val rootService: RootService) :
         }
 
         val showOverlay = isMyTurn && game.gameState.currentPhase == Phase.FINDING_SANCTUARIES
-                && activePlayer.selectableSanctuaryCards.isNotEmpty()
 
         if (showOverlay) {
-            selectSanctuaryPane.isVisible = true
+            // CASE: cards to select one from -> selectionPane
+            if (activePlayer.selectableSanctuaryCards.isNotEmpty()) {
+                // show overlay to select a sanctuary
+                selectSanctuaryPane.isVisible = true
+                selectSanctuaryPane.toFront()
 
-            selectSanctuaryLayout.clear()
+                selectSanctuaryLayout.clear()
 
-            activePlayer.selectableSanctuaryCards.forEach { card ->
-                val cardView = CardView(
-                    height = 200,
-                    width = 200,
-                    front = cardImageLoader.getCardImage(card.id),
-                    back = cardImageLoader.getBackside(cardImageLoader.isSanctuary(card.id))
-                ).apply {
-                    showFront()
-                    onMouseClicked = {
-                        rootService.playerActionService.pickSanctuaryCard(card)
-                        selectSanctuaryPane.isVisible = false
+                // hide noSanctuaries Pane
+                noSanctuariesPane.isVisible = false
+
+                activePlayer.selectableSanctuaryCards.forEach { card ->
+                    val cardView = CardView(
+                        height = 200,
+                        width = 130,
+                        front = cardImageLoader.getCardImage(card.id),
+                        back = cardImageLoader.getBackside(cardImageLoader.isSanctuary(card.id))
+                    ).apply {
+                        showFront()
+                        onMouseClicked = {
+                            rootService.playerActionService.pickSanctuaryCard(card)
+                            selectSanctuaryPane.isVisible = false
+                        }
                     }
+                    selectSanctuaryLayout.add(cardView)
                 }
-                selectSanctuaryLayout.add(cardView)
+            }
+            // CASE: no cards to select one from -> no sanctuaries pane
+            else {
+                selectSanctuaryPane.isVisible = false
+
+                noSanctuariesPane.isVisible = true
+                noSanctuariesPane.toFront()
             }
         } else {
+            // wrong phase or not my turn
             selectSanctuaryPane.isVisible = false
-            selectSanctuaryLayout.clear()
+            noSanctuariesPane.isVisible = false
         }
     }
 
