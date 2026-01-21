@@ -266,7 +266,7 @@ class GameScene (private val rootService: RootService) :
     /**
      * PLAYER NAME
      */
-    val currentNameLabelColor = hexToVisual("#7b6675")
+    val currentNameLabelColor = hexToVisual("#be623b")
     private val currentPlayerName = Label(
         posX = 1200,
         posY = 980,
@@ -793,7 +793,7 @@ class GameScene (private val rootService: RootService) :
         opponents.forEachIndexed { columnIndex, player ->
             //--------------------------------------------
             // row 0: player name label
-            val otherNameLabelColor = hexToVisual("#7b6675")
+            val otherNameLabelColor = hexToVisual("#be623b")
             val otherPlayerNameLabel = Label(
                 width = 100,
                 height = 30,
