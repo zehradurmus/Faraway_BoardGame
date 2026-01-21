@@ -62,7 +62,7 @@ class BotService(private val rootService: RootService): Refreshable {
             1->game.currentPhase = Phase.EXPLORING_REGION
             2->game.currentPhase = Phase.FINDING_SANCTUARIES
             3->game.currentPhase = Phase.ENDING_EXPLORATION
-            else -> game.currentPhase = Phase.NOT_DEFINED
+            else -> game.currentPhase = Phase.NONE
         }
 
 
