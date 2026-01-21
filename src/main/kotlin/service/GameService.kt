@@ -63,7 +63,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         val game = Faraway(gameState)
 
         val allCards = loadAllCards()
-        if(!onlineNotHost) {
+        if(!onlineNotHost || !isOnline) {
             gameState.regionCardsStack = createRegionCardsStack(allCards)
             gameState.sanctuaryCardsStack = createSanctuaryCardsStack(allCards)
         } else {
