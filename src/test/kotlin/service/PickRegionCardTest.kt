@@ -71,6 +71,14 @@ class PickRegionCardTest {
         val player = gameState.playerList[gameState.currentPlayer]
         val selectedCard = gameState.newRegionsField.first()
 
+        player.handCards.clear()
+        player.selectableSanctuaryCards.clear()
+        gameState.currentPhase = Phase.ENDING_EXPLORATION
+        gameState.round = 1
+
+        gameState.currentPhase = Phase.ENDING_EXPLORATION
+        player.selectableSanctuaryCards.clear()
+
         assertDoesNotThrow {
             rootService.playerActionService.pickRegionCard(selectedCard)
         }
@@ -86,6 +94,15 @@ class PickRegionCardTest {
      */
     @Test
     fun testPickRegionCardNotInField() {
+        val game = checkNotNull(rootService.currentGame)
+        val gameState = game.gameState
+        val player = gameState.playerList[gameState.currentPlayer]
+
+        player.handCards.clear()
+        player.selectableSanctuaryCards.clear()
+        gameState.currentPhase = Phase.ENDING_EXPLORATION
+        gameState.round = 1
+
         val invalidCard = Card(
             id = 999,
             sanctuary = false,
@@ -124,6 +141,11 @@ class PickRegionCardTest {
         val game = checkNotNull(rootService.currentGame)
         val gameState = game.gameState
         val selectedCard = gameState.newRegionsField.first()
+        val player = gameState.playerList[gameState.currentPlayer]
+
+        player.handCards.clear()
+        player.selectableSanctuaryCards.clear()
+        gameState.currentPhase = Phase.ENDING_EXPLORATION
         gameState.round = 8
 
         assertThrows<IllegalArgumentException> {
@@ -149,6 +171,11 @@ class PickRegionCardTest {
         val game = checkNotNull(rootService.currentGame)
         val gameState = game.gameState
         val player = gameState.playerList[gameState.currentPlayer]
+
+        player.handCards.clear()
+        player.selectableSanctuaryCards.clear()
+        gameState.currentPhase = Phase.ENDING_EXPLORATION
+        gameState.round = 1
         rootService.networkService.updateConnectionState(ConnectionState.PLAYING_PHASE_TWO)
 
         game.undoStack.clear()
