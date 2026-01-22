@@ -32,6 +32,12 @@ class UndoTest {
 
         val game = checkNotNull(rootService.currentGame)
         val gameState = game.gameState
+        val player = gameState.playerList[gameState.currentPlayer]
+
+        player.handCards.clear()
+        player.selectableSanctuaryCards.clear()
+        gameState.currentPhase = Phase.ENDING_EXPLORATION
+        gameState.round = 1
 
         val card = Card(
             id = 1,
@@ -56,15 +62,17 @@ class UndoTest {
      */
     @Test
     fun testUndoRestoresPreviousState() {
+        val game = checkNotNull(rootService.currentGame)
+
         assertDoesNotThrow {
             rootService.playerActionService.undo()
         }
 
-        val game = checkNotNull(rootService.currentGame)
-        val gameStateAfterUndo = game.gameState
+        val restoredState = game.gameState
+        val player = restoredState.playerList[restoredState.currentPlayer]
 
-        assertEquals(3, gameStateAfterUndo.playerList[0].handCards.size)
-        assertEquals(1, gameStateAfterUndo.newRegionsField.size)
+        assertEquals(0, player.handCards.size)
+        assertEquals(1, restoredState.newRegionsField.size)
         assertEquals(1, game.redoStack.size)
     }
 
