@@ -78,4 +78,11 @@ interface Refreshable {
      */
     fun refreshAfterSanctuaryCardsSelected(){}
 
+
+    /**
+     * Called after the card selection in advanced mode is finished.
+     * The GUI displays the gameScene.
+     */
+    fun refreshAfterAdvancedSelectionFinished(){}
+
 }
