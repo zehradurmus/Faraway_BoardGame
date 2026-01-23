@@ -9,4 +9,5 @@ open class Player (val name : String, var points:Int = 0, val isHost: Boolean = 
     var playerSanctuaryCards : MutableList<Card> = mutableListOf()
     var selectableSanctuaryCards : MutableList<Card> = mutableListOf()
     var advancedHandCards : MutableList<Card> = mutableListOf()
+    var cardsScore: MutableList<Int> = mutableListOf()
 }

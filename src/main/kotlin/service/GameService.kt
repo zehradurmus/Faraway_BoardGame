@@ -178,15 +178,11 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         //Ensuring the game has reached the last round
         check(gameState.round == 8) { "Game must be in round 8 to show results" }
 
-        val results =  gameState.playerList.map { player ->
-            //get the collected scores' list for each player
-            val scoreDetailsList = calculatePlayerScore(player)
-
-            //add all scores in the list for each player
-            val totalScore = scoreDetailsList.sumOf { it.second }
-
+        val results = gameState.playerList.map { player ->
+            val totalScore = calculatePlayerScore(player)
             player.name to totalScore
         }
+
         //determine the winner with a helper method
         val winner = determineWinner(results,gameState)
         println("The winner is ${winner.first} with ${winner.second} points!")
@@ -202,13 +198,18 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * 4. If met, calculate points based on the visible region cards.
      * 5. Finally, calculate scores for Sanctuary cards.
      *
+     * the score for each card is stored in [Player.cardsScore] at the corresponding index.
+     *
      * @param player The player whose score is being calculated.
-     * @return a list of pairs where first is the Card and second is the points earned.
+     * @return The total score of the player as an [Int]
      */
-     fun calculatePlayerScore(player: Player): List<Pair<Card, Int>> {
+     fun calculatePlayerScore(player: Player): Int {
+        //Clear and initialize the cardsScore list
+        player.cardsScore.clear()
+        repeat(9) { player.cardsScore.add(0) } //0-7 for region, last index for sanctuary
 
-        //the list that holds the scores
-        val cardScores = mutableListOf<Pair<Card, Int>>()
+        var totalScore = 0
+        var cardIndex = 0
 
         //the collected symbols from sanctuary cards are collected in a pool
         var mineral  = player.playerSanctuaryCards.sumOf { it.wonders.mineral }
@@ -227,6 +228,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             animal += card.wonders.animal
             plant += card.wonders.plant
 
+            var cardScore = 0
+
             //not every card has a quest so this block will not work for cards with no quests, it will only calculate the ones with quests.
             card.quest?.let { quest ->
                 //identify cards with no prerequisites
@@ -236,24 +239,30 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                 if (hasNoRequirements || (mineral >= quest.prerequisites.mineral &&
                             animal >= quest.prerequisites.animal &&
                             plant >= quest.prerequisites.plant)) {
-                    val points =  calculateFameByQuestType(quest, visibleCards)
-                    if(points > 0 ){
-                        cardScores.add(card to points)//add the score to list
-                    }
+                    cardScore = calculateFameByQuestType(quest, visibleCards)
                 }
             }
+            player.cardsScore[cardIndex] = cardScore
+            totalScore += cardScore
+            cardIndex++
+
         }
 
-        //the same scoring will be done with sanctuary cards. (sanctuary cards have no prerequisites)
+        // Calculate total score for all sanctuary cards (index 8)
+        var sanctuaryTotalScore = 0
+
         player.playerSanctuaryCards.reversed().forEach { sCard ->
+
             sCard.quest?.let { quest ->
-                val points = calculateFameByQuestType(quest, visibleCards)
-                if(points > 0 ) {
-                    cardScores.add(sCard to points)
-                }
+                val cardScore = calculateFameByQuestType(quest, visibleCards)
+                sanctuaryTotalScore += cardScore
             }
+
         }
-        return cardScores //return the list
+            player.cardsScore[8] = sanctuaryTotalScore
+            totalScore += sanctuaryTotalScore
+
+        return totalScore
     }
 
     /**
