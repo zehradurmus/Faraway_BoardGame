@@ -11,41 +11,17 @@ import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
 
-/**
- * [SetPlayerOrderScene]  is used for configuring player names and their initial turn order before starting a local
- * Hot-Seat game.
- *
- * This scene fulfills the requirement that the start order of players must be both:
- * freely selectable (manual reordering), and
- * optionally randomizable.
- *
- * The scene allows:
- * entering/editing player names,
- * adding or removing players (2–6 required),
- * rearranging the player order manually (up/down controls),
- * randomizing the turn order once before game start,
- * starting the game when the configuration is valid.
- *
- * According to project requirements:
- * Human players share a single screen (Hot-Seat mode).
- * At least one name must be configurable.
- * Advanced mode affects the number of starting cards and is passed forward.
- * Mixed network usage is not supported in Hot-Seat mode.
- *
- * @param rootService Access to application services and refresh notifications.
- * @param advanced Whether the game is played with the advanced ruleset (5-card start).
- * @param onBackToMain Callback invoked when returning to the main menu.
- */
 
 class SetPlayerOrderScene(
     private val rootService: RootService,
-    private val advanced: Boolean,
     private val onBackToMain: () -> Unit
-) : MenuScene(950, 700), Refreshable {
+) : MenuScene(1280, 720), Refreshable {
 
-    private val sceneW = 950
+    private val sceneW = 1280
     private val centerX get() = sceneW / 2
     private val maxPlayers = 6
+
+    private var advanced: Boolean = false
 
     private data class PlayerRow(
         val field: TextField,
@@ -71,66 +47,88 @@ class SetPlayerOrderScene(
         height = 30,
         posX = 0,
         posY = 150,
-        text = "2–6 players • reorder via ↑ / ↓ • Advanced:\n ${if (advanced) "ON" else "OFF"}",
+        text = "2–6 players • reorder via ↑ / ↓",
         font = Font(size = 18, color = Color.WHITE)
     )
 
-    private val addPlayerButton = Button(
-        width = 150,
-        height = 40,
-        posX = centerX - 240,
-        posY = 480,
-        text = "+ Player"
-    ).apply {
-        visual = ColorVisual(220, 220, 220, 230)
-        font = Font(size = 18, color = Color.BLACK)
-        // onMouseClicked wird im init-Block gesetzt, wenn playerRows existiert
-    }
-
-    private val removePlayerButton = Button(
-        width = 150,
-        height = 40,
-        posX = centerX + 90,
-        posY = 480,
-        text = "- Player"
-    ).apply {
-        visual = ColorVisual(220, 220, 220, 230)
-        font = Font(size = 18, color = Color.BLACK)
-    }
-
     private val startButton = Button(
-        width = 220,
-        height = 50,
-        posX = sceneW - 260,
-        posY = 600,
-        text = "Start Game"
+        width = 180,
+        height = 45,
+        posX = centerX - 100,
+        posY = 410,
+        text = "Start"
     ).apply {
-        visual = ColorVisual(80, 200, 120, 230)
-        font = Font(size = 20, color = Color.WHITE)
+        visual = ColorVisual(230, 120, 40)
+        font = Font(size = 20, color = Color(30, 15, 10))
         isDisabled = true
         onMouseClicked = {
             val names = playerRows
                 .map { it.field.text.trim() }
                 .filter { it.isNotEmpty() }
-                .toMutableList()
 
             rootService.gameService.startGame(
                 isOnline = false,
                 advanced = advanced,
                 random = false,
                 playerNames = names,
-                true,
-                null,
-                null
+                onlineNotHost = false,
+                hostedGameDrawStack = null,
+                hostedGameSanctuaryStack = null
             )
         }
+    }
+
+    private val advancedButton = Button(
+        width = 130,
+        height = 36,
+        posX = centerX + 95,
+        posY = 414,
+        text = "Advanced: OFF"
+    ).apply {
+        visual = ColorVisual(240, 240, 240)
+        font = Font(size = 16, color = Color(40, 40, 40))
+        onMouseClicked = {
+            advanced = !advanced
+            updateAdvancedVisual()
+        }
+    }
+
+    private fun updateAdvancedVisual() {
+        advancedButton.text = "Advanced: " + if (advanced) "ON" else "OFF"
+        advancedButton.visual = if (advanced) {
+            ColorVisual(150, 90, 200)
+        } else {
+            ColorVisual(240, 240, 240)
+        }
+    }
+
+    private val addPlayerButton = Button(
+        width = 150,
+        height = 40,
+        posX = centerX - 240,
+        posY = 520,
+        text = "+ Player"
+    ).apply {
+        visual = ColorVisual(220, 220, 220, 230)
+        font = Font(size = 18, color = Color.BLACK)
+    }
+
+    private val removePlayerButton = Button(
+        width = 150,
+        height = 40,
+        posX = centerX + 90,
+        posY = 520,
+        text = "- Player"
+    ).apply {
+        visual = ColorVisual(220, 220, 220, 230)
+        font = Font(size = 18, color = Color.BLACK)
     }
 
     private val backButton = Button(
         width = 150,
         height = 45,
         posX = sceneW - 260,
-        posY = 540,
+        posY = 630,
         text = "Back"
     ).apply {
         visual = ColorVisual(120, 120, 120, 230)
@@ -138,7 +136,6 @@ class SetPlayerOrderScene(
         onMouseClicked = { onBackToMain() }
     }
 
-    //Hilfsfunktion für eine neue Player-Zeile (ohne Positionierung)
     private fun createRow(defaultName: String): PlayerRow {
         val field = TextField(
             width = 380,
@@ -149,6 +146,7 @@ class SetPlayerOrderScene(
         ).apply {
             font = Font(size = 18)
             visual = ColorVisual(255, 255, 255, 230)
+            onKeyTyped = { updateButtonsState() }
         }
 
         val upButton = Button(
@@ -179,7 +177,6 @@ class SetPlayerOrderScene(
         downButton.onMouseClicked = { moveRowDown(row) }
 
         addComponents(field, upButton, downButton)
-
         return row
     }
 
@@ -201,9 +198,8 @@ class SetPlayerOrderScene(
         }
     }
 
-    //Positioniert die Zeilen-UI entsprechend der Reihenfolge in playerRows
     private fun layoutRows() {
-        var y = 210
+        var y = 220
         val step = 45
 
         for (row in playerRows) {
@@ -235,13 +231,13 @@ class SetPlayerOrderScene(
         addComponents(
             titleLabel,
             infoLabel,
+            startButton,
+            advancedButton,
             addPlayerButton,
             removePlayerButton,
-            startButton,
             backButton
         )
 
-        // Verhalten der Add/Remove Buttons, jetzt wo playerRows existiert
         addPlayerButton.onMouseClicked = {
             if (playerRows.size < maxPlayers) {
                 val newRow = createRow("Player ${playerRows.size + 1}")
@@ -258,9 +254,9 @@ class SetPlayerOrderScene(
             }
         }
 
-        // Zwei Standard-Spieler
         playerRows += createRow("Player 1")
         playerRows += createRow("Player 2")
-        layoutRows()  // ruft updateButtonsState auf
+        layoutRows()
+        updateAdvancedVisual()
     }
 }
