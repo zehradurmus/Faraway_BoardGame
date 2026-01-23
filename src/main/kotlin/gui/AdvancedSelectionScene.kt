@@ -156,7 +156,7 @@ class AdvancedSelectionScene (private val rootService: RootService) :
                 }
             } else {
                 waitingPane.isVisible = true
-                readyButton.isVisible = false
+                this.isVisible = false
                 playersPickedHand.isDisabled = true
                 select3of5Layout.isDisabled = true
             }
