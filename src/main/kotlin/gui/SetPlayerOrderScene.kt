@@ -11,7 +11,6 @@ import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
 
-
 class SetPlayerOrderScene(
     private val rootService: RootService,
     private val onBackToMain: () -> Unit
@@ -51,11 +50,12 @@ class SetPlayerOrderScene(
         font = Font(size = 18, color = Color.WHITE)
     )
 
+    /** Start-Button: mittig etwas weiter unten. */
     private val startButton = Button(
-        width = 180,
-        height = 45,
+        width = 200,
+        height = 48,
         posX = centerX - 100,
-        posY = 410,
+        posY = 520.0,
         text = "Start"
     ).apply {
         visual = ColorVisual(230, 120, 40)
@@ -79,10 +79,10 @@ class SetPlayerOrderScene(
     }
 
     private val advancedButton = Button(
-        width = 130,
-        height = 36,
-        posX = centerX + 95,
-        posY = 414,
+        width = 150,
+        height = 40,
+        posX = centerX + 120,
+        posY = 524.0,
         text = "Advanced: OFF"
     ).apply {
         visual = ColorVisual(240, 240, 240)
@@ -105,8 +105,8 @@ class SetPlayerOrderScene(
     private val addPlayerButton = Button(
         width = 150,
         height = 40,
-        posX = centerX - 240,
-        posY = 520,
+        posX = centerX - 260,
+        posY = 470.0,
         text = "+ Player"
     ).apply {
         visual = ColorVisual(220, 220, 220, 230)
@@ -116,19 +116,38 @@ class SetPlayerOrderScene(
     private val removePlayerButton = Button(
         width = 150,
         height = 40,
-        posX = centerX + 90,
-        posY = 520,
+        posX = centerX + 110,
+        posY = 470.0,
         text = "- Player"
     ).apply {
         visual = ColorVisual(220, 220, 220, 230)
         font = Font(size = 18, color = Color.BLACK)
     }
 
+    private val randomizeButton = Button(
+        width = 220,
+        height = 40,
+        posX = centerX - 110,
+        posY = 470.0,
+        text = "Randomize Order"
+    ).apply {
+        visual = ColorVisual(200, 200, 255, 220)
+        font = Font(size = 18, color = Color.BLACK)
+        onMouseClicked = {
+            shufflePlayers()
+        }
+    }
+
+    private fun shufflePlayers() {
+        playerRows.shuffle()
+        layoutRows()
+    }
+
     private val backButton = Button(
         width = 150,
         height = 45,
         posX = sceneW - 260,
-        posY = 630,
+        posY = 630.0,
         text = "Back"
     ).apply {
         visual = ColorVisual(120, 120, 120, 230)
@@ -231,10 +250,11 @@ class SetPlayerOrderScene(
         addComponents(
             titleLabel,
             infoLabel,
-            startButton,
-            advancedButton,
             addPlayerButton,
             removePlayerButton,
+            randomizeButton,
+            startButton,
+            advancedButton,
             backButton
         )
 

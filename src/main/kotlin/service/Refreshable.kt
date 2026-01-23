@@ -78,10 +78,4 @@ interface Refreshable {
      */
     fun refreshAfterSanctuaryCardsSelected(){}
 
-    /** Called when an online room was successfully created by this client (host). */
-    fun refreshAfterOnlineRoomCreated(roomCode: String, players: List<String>) {}
-
-    /** Called when this client successfully joined an online room. */
-    fun refreshAfterJoinedOnlineRoom(roomCode: String, players: List<String>) {}
-
 }

@@ -169,19 +169,19 @@ class LobbyScene(
         startButton?.isDisabled = !(isHost && playerNames.size in 2..6)
     }
 
-    fun updateLobby(newRoomCode: String = roomCode, newPlayers: List<String>) {
-        roomCode = newRoomCode
-        roomCodeLabel.text = "Room Code: $roomCode"
-        playerNames.clear()
-        playerNames.addAll(newPlayers.take(maxPlayers))
-        rebuildPlayerList()
-    }
+//    fun updateLobby(newRoomCode: String = roomCode, newPlayers: List<String>) {
+//        roomCode = newRoomCode
+//        roomCodeLabel.text = "Room Code: $roomCode"
+//        playerNames.clear()
+//        playerNames.addAll(newPlayers.take(maxPlayers))
+//        rebuildPlayerList()
+//    }
 
 
-    fun setAdvanced(isAdvanced: Boolean) {
-        advanced = isAdvanced
-        updateAdvancedVisual()
-    }
+//    fun setAdvanced(isAdvanced: Boolean) {
+//        advanced = isAdvanced
+//        updateAdvancedVisual()
+//    }
 
     init {
         background = ImageVisual("MainMenuBackground.png")

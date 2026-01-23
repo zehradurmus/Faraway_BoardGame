@@ -11,91 +11,167 @@ import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
 
-
 class HostScene(
     private val rootService: RootService,
+    private val advanced: Boolean,
     private val onBackToMain: () -> Unit,
-    private val onJoinGame: (playerName: String, sessionId: String) -> Unit
+    private val onCreatedRoom: (roomCode: String, advanced: Boolean) -> Unit,
+    private val onJoinedRoom: (roomCode: String, advanced: Boolean) -> Unit
 ) : MenuScene(1280, 720), Refreshable {
 
     private val sceneW = 1280
     private val centerX get() = sceneW / 2
 
-    private val buttonWidth = 440
-    private val buttonHeight = 54
-    private val firstRowY = 390
-    private val spacingY = 62
+    private val panelWidth = 520
+    private val panelHeight = 260
+    private val panelX = centerX - panelWidth / 2
+    private val panelY = 260
 
-    private fun createOrangeLabel(text: String, indexFromTop: Int) =
-        Label(
-            width = buttonWidth,
-            height = buttonHeight,
-            posX = centerX - buttonWidth / 2,
-            posY = (firstRowY + indexFromTop * spacingY).toDouble(),
+    private val panelBackground = Label(
+        width = panelWidth,
+        height = panelHeight,
+        posX = panelX,
+        posY = panelY
+    ).apply {
+        visual = ColorVisual(255, 255, 255, 230)
+    }
+
+    private val titleLabel = Label(
+        width = panelWidth,
+        height = 40,
+        posX = panelX,
+        posY = panelY - 50,
+        text = "ONLINE – BGW-NET",
+        font = Font(size = 26, color = Color(40, 40, 40))
+    )
+
+    private val infoLabel = Label(
+        width = panelWidth,
+        height = 30,
+        posX = panelX,
+        posY = panelY + 6,
+        text = "Advanced: ${if (advanced) "ON" else "OFF"}",
+        font = Font(size = 18, color = Color(60, 60, 60))
+    )
+
+    private val nameLabel = Label(
+        width = 110,
+        height = 25,
+        posX = panelX + 20,
+        posY = panelY + 46,
+        text = "Name:",
+        font = Font(size = 18, color = Color(40, 40, 40))
+    )
+
+    private val nameInput = TextField(
+        width = panelWidth - 150,
+        height = 32,
+        posX = panelX + 120,
+        posY = panelY + 44,
+        text = ""
+    ).apply {
+        font = Font(size = 18)
+        visual = ColorVisual(255, 255, 255, 255)
+    }
+
+    private val codeLabel = Label(
+        width = 110,
+        height = 25,
+        posX = panelX + 20,
+        posY = panelY + 84,
+        text = "Room code:",
+        font = Font(size = 18, color = Color(40, 40, 40))
+    )
+
+    private val codeInput = TextField(
+        width = panelWidth - 150,
+        height = 32,
+        posX = panelX + 120,
+        posY = panelY + 82,
+        text = ""
+    ).apply {
+        font = Font(size = 18)
+        visual = ColorVisual(255, 255, 255, 255)
+    }
+
+    private fun createOrangeButton(text: String, offsetY: Int, onClick: () -> Unit) =
+        Button(
+            width = panelWidth - 40,
+            height = 44,
+            posX = panelX + 20,
+            posY = offsetY.toDouble(),
             text = text
         ).apply {
             visual = ColorVisual(230, 120, 40)
-            font = Font(size = 22, color = Color(30, 15, 10))
+            font = Font(size = 20, color = Color.BLACK)
+            onMouseClicked = { onClick() }
         }
 
-    private fun createOverlayTextField(indexFromTop: Int) =
-        TextField(
-            width = buttonWidth - 40,
-            height = buttonHeight - 18,
-            posX = centerX - buttonWidth / 2 + 20,
-            posY = (firstRowY + indexFromTop * spacingY + 9).toDouble(),
-            text = ""
-        ).apply {
-            font = Font(size = 20)
-            visual = ColorVisual(255, 255, 255, 230)
-        }
+    private val joinButton = createOrangeButton(
+        text = "JOIN ROOM",
+        offsetY = panelY + 130
+    ) {
+        val name = nameInput.text.trim()
+        val code = codeInput.text.trim()
 
-    private val nameLabel = createOrangeLabel("NAME", 0)
-    private val nameField = createOverlayTextField(0)
-
-    private val sessionLabel = createOrangeLabel("SESSION ID", 1)
-    private val sessionField = createOverlayTextField(1)
-
-    private val joinButton = Button(
-        width = buttonWidth,
-        height = buttonHeight,
-        posX = centerX - buttonWidth / 2,
-        posY = (firstRowY + 2 * spacingY).toDouble(),
-        text = "JOIN GAME"
-    ).apply {
-        visual = ColorVisual(230, 120, 40)
-        font = Font(size = 22, color = Color(30, 15, 10))
-        onMouseClicked = {
-            val name = nameField.text.trim()
-            val session = sessionField.text.trim()
-            if (name.isNotEmpty() && session.isNotEmpty()) {
-                onJoinGame(name, session)
-            }
+        if (name.isNotEmpty() && code.isNotEmpty()) {
+            val secret = "faraway-secret"
+            rootService.networkService.joinGame(
+                secret = secret,
+                name = name,
+                sessionID = code
+            )
+            onJoinedRoom(code, advanced)
         }
     }
 
-    private val exitButton = Button(
-        width = buttonWidth,
-        height = buttonHeight,
-        posX = centerX - buttonWidth / 2,
-        posY = (firstRowY + 3 * spacingY).toDouble(),
-        text = "EXIT"
+    private val createButton = createOrangeButton(
+        text = "CREATE NEW ROOM",
+        offsetY = panelY + 180
+    ) {
+        val name = nameInput.text.trim()
+
+        if (name.isNotEmpty()) {
+            val secret = "faraway-secret"
+            rootService.networkService.hostGame(
+                secret = secret,
+                name = name,
+                sessionID = null
+            )
+            val dummyCode = "PENDING"
+            onCreatedRoom(dummyCode, advanced)
+        }
+    }
+
+    private val backButton = Button(
+        width = 180,
+        height = 44,
+        posX = 40,
+        posY = height - 80,
+        text = "BACK"
     ).apply {
-        visual = ColorVisual(230, 120, 40)
-        font = Font(size = 22, color = Color(30, 15, 10))
-        onMouseClicked = { onBackToMain() }
+        visual = ColorVisual(200, 200, 200)
+        font = Font(size = 18, color = Color.BLACK)
+        onMouseClicked = {
+            rootService.networkService.disconnect()
+            onBackToMain()
+        }
     }
 
     init {
         background = ImageVisual("MainMenuBackground.png")
 
         addComponents(
+            panelBackground,
+            titleLabel,
+            infoLabel,
             nameLabel,
-            sessionLabel,
-            nameField,
-            sessionField,
+            nameInput,
+            codeLabel,
+            codeInput,
             joinButton,
-            exitButton
+            createButton,
+            backButton
         )
     }
 }
