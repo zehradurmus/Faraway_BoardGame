@@ -233,6 +233,8 @@ class AdvancedSelectionScene (private val rootService: RootService) :
     ).apply {
         onMouseClicked = {
             switchPlayerPane.isVisible = false
+            select3of5Pane.isVisible = true
+            playersPickedHand.isVisible = true
             updateSelectionScene()
         }
     }
@@ -287,6 +289,20 @@ class AdvancedSelectionScene (private val rootService: RootService) :
 
             if (selectedCards.contains(card)) {
                 // case: card already selected -> show in playersPickedHand
+                // hover effect
+                var isHovered = false
+                cardView.onMouseEntered = {
+                    if (!isHovered) {
+                        cardView.posY -= 20
+                        isHovered = true
+                    }
+                }
+                cardView.onMouseExited = {
+                    if (isHovered) {
+                        cardView.posY += 20
+                        isHovered = false
+                    }
+                }
                 // click on card removes it from picked hand
                 cardView.onMouseClicked = {
                     selectedCards.remove(card)
@@ -296,6 +312,20 @@ class AdvancedSelectionScene (private val rootService: RootService) :
                 playersPickedHand.add(cardView)
             } else {
                 // case: card not chosen yet -> show in select3of5Layout
+                // hover effect
+                var isHovered = false
+                cardView.onMouseEntered = {
+                    if (!isHovered) {
+                        cardView.posY -= 20
+                        isHovered = true
+                    }
+                }
+                cardView.onMouseExited = {
+                    if (isHovered) {
+                        cardView.posY += 20
+                        isHovered = false
+                    }
+                }
                 // click will add it to picked hand
                 cardView.onMouseClicked = {
                     if (selectedCards.size < 3) {
@@ -325,10 +355,18 @@ class AdvancedSelectionScene (private val rootService: RootService) :
 
             if (!game.gameState.isOnline) {
                 switchPlayerPane.isVisible = true
+                select3of5Pane.isVisible = false
+                playersPickedHand.isVisible = false
             }
 
             updateSelectionScene()
         }
+    }
+
+    override fun refreshAfterStartGame() {
+        select3of5Pane.isVisible = true
+        playersPickedHand.isVisible = true
+        updateSelectionScene()
     }
 
 }
