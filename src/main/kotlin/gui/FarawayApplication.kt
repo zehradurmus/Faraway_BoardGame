@@ -20,6 +20,7 @@ class FarawayApplication :
     private lateinit var lobbyScene: LobbyScene
     private lateinit var waitingForHostScene: WaitingForHostScene
     private val gameScene = GameScene(rootService)
+    private val advancedSelectionScene = AdvancedSelectionScene(rootService)
 
     init {
         mainMenuScene = MainMenuScene(
@@ -90,18 +91,28 @@ class FarawayApplication :
             showMenuScene(mainMenuScene)
         }
 
-        rootService.addRefreshables(this, mainMenuScene, gameScene)
+        rootService.addRefreshables(this, mainMenuScene, gameScene, advancedSelectionScene)
+
 
         showMenuScene(mainMenuScene)
     }
 
     override fun refreshAfterStartGame() {
         hideMenuScene()
-        showGameScene(gameScene)
+        val game = rootService.currentGame ?: return
+        if (game.gameState.advanced) {
+            this.showGameScene(advancedSelectionScene)
+        } else {
+            this.showGameScene(gameScene)
+        }
     }
 
     override fun refreshAfterLoadGame() {
         hideMenuScene()
         showGameScene(gameScene)
+    }
+
+    override fun refreshAfterAdvancedSelectionFinished() {
+        this.showGameScene(advancedSelectionScene)
     }
 }
