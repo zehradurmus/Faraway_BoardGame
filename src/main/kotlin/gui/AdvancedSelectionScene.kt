@@ -102,12 +102,24 @@ class AdvancedSelectionScene (private val rootService: RootService) :
         visual = ColorVisual.TRANSPARENT
     )
 
+    // name label
+    val nameLabelColor = hexToVisual("#ecefec")
+    private val nameLabel = Label(
+        width = 300,
+        height = 100,
+        text = "",
+        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
+            fontWeight = Font.FontWeight.BOLD),
+        visual = nameLabelColor,
+        alignment = Alignment.CENTER
+    )
+
     // select 3 of 5 Pane
     private val select3of5Pane = GridPane<ComponentView>(
         posX = 160,
-        posY = 300,
+        posY = 100,
         columns = 1,
-        rows = 3,
+        rows = 4,
         spacing = 40,
         layoutFromCenter = false
     ).apply {
@@ -130,6 +142,7 @@ class AdvancedSelectionScene (private val rootService: RootService) :
     ).apply {
         isVisible = false
         onMouseClicked = {
+            this.isDisabled = true
             val game = rootService.currentGame
             checkNotNull(game)
 
@@ -141,11 +154,19 @@ class AdvancedSelectionScene (private val rootService: RootService) :
                 game.gameState.playerList[game.gameState.currentPlayer]
             }
 
+            val realCard1 = myself.advancedHandCards.find { it.id == selectedCards[0].id }
+            checkNotNull(realCard1)
+            val realCard2 = myself.advancedHandCards.find { it.id == selectedCards[1].id }
+            checkNotNull(realCard2)
+            val realCard3 = myself.advancedHandCards.find { it.id == selectedCards[2].id }
+            checkNotNull(realCard3)
+
+
             rootService.playerActionService.pickAdvancedHandCards(
                 myself,
-                selectedCards[0],
-                selectedCards[1],
-                selectedCards[2]
+                realCard1,
+                realCard2,
+                realCard3
             )
 
             val allReady = game.gameState.playerList.all { it.handCards.size == 3 }
@@ -249,8 +270,9 @@ class AdvancedSelectionScene (private val rootService: RootService) :
         waitingPane.addAll(waitingLabel)
 
         select3of5Pane[0,0] = spacer
-        select3of5Pane[0,1] = select3of5Label
-        select3of5Pane[0,2] = select3of5Layout
+        select3of5Pane[0,1] = nameLabel
+        select3of5Pane[0,2] = select3of5Label
+        select3of5Pane[0,3] = select3of5Layout
 
         addComponents(
             playersPickedHand,
@@ -277,6 +299,8 @@ class AdvancedSelectionScene (private val rootService: RootService) :
 
         playersPickedHand.clear()
         select3of5Layout.clear()
+
+        nameLabel.text = myself.name
 
         myself.advancedHandCards.forEach { card ->
             val cardView = CardView(
@@ -351,6 +375,7 @@ class AdvancedSelectionScene (private val rootService: RootService) :
             selectedCards.clear()
 
             readyButton.isVisible = false
+            readyButton.isDisabled = false
             waitingPane.isVisible = false
 
             if (!game.gameState.isOnline) {

@@ -113,6 +113,6 @@ class FarawayApplication :
     }
 
     override fun refreshAfterAdvancedSelectionFinished() {
-        this.showGameScene(advancedSelectionScene)
+        this.showGameScene(gameScene)
     }
 }

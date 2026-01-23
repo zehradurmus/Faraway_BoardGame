@@ -383,10 +383,10 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         val allReady = game.gameState.playerList.all { it.handCards.size == 3 }
 
         if (allReady) {
+            game.gameState.currentPhase = Phase.EXPLORING_REGION
+
             // set back current player in case it has been changed
             game.gameState.currentPlayer = 0
-
-            game.gameState.currentPhase = Phase.EXPLORING_REGION
 
             onAllRefreshables { refreshAfterAdvancedSelectionFinished() }
         } else {

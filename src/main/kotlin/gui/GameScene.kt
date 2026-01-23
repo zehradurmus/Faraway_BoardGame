@@ -1373,4 +1373,11 @@ class GameScene (private val rootService: RootService) :
         updateAll()
     }
 
+    /**
+     * refresh after advanced selection
+     */
+    override fun refreshAfterAdvancedSelectionFinished() {
+        refreshAfterStartGame()
+    }
+
 }
