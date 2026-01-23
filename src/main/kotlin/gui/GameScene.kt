@@ -69,7 +69,7 @@ class GameScene (private val rootService: RootService) :
         width = 80,
         height = 80,
         text = "UNDO",
-        font = Font(size = 15, color = Color.BLACK, family =  "JetBrains Mono ExtraBold",
+        font = Font(size = 20, color = Color.BLACK, family =  "JetBrains Mono ExtraBold",
             fontWeight = Font.FontWeight.BOLD),
         visual = undoColor
     ).apply {
@@ -89,7 +89,7 @@ class GameScene (private val rootService: RootService) :
         width = 80,
         height = 80,
         text = "REDO",
-        font = Font(size = 15, color = Color.BLACK, family =  "JetBrains Mono ExtraBold",
+        font = Font(size = 20, color = Color.BLACK, family =  "JetBrains Mono ExtraBold",
             fontWeight = Font.FontWeight.BOLD),
         visual = redoColor
     ).apply {
@@ -235,24 +235,23 @@ class GameScene (private val rootService: RootService) :
     /**
      * SANCTUARY CARDS
      */
-    private val currentPlayerSanctuaryCards = GridPane<CardView>(
-        posX = 110,
-        posY = 650,
-        columns = 8,
-        rows = 2,
-        spacing = 5,
-        layoutFromCenter = false,
-        visual = ColorVisual.TRANSPARENT
-    ).apply {
-        rotation = 180.0
-    }
+    private val currentPlayerSanctuaryCards = LinearLayout<CardView>(
+        posX = 150,
+        posY = 900,
+        width = 1020,
+        height = 150,
+        spacing =  7,
+        visual = ColorVisual.TRANSPARENT,
+        orientation = Orientation.HORIZONTAL,
+        alignment = Alignment.CENTER
+    )
 
     /**
      * REGION HAND CARDS
      */
     private val currentPlayerHand = LinearLayout<CardView>(
-        posX = 661,
-        posY = 920,
+        posX = 150,
+        posY = 720,
         width = 464,
         height = 150,
         spacing = 7,
@@ -274,7 +273,6 @@ class GameScene (private val rootService: RootService) :
     /**
      * PLAYER NAME
      */
-    val currentNameLabelColor = hexToVisual("#be623b")
     private val currentPlayerName = Label(
         posX = 1200,
         posY = 980,
@@ -284,7 +282,7 @@ class GameScene (private val rootService: RootService) :
         font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
             fontWeight = Font.FontWeight.BOLD),
         alignment = Alignment.CENTER,
-        visual = currentNameLabelColor
+        visual = ColorVisual(230, 120, 40)
     )
     /**
      * ----------------------------------------------------------------------------------------------------------------
@@ -310,7 +308,7 @@ class GameScene (private val rootService: RootService) :
         posY = 5,
         columns = 5,
         rows = 4,
-        spacing = 5,
+        spacing = 10,
         layoutFromCenter = false,
         visual = ColorVisual.TRANSPARENT
     )
@@ -347,7 +345,7 @@ class GameScene (private val rootService: RootService) :
     private val pauseMenuLabel = Label(
         posX = 10,
         posY = 10,
-        width = 380,
+        width = 480,
         height = 100,
         text = "PAUSE MENU",
         font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
@@ -360,8 +358,8 @@ class GameScene (private val rootService: RootService) :
     val continueColor = hexToVisual("#078d4c")
     private val continueButton = Button(
         posX = 10,
-        posY = 150,
-        width = 380,
+        posY = 200,
+        width = 480,
         height = 100,
         text = "CONTINUE",
         font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
@@ -378,8 +376,8 @@ class GameScene (private val rootService: RootService) :
     val safeButtonColor = hexToVisual("#bba534")
     private val safeGameButton = Button(
         posX = 10,
-        posY = 260,
-        width = 380,
+        posY = 310,
+        width = 480,
         height = 100,
         text = "SAFE GAME",
         font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
@@ -396,8 +394,8 @@ class GameScene (private val rootService: RootService) :
     val botSpeedLabelColor = hexToVisual("#bba534")
     private val botSpeedLabel = Label(
         posX = 10,
-        posY = 370,
-        width = 220,
+        posY = 420,
+        width = 320,
         height = 100,
         text = "BOT-SIM SPEED (ms):",
         isWrapText = true,
@@ -410,7 +408,7 @@ class GameScene (private val rootService: RootService) :
     // bot-speed input
     val botSpeedInputColor = hexToVisual("#bba534")
     val botSpeedInput = TextField(
-        posX = 240, posY = 370,
+        posX = 340, posY = 420,
         width = 150, height = 100,
         text = "${rootService.currentGame?.gameState?.simSpeed}",
         font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
@@ -438,8 +436,8 @@ class GameScene (private val rootService: RootService) :
     var onQuitGame: (() -> Unit)? = null
     private val quitButton = Button(
         posX = 10,
-        posY = 480,
-        width = 380,
+        posY = 530,
+        width = 480,
         height = 100,
         text = "QUIT",
         font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
@@ -457,7 +455,7 @@ class GameScene (private val rootService: RootService) :
     private val rulesAndInstructionsButton = Button(
         posX = 10,
         posY = 950,
-        width = 380,
+        width = 480,
         height = 100,
         text = "RULES & INSTRUCTIONS",
         font = Font(size = 20, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
@@ -497,7 +495,8 @@ class GameScene (private val rootService: RootService) :
         height = 300,
         spacing = 10,
         alignment = Alignment.CENTER,
-        visual = CompoundVisual(ColorVisual.TRANSPARENT)
+        visual = CompoundVisual(ColorVisual.TRANSPARENT),
+        orientation = Orientation.HORIZONTAL,
     )
 
     // spacer
@@ -705,7 +704,7 @@ class GameScene (private val rootService: RootService) :
             safeGamePane,
             switchPlayerPane,
             selectSanctuaryPane,
-            noSanctuariesPane
+            noSanctuariesPane,
         )
     }
 
@@ -820,35 +819,18 @@ class GameScene (private val rootService: RootService) :
         val game = rootService.currentGame
         checkNotNull(game) {"No started game found."}
 
-        for (col in 0 until currentPlayerSanctuaryCards.columns) {
-            for (row in 0 until currentPlayerSanctuaryCards.rows) {
-                currentPlayerSanctuaryCards[col, row] = null
-            }
-        }
+        currentPlayerSanctuaryCards.clear()
 
-        val maxColumns = 8
-        val maxRows = 2
-
-        playerName.playerSanctuaryCards.forEachIndexed { index, card ->
+        for (card in playerName.playerSanctuaryCards) {
             val cardView = CardView(
                 height = 150,
                 width = 97,
                 front = cardImageLoader.getCardImage(card.id),
                 back = cardImageLoader.getBackside(cardImageLoader.isSanctuary(card.id))
-            ).apply {
-                rotation = 180.0
-            }
+            )
+
             cardView.showFront()
-
-            val columnIndex = (maxColumns - 1) - (index % maxColumns)
-            val rowIndex = (maxRows - 1) - (index / maxColumns)
-
-            // Sicherheitscheck, falls Indizes negativ werden (sollte bei korrekter Grid-Größe nicht passieren)
-            if (rowIndex >= 0) {
-                currentPlayerSanctuaryCards[columnIndex, rowIndex] = cardView
-            }
-
-            //currentPlayerSanctuaryCards[columnIndex, rowIndex] = cardView
+            currentPlayerPlayedRegions.add(cardView)
         }
     }
 
@@ -882,15 +864,14 @@ class GameScene (private val rootService: RootService) :
         opponents.forEachIndexed { columnIndex, player ->
             //--------------------------------------------
             // row 0: player name label
-            val otherNameLabelColor = hexToVisual("#be623b")
             val otherPlayerNameLabel = Label(
-                width = 100,
+                width = 130,
                 height = 30,
                 text = player.name,
-                font = Font(color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
+                font = Font(size = 15, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
                     fontWeight = Font.FontWeight.BOLD),
                 alignment = Alignment.CENTER,
-                visual = otherNameLabelColor
+                visual = ColorVisual(230, 120, 40)
             )
 
             // highlight player name if it is players turn
@@ -1292,7 +1273,7 @@ class GameScene (private val rootService: RootService) :
         checkNotNull(game) {"No started game found."}
 
         val bottomPlayer = if (game.gameState.isOnline) {
-            val localName = rootService.networkService.client?.playerName
+            val localName = this.rootService.networkService.client?.playerName
             game.gameState.playerList.find { it.name == localName }
                 ?: game.gameState.playerList[game.gameState.currentPlayer]
         } else {
