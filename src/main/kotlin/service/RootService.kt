@@ -1,9 +1,7 @@
 package service
 
 import entity.Faraway
-import entity.GameState
-import entity.Player
-import kotlinx.serialization.Serializable
+import service.bot.BotService
 import service.network.NetworkService
 
 /**
@@ -23,6 +21,8 @@ class RootService {
     val playerActionService = PlayerActionService(this)
 
     val networkService = NetworkService(this)
+
+    val botService = BotService(this)
 
     /**
      * The currently active [entity.Faraway]. Can be `null`, if no game has started yet.

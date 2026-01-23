@@ -5,99 +5,93 @@ import service.RootService
 import tools.aqua.bgw.core.BoardGameApplication
 
 /**
- * Hauptanwendung für FARAWAY.
- * Verwaltet RootService und alle Scenes.
+ * Main application for Faraway.
+ *
+ * Creates RootService and all scenes and controls scene switching.
  */
 class FarawayApplication :
     BoardGameApplication("Faraway"), Refreshable {
 
     val rootService = RootService()
 
-    /** Scenes */
     private lateinit var mainMenuScene: MainMenuScene
     private lateinit var setPlayerOrderScene: SetPlayerOrderScene
     private lateinit var hostScene: HostScene
     private lateinit var lobbyScene: LobbyScene
+    private lateinit var waitingForHostScene: WaitingForHostScene
     private val gameScene = GameScene(rootService)
 
     init {
-        // Main Menu erstellen
         mainMenuScene = MainMenuScene(
             rootService = rootService,
 
-            // HOT-SEAT SPIEL AUSWAHL
-            // Wenn der Nutzer "Start New Game" -> HotSeat auswählt:
-            onHotSeatSelected = { advanced ->
-                // Szene zur Player-Reihenfolge erstellen
+            onLocal = {
                 setPlayerOrderScene = SetPlayerOrderScene(
                     rootService = rootService,
-                    advanced = advanced,
-                    onBackToMain = { showMenuScene(mainMenuScene) } // zurück ins Hauptmenü
+                    onBackToMain = { showMenuScene(mainMenuScene) }
                 )
-
-                // Szene registrieren & anzeigen
                 rootService.addRefreshable(setPlayerOrderScene)
                 showMenuScene(setPlayerOrderScene)
             },
 
-            // ONLINE SPIEL AUSWAHL,
-            // wenn der Nutzer Online-BGW-Net auswählt:
-            onOnlineSelected = { advanced ->
-                // Szene für Lobby/Room-Handling
+            onHost = {
                 hostScene = HostScene(
                     rootService = rootService,
-                    advanced = advanced,
-                    onBackToMain = { showMenuScene(mainMenuScene) },
-
-                    // Wenn ein Raum erstellt wurde (Host):
+                    advanced = false,
+                    onBackToMain = {
+                        rootService.networkService.disconnect()
+                        showMenuScene(mainMenuScene)
+                    },
                     onCreatedRoom = { roomCode, adv ->
+                        val initialNames = rootService.networkService.client?.allPlayerNames
+                            ?: listOf(rootService.networkService.client?.playerName ?: "Host")
+
                         lobbyScene = LobbyScene(
                             rootService = rootService,
-                            advanced = adv,
-                            isHost = true,                        // Host darf Spiel starten
+                            advancedInitial = adv,
+                            isHost = true,
                             initialRoomCode = roomCode,
-                            initialPlayerNames = listOf("Host"),  // eigener Name
-                            onLeaveToMain = { showMenuScene(mainMenuScene) }
+                            initialPlayerNames = initialNames,
+                            onLeaveToMain = {
+                                rootService.networkService.disconnect()
+                                showMenuScene(mainMenuScene)
+                            }
                         )
                         rootService.addRefreshable(lobbyScene)
                         showMenuScene(lobbyScene)
                     },
-
-                    // Wenn ein Raum beigetreten wurde (Client):
                     onJoinedRoom = { roomCode, adv ->
-                        lobbyScene = LobbyScene(
-                            rootService = rootService,
-                            advanced = adv,
-                            isHost = false,                       // Client kann nicht starten
-                            initialRoomCode = roomCode,
-                            initialPlayerNames = listOf("You"),
-                            onLeaveToMain = { showMenuScene(mainMenuScene) }
+                        waitingForHostScene = WaitingForHostScene(
+                            roomCode = roomCode,
+                            onLeaveToMain = {
+                                rootService.networkService.disconnect()
+                                showMenuScene(mainMenuScene)
+                            }
                         )
-                        rootService.addRefreshable(lobbyScene)
-                        showMenuScene(lobbyScene)
+                        rootService.addRefreshable(waitingForHostScene)
+                        showMenuScene(waitingForHostScene)
                     }
                 )
-
-                // HostScene anzeigen & refreshable registrieren
                 rootService.addRefreshable(hostScene)
                 showMenuScene(hostScene)
             },
 
-            // SPIEL LADEN
             onLoadGame = {
                 rootService.gameService.loadGame("save_1.json")
+                showGameScene(gameScene)
             },
 
-            // APP BEENDEN
-            onQuit = {
+            onExit = {
                 exit()
             }
         )
+
         gameScene.onQuitGame = {
-            this.showMenuScene(mainMenuScene)
+            showMenuScene(mainMenuScene)
         }
 
-    rootService.addRefreshables(this, mainMenuScene, gameScene)
+        rootService.addRefreshables(this, mainMenuScene, gameScene)
+
         showMenuScene(mainMenuScene)
     }
 
@@ -107,6 +101,7 @@ class FarawayApplication :
     }
 
     override fun refreshAfterLoadGame() {
+        hideMenuScene()
         showGameScene(gameScene)
     }
 }
