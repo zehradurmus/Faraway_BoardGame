@@ -2,6 +2,9 @@ package entity
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
+/**
+ * Represents the type of a quest.
+ */
 @Serializable
 enum class QuestType {
     @SerialName("clue")

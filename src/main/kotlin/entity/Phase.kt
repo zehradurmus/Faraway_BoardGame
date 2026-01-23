@@ -2,6 +2,9 @@ package entity
 
 import kotlinx.serialization.Serializable
 
+/**
+ * Represents the current phase of the game.
+ */
 @Serializable
 enum class Phase {
     EXPLORING_REGION,
