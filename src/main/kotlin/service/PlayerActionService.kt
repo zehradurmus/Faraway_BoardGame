@@ -380,8 +380,22 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         player.advancedHandCards.clear()
 
-        onAllRefreshables {
-            refreshAfterAdvancedCardSelected()
+        val allReady = game.gameState.playerList.all { it.handCards.size == 3 }
+
+        if (allReady) {
+            // set back current player in case it has been changed
+            game.gameState.currentPlayer = 0
+
+            game.gameState.currentPhase = Phase.EXPLORING_REGION
+
+            onAllRefreshables { refreshAfterAdvancedSelectionFinished() }
+        } else {
+            // next player for hot-seat
+            if (!game.gameState.isOnline) {
+                game.gameState.currentPlayer = (game.gameState.currentPlayer + 1) % game.gameState.playerList.size
+            }
+
+            onAllRefreshables { refreshAfterAdvancedCardSelected() }
         }
     }
     /**
