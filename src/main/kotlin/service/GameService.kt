@@ -358,19 +358,15 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         }
         val path = "src/main/resources/saves"
         val dir = File(path)
+        val existingFiles = dir.listFiles()
+        existingFiles?.forEach { file ->
+            file.deleteRecursively()
+        }
+
         val jsonFormat = Json.encodeToString(game)
-        val file = File("${path}/${fileName}")
-        if(checkNotNull(dir.listFiles()).size>=5 && !file.exists()){
-            throw IllegalArgumentException("user can save up to 5 files")
-        }
-        if(file.exists()){
-            println("SAVING AN EXISTING FILE")
-            file.writeText(jsonFormat) }
-        else{
-            println("SAVING A NEW FILE")
-            file.createNewFile()
-            file.writeText(jsonFormat)
-        }
+        val file = File("${path}/${fileName}.json")
+        file.writeText(jsonFormat)
+
     }
 
     /**
@@ -389,8 +385,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             throw IllegalArgumentException("file does not exist")
         }
         val savedGame = Json.decodeFromString<Faraway>(file.readText())
-        rootService.currentGame = savedGame
 
+        rootService.currentGame = savedGame
         onAllRefreshables { refreshAfterLoadGame() }
     }
 
