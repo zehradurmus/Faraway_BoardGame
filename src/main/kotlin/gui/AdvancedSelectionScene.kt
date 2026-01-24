@@ -174,19 +174,6 @@ class AdvancedSelectionScene (private val rootService: RootService) :
                 realCard2,
                 realCard3
             )
-
-            val allReady = game.gameState.playerList.all { it.handCards.size == 3 }
-
-            if (!game.gameState.isOnline) {
-                if (!allReady) {
-                    switchPlayerPane.isVisible = true
-                }
-            } else {
-                waitingPane.isVisible = true
-                this.isVisible = false
-                playersPickedHand.isDisabled = true
-                select3of5Layout.isDisabled = true
-            }
         }
     }
 
@@ -227,7 +214,7 @@ class AdvancedSelectionScene (private val rootService: RootService) :
         posY = 0,
         width = 1920,
         height = 1080,
-        visual = ColorVisual(0,0,0,200)
+        visual = ImageVisual("GameSceneBackground.png")
     ).apply {
         isVisible = false
     }
@@ -239,7 +226,7 @@ class AdvancedSelectionScene (private val rootService: RootService) :
         posY = 340,
         width = 1000,
         height = 100,
-        text = "Confirm for ${rootService.currentGame?.gameState?.currentPlayer}:",
+        text = "Confirm for Player X:",
         font = Font(size = 50, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
             fontWeight = Font.FontWeight.BOLD),
         alignment = Alignment.CENTER,
@@ -385,6 +372,9 @@ class AdvancedSelectionScene (private val rootService: RootService) :
             waitingPane.isVisible = false
 
             if (!game.gameState.isOnline) {
+                val nextPlayerName = game.gameState.playerList[game.gameState.currentPlayer].name
+                nextTurnLabel.text = "Confirm for $nextPlayerName:"
+
                 switchPlayerPane.isVisible = true
                 select3of5Pane.isVisible = false
                 playersPickedHand.isVisible = false

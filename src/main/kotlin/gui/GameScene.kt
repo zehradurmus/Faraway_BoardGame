@@ -172,7 +172,7 @@ class GameScene (private val rootService: RootService) :
     ).apply {
         isVisible = false
         onMouseClicked = {
-            switchPlayerPane.isVisible = true
+            rootService.playerActionService.endTurn()
         }
     }
 
@@ -185,7 +185,7 @@ class GameScene (private val rootService: RootService) :
         posY = 0,
         width = 1920,
         height = 1080,
-        visual = ColorVisual(0,0,0,200)
+        visual = ImageVisual("GameSceneBackground.png")
     ).apply {
         isVisible = false
     }
@@ -197,7 +197,7 @@ class GameScene (private val rootService: RootService) :
         posY = 340,
         width = 1000,
         height = 100,
-        text = "Confirm for ${rootService.currentGame?.gameState?.currentPlayer}:",
+        text = "Confirm for player X:",
         font = Font(size = 50, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
             fontWeight = Font.FontWeight.BOLD),
         alignment = Alignment.CENTER,
@@ -217,7 +217,7 @@ class GameScene (private val rootService: RootService) :
         visual = nextPlayerButtonColor
     ).apply {
         onMouseClicked = {
-            rootService.playerActionService.endTurn()
+            updateAll()
             switchPlayerPane.isVisible = false
         }
     }
@@ -1731,8 +1731,20 @@ class GameScene (private val rootService: RootService) :
      * refresh after end turn
      */
     override fun refreshAfterEndTurn() {
-        if (rootService.currentGame == null) return
-        updateAll()
+        val game = rootService.currentGame
+        checkNotNull(game) {"No started game found."}
+
+        if (game.gameState.isOnline) {
+            updateAll()
+            return
+        }
+
+        endTurnButton.isVisible = false
+
+        val nextPlayerName = game.gameState.playerList[game.gameState.currentPlayer].name
+        nextTurnLabel.text = "Confirm for $nextPlayerName:"
+
+        switchPlayerPane.isVisible = true
     }
 
     /**
