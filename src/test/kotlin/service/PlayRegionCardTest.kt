@@ -3,6 +3,7 @@ package service
 import kotlin.test.BeforeTest
 import  entity.Card
 import entity.Biome
+import entity.Phase
 import entity.Time
 import entity.Wonders
 import org.junit.jupiter.api.Assertions.assertDoesNotThrow
@@ -284,6 +285,71 @@ class PlayRegionCardTest {
 
     }
 
+    /**
+     * Tests playing a region card online when it's not the player's turn.
+     */
+    @Test
+    fun testPlayRegionCardOnlineNotOurTurn(){
+        rootService.gameService.startGame(
+            isOnline = true,
+            advanced = false,
+            random = false,
+            playerNames = mutableListOf("Alice", "Bob"),
+            false,
+            null,
+            null
+        )
+
+        val game = checkNotNull(rootService.currentGame)
+        val gameState = game.gameState
+        val player = gameState.playerList[gameState.currentPlayer]
+
+        val regionCard = Card(
+            id = 10,
+            sanctuary = false,
+            biome = Biome.GREEN,
+            time = Time(false, 4),
+            wonders = Wonders(0, 0, 1),
+            clue = false,
+            quest = null
+        )
+
+        player.handCards.clear()
+        player.playerRegionCards.clear()
+
+        player.playedRegion = null
+
+        player.handCards.add(regionCard)
+
+        rootService.networkService.updateConnectionState(ConnectionState.DISCONNECTED)
+
+        rootService.playerActionService.playRegionCard(regionCard, ourTurn = false)
+    }
+
+    /**
+     * Tests playing a region card when the game is not in the exploration phase
+     */
+    @Test
+    fun testPlayRegionCardWrongPhase(){
+        val game = checkNotNull(rootService.currentGame)
+        val gameState = game.gameState
+
+        gameState.currentPhase = Phase.ENDING_EXPLORATION
+
+        val regionCard = Card(
+            id = 10,
+            sanctuary = false,
+            biome = Biome.GREEN,
+            time = Time(false, 4),
+            wonders = Wonders(0, 0, 1),
+            clue = false,
+            quest = null
+        )
+
+        assertThrows<IllegalArgumentException>{
+            rootService.playerActionService.playRegionCard(regionCard)
+        }
+    }
 }
 
 
