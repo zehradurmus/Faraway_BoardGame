@@ -612,7 +612,7 @@ class GameScene (private val rootService: RootService) :
         height = 100,
         text = "BOT-SIM SPEED (ms):",
         isWrapText = true,
-        font = Font(size = 20, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
+        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
             fontWeight = Font.FontWeight.BOLD),
         visual = botSpeedLabelColor,
         alignment = Alignment.CENTER

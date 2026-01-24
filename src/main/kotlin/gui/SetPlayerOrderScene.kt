@@ -25,9 +25,11 @@ class SetPlayerOrderScene(
     private var hardBots: Boolean = false
 
     private data class PlayerRow(
+        val typeButton: Button,
         val field: TextField,
         val upButton: Button,
-        val downButton: Button
+        val downButton: Button,
+        val isBot: () -> Boolean
     )
 
     private val playerRows = mutableListOf<PlayerRow>()
@@ -182,6 +184,30 @@ class SetPlayerOrderScene(
     }
 
     private fun createRow(defaultName: String): PlayerRow {
+        // standard: human
+        var isBot = false
+        val typeButton = Button(
+            width = 100,
+            height = 35,
+            posX = 0,
+            posY = 0,
+            text = "👤Human",
+            font = Font(size = 18, color = Color.WHITE),
+            visual = ColorVisual(50, 150, 50)
+        ).apply {
+            onMouseClicked = {
+                isBot = !isBot
+
+                if (isBot) {
+                    text = "🤖Bot"
+                    visual = ColorVisual(100, 100, 100)
+                } else {
+                    text = "👤Human"
+                    visual = ColorVisual(50, 150, 50)
+                }
+            }
+        }
+
         val field = TextField(
             width = 380,
             height = 35,
@@ -216,12 +242,12 @@ class SetPlayerOrderScene(
             visual = ColorVisual(100, 100, 220, 230)
         }
 
-        val row = PlayerRow(field, upButton, downButton)
+        val row = PlayerRow(typeButton, field, upButton, downButton, isBot = { isBot })
 
         upButton.onMouseClicked = { moveRowUp(row) }
         downButton.onMouseClicked = { moveRowDown(row) }
 
-        addComponents(field, upButton, downButton)
+        addComponents(typeButton, field, upButton, downButton)
         return row
     }
 
@@ -248,6 +274,8 @@ class SetPlayerOrderScene(
         val step = 45
 
         for (row in playerRows) {
+            row.typeButton.posX = centerX - 220.0 - 100.0 - 10.0
+            row.typeButton.posY = y.toDouble()
             row.field.posX = centerX - 220.0
             row.field.posY = y.toDouble()
             row.upButton.posX = centerX + 180.0
