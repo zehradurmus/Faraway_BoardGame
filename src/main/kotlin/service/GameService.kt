@@ -28,12 +28,14 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * Initializing player states and starting order.
      * Preparing the piles for region and sanctuary cards.
      *
-     * @param advanced The variant of the game. (true for advanced mode with 5 starting cards, false for basic mode with 3 starting cards)
-     * @param isOnline The mode of the game. (true for network mode using BGW net, false for hot-seat mode for local play)
+     * @param advanced The variant of the game. (true for advanced mode with 5 starting cards, false for basic mode
+     * with 3 starting cards)
+     * @param isOnline The mode of the game. (true for network mode using BGW net, false for hot-seat mode for local
+     * play)
      * @param random Gives if the game should Start in a random order
      * @param playerNames The list of players participating in the game. (human or bot with difficulty level)
      *
-     * @return Faraway Returns an initialized Faraway game state ready for the first round or the previously saved  one.
+     * @return Faraway Returns an initialized Faraway game state ready for the first round or the previously saved one.
      *
      * @throws IllegalArgumentException if the number of players are invalid.
      *
@@ -147,7 +149,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      *
      * @return Player returns a player object that can be added to the game.
      *
-     * @throws IllegalArgumentException if the player name is empty or share the same name with a previously added player.
+     * @throws IllegalArgumentException if the player name is empty or share the same name with a previously added
+     * player.
      * @throws IllegalArgumentException of the player type is invalid.
      *
      * Preconditions:
@@ -240,12 +243,15 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
             var cardScore = 0
 
-            //not every card has a quest so this block will not work for cards with no quests, it will only calculate the ones with quests.
+            //not every card has a quest so this block will not work for cards with no quests, it will only calculate
+            // the ones with quests.
             card.quest?.let { quest ->
                 //identify cards with no prerequisites
-                val hasNoRequirements = quest.prerequisites.mineral == 0 && quest.prerequisites.animal == 0 && quest.prerequisites.plant == 0
+                val hasNoRequirements = quest.prerequisites.mineral == 0 && quest.prerequisites.animal == 0
+                        && quest.prerequisites.plant == 0
 
-                //if the collected symbols satisfy the prerequisites or there are no prerequisites at all, update the score
+                //if the collected symbols satisfy the prerequisites or there are no prerequisites at all, update
+                // the score
                 if (hasNoRequirements || (mineral >= quest.prerequisites.mineral &&
                             animal >= quest.prerequisites.animal &&
                             plant >= quest.prerequisites.plant)) {
@@ -288,8 +294,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
         var fameSum = 0
 
-        //for each quest type a different score needs to be added. For example if the quest includes night, the number of the
-        //night cards which are currently visible will be counted and multiplied with the fame score.
+        //for each quest type a different score needs to be added. For example if the quest includes night, the number
+        //of the night cards which are currently visible will be counted and multiplied with the fame score.
         quest.types.forEach { type ->
             fameSum += when (type) {
                 QuestType.NIGHT -> currentlyVisible.count { it.time.night } * quest.fame
@@ -318,8 +324,10 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         for (card in checkAllBiomes) { //add every biome of the player's cards to the set
             playerBiomes.add(card.biome)
         }
-        val requiredBiomes = setOf(Biome.BLUE, Biome.GREEN, Biome.RED, Biome.YELLOW) //the set needs to include all 4 biomes.
-        return playerBiomes.containsAll(requiredBiomes) //check if the player has all required biomes in their acquired biomes.
+        //the set needs to include all 4 biomes.
+        val requiredBiomes = setOf(Biome.BLUE, Biome.GREEN, Biome.RED, Biome.YELLOW)
+        //check if the player has all required biomes in their acquired biomes.
+        return playerBiomes.containsAll(requiredBiomes)
     }
     /**
      * Determines the winner of the game based on the highest fame score.
