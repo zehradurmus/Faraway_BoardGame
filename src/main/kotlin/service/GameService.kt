@@ -403,7 +403,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
     fun loadAllCards(): List<Card> {
         val inputStream = Thread.currentThread()
             .contextClassLoader
-            .getResourceAsStream("faraway_cards.json")
+            .getResourceAsStream("faraway_cards_v2.json")
 
         val jsonText = requireNotNull(inputStream) {
             "faraway_cards.json not found in resources"

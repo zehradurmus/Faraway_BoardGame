@@ -842,7 +842,7 @@
     },
     "wonders": {
       "mineral": 0,
-      "animal": 2,
+      "animal": 0,
       "plant": 0
     },
     "clue": false,
@@ -850,7 +850,7 @@
       "fame": 4,
       "prerequisites": {
         "mineral": 0,
-        "animal": 0,
+        "animal": 2,
         "plant": 0
       },
       "types": [
