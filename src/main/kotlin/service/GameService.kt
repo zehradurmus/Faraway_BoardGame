@@ -7,7 +7,15 @@ import java.io.File
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 
-
+/**
+ *Service class that creates, loads, saves and evaluates a Faraway Game.
+ *
+ * It creates a fresh [Faraway] instance via [startGame] and loads cards data from resources to build shuffled Region
+ * and Sanctuary draw stacks. Games are stored and loaded via [saveGame] and [loadGame] and the scores and results are
+ * computed via [showResults] and [calculatePlayerScore].
+ *
+ * @property rootService gives access to other services and stores the current game instance.
+ */
 class GameService(private val rootService: RootService) : AbstractRefreshingService() {
 
     /**
@@ -399,7 +407,13 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         onAllRefreshables { refreshAfterLoadGame() }
     }
 
-
+    /**
+     * Loads all card definitions from the JSON source file.
+     *
+     * @return list of all [Card] objects defined in the resource file.
+     *
+     * @throws IllegalArgumentException if the card resource file can't be found.
+     */
     fun loadAllCards(): List<Card> {
         val inputStream = Thread.currentThread()
             .contextClassLoader
@@ -412,7 +426,12 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         return Json.decodeFromString(jsonText)
     }
 
-
+    /**
+     * Creates and shuffles the draw stack for Region cards.
+     *
+     * @param allCards the complete list of cards loaded from the resources
+     * @return a shuffled mutable list of only Region cards.
+     */
     fun createRegionCardsStack(allCards: List<Card>): MutableList<Card> {
         return allCards
             .filter { !it.sanctuary }
@@ -420,6 +439,12 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             .toMutableList()
     }
 
+    /**
+     * Creates and shuffles the draw stack for Sanctuary cards.
+     *
+     * @param allCards the complete list of cards loaded from the resources
+     * @return a shuffled mutable list of only Region cards.
+     */
     fun createSanctuaryCardsStack(allCards: List<Card>): MutableList<Card> {
         return allCards
             .filter { it.sanctuary }

@@ -8,7 +8,16 @@ import service.Refreshable
 import service.RootService
 import kotlin.random.Random
 
-
+/**
+ * Service class that controls and evaluates a bot player behavior.
+ *
+ * It determines and executes bot actions whenever a bot player becomes active. Depending on the configured difficulty
+ * it evaluates the current [GameState] and performs appropriate moves such as playing and selecting cards and picking
+ * new Region cards from the center field. The service reacts to game flow changes by refreshing. The bot actions are
+ * triggered automatically when required.
+ *
+ * @property rootService gives access to other services and stores the current game instance.
+ */
 class BotService(private val rootService: RootService): Refreshable {
     var turn = 1
     var phase = 1

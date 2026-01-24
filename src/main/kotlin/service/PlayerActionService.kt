@@ -4,7 +4,15 @@ import entity.*
 import kotlinx.serialization.Serializable
 import service.network.ConnectionState
 
-
+/**
+ * Service class that handles all player actions and turn progression.
+ *
+ * It manages the logic during a game round, including playing and selecting Region cards and selecting Sanctuary cards,
+ * advanced mode selections, and advancing turns and rounds. It also provides undo and rdo functionality for offline
+ * and coordinates transitions based on player actions.
+ *
+ * @property rootService gives access to other services and stores the current game instance.
+ */
 class PlayerActionService(private val rootService: RootService) : AbstractRefreshingService() {
     private var pickedSanctuaryCard: Card? = null
 
