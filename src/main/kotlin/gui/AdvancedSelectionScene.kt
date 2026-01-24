@@ -293,7 +293,17 @@ class AdvancedSelectionScene (private val rootService: RootService) :
         playersPickedHand.clear()
         select3of5Layout.clear()
 
-        nameLabel.text = myself.name
+        val playerIcon = if (myself.isBot) {
+            if (game.areBotsHard) {
+                "🦾" // hard bot
+            } else {
+                "🤖" // easy bot
+            }
+        } else {
+            "👤" // human
+        }
+
+        nameLabel.text = "$playerIcon ${myself.name}"
 
         myself.advancedHandCards.forEach { card ->
             val cardView = CardView(

@@ -13,9 +13,9 @@ import tools.aqua.bgw.visual.ImageVisual
 class WaitingForHostScene(
     private val roomCode: String,
     private val onLeaveToMain: () -> Unit
-) : MenuScene(1280, 720), Refreshable {
+) : MenuScene(1200, 800), Refreshable {
 
-    private val sceneW = 1280
+    private val sceneW = 1200
     private val centerX get() = sceneW / 2
 
     private val titleLabel = Label(

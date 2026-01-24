@@ -18,9 +18,9 @@ class LobbyScene(
     initialRoomCode: String,
     initialPlayerNames: List<String>,
     private val onLeaveToMain: () -> Unit
-) : MenuScene(1280, 720), Refreshable {
+) : MenuScene(1200, 800), Refreshable {
 
-    private val sceneW = 1280
+    private val sceneW = 1200
     private val centerX get() = sceneW / 2
     private val maxPlayers = 6
 

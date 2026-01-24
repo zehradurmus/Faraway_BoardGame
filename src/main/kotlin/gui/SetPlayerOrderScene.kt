@@ -14,13 +14,15 @@ import tools.aqua.bgw.visual.ImageVisual
 class SetPlayerOrderScene(
     private val rootService: RootService,
     private val onBackToMain: () -> Unit
-) : MenuScene(1280, 720), Refreshable {
+) : MenuScene(1200, 800), Refreshable {
 
-    private val sceneW = 1280
+    private val sceneW = 1200
     private val centerX get() = sceneW / 2
     private val maxPlayers = 6
 
     private var advanced: Boolean = false
+
+    private var hardBots: Boolean = false
 
     private data class PlayerRow(
         val field: TextField,
@@ -102,6 +104,30 @@ class SetPlayerOrderScene(
         }
     }
 
+    private val hardBotsButton = Button(
+        width = 150,
+        height = 40,
+        posX = centerX - 270,
+        posY = 524.0,
+        text = "hard Bots: OFF"
+    ).apply {
+        visual = ColorVisual(240, 240, 240)
+        font = Font(size = 16, color = Color(40, 40, 40))
+        onMouseClicked = {
+             hardBots = !hardBots
+            updateHardBotsVisual()
+        }
+    }
+
+    private fun updateHardBotsVisual() {
+        hardBotsButton.text = "hard Bots: " + if (hardBots) "ON" else "OFF"
+        hardBotsButton.visual = if (hardBots) {
+            ColorVisual(150, 90, 200)
+        } else {
+            ColorVisual(240, 240, 240)
+        }
+    }
+
     private val addPlayerButton = Button(
         width = 150,
         height = 40,
@@ -165,7 +191,7 @@ class SetPlayerOrderScene(
         ).apply {
             font = Font(size = 18)
             visual = ColorVisual(255, 255, 255, 230)
-            onKeyTyped = { updateButtonsState() }
+            this.onKeyPressed = { updateButtonsState() }
         }
 
         val upButton = Button(
@@ -255,7 +281,8 @@ class SetPlayerOrderScene(
             randomizeButton,
             startButton,
             advancedButton,
-            backButton
+            backButton,
+            hardBotsButton
         )
 
         addPlayerButton.onMouseClicked = {

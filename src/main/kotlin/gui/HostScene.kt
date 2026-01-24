@@ -17,9 +17,9 @@ class HostScene(
     private val onBackToMain: () -> Unit,
     private val onCreatedRoom: (roomCode: String, advanced: Boolean) -> Unit,
     private val onJoinedRoom: (roomCode: String, advanced: Boolean) -> Unit
-) : MenuScene(1280, 720), Refreshable {
+) : MenuScene(1200, 800), Refreshable {
 
-    private val sceneW = 1280
+    private val sceneW = 1200
     private val centerX get() = sceneW / 2
 
     private val panelWidth = 520

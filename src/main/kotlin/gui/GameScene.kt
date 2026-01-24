@@ -114,6 +114,9 @@ class GameScene (private val rootService: RootService) :
         visual = pauseColor
     ).apply {
         onMouseClicked = {
+            val currentSpeed = rootService.currentGame?.gameState?.simSpeed ?: 1000
+            botSpeedInput.text = currentSpeed.toString()
+
             pauseMenuPane.isVisible = true
         }
     }
@@ -620,7 +623,7 @@ class GameScene (private val rootService: RootService) :
     val botSpeedInput = TextField(
         posX = 340, posY = 420,
         width = 150, height = 100,
-        text = "${rootService.currentGame?.gameState?.simSpeed}",
+        text = "Bot-Speed",
         font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
             fontWeight = Font.FontWeight.BOLD),
         visual = botSpeedInputColor,
@@ -1091,8 +1094,17 @@ class GameScene (private val rootService: RootService) :
         val game = rootService.currentGame
         checkNotNull(game) {"No started game found."}
 
-        // update name label
-        currentPlayerName.text = playerName.name
+        val playerIcon = if (playerName.isBot) {
+            if (game.areBotsHard) {
+                "🦾" // hard bot
+            } else {
+                "🤖" // easy bot
+            }
+        } else {
+            "👤" // human
+        }
+
+        currentPlayerName.text = "$playerIcon ${playerName.name}"
     }
 
     /**
@@ -1233,11 +1245,21 @@ class GameScene (private val rootService: RootService) :
         // fill grid for each player
         opponents.forEachIndexed { columnIndex, player ->
             //--------------------------------------------
+            val playerIcon = if (player.isBot) {
+                if (game.areBotsHard) {
+                    "🦾" // hard bot
+                } else {
+                    "🤖" // easy bot
+                }
+            } else {
+                "👤" // human
+            }
+
             // row 0: player name label
             val otherPlayerNameLabel = Label(
                 width = 130,
                 height = 30,
-                text = player.name,
+                text = "$playerIcon ${player.name}",
                 font = Font(size = 15, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
                     fontWeight = Font.FontWeight.BOLD),
                 alignment = Alignment.CENTER,
