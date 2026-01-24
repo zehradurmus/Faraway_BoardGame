@@ -197,7 +197,7 @@ class GameScene (private val rootService: RootService) :
         posY = 340,
         width = 1000,
         height = 100,
-        text = "Confirm for next player:",
+        text = "Confirm for ${rootService.currentGame?.gameState?.currentPlayer}:",
         font = Font(size = 50, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
             fontWeight = Font.FontWeight.BOLD),
         alignment = Alignment.CENTER,
@@ -225,6 +225,216 @@ class GameScene (private val rootService: RootService) :
      * ----------------------------------------------------------------------------------------------------------------
      * GENERELL GAME STRUCTURES END
      * ----------------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * ----------------------------------------------------------------------------------------------------------------
+     * SHOW REGION CARD STACK OVERLAY BEGIN
+     * ---------------------------------------------------------------------------------------------------------------
+     */
+    private var currentRegionOverlayPage = 0
+
+    private val regionCardOverlayBackground = Pane<UIComponent>(
+        posX = 0,
+        posY = 0,
+        width = 1920,
+        height = 1080,
+        visual = ColorVisual(0,0,0,120)
+    ).apply {
+        isVisible = false
+        onMouseClicked = { }
+    }
+
+    // button to close the region card overlay
+    val closeRegionOverlayButtonColor = hexToVisual("#c61313")
+    private val closeRegionOverlayButton = Button(
+        posX = 10,
+        posY = 10,
+        width = 50,
+        height = 50,
+        text = "X",
+        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
+            fontWeight = Font.FontWeight.BOLD),
+        visual = closeRegionOverlayButtonColor
+    ).apply {
+        onMouseClicked = {
+            hideRegionStackOverlay()
+        }
+    }
+
+    // label in regionCardOverlay
+    val regionLabelColor = hexToVisual("#ecefec")
+    private val regionCardInfoLabel = Label(
+        posX = 70,
+        posY = 10,
+        width = 900,
+        height = 50,
+        text = "region card stack in descending order (top to bottom):",
+        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
+            fontWeight = Font.FontWeight.BOLD),
+        alignment = Alignment.CENTER,
+        visual = regionLabelColor
+    )
+
+    // button to open page 2
+    val nextRegionCardsButtonColor = hexToVisual("#bba534")
+    private val nextRegionCardsButton = Button(
+        posX = 1810,
+        posY = 1020,
+        width = 100,
+        height = 50,
+        text = "next >",
+        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
+            fontWeight = Font.FontWeight.BOLD),
+        visual = nextRegionCardsButtonColor
+    ).apply {
+        isVisible = false
+        onMouseClicked = {
+            currentRegionOverlayPage++
+            updateRegionOverlayGrid()
+        }
+    }
+
+    // button to open page 1
+    val prevRegionCardsButtonColor = hexToVisual("#bba534")
+    private val prevRegionCardsButton = Button(
+        posX = 10,
+        posY = 1020,
+        width = 100,
+        height = 50,
+        text = "< prev",
+        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
+            fontWeight = Font.FontWeight.BOLD),
+        visual = prevRegionCardsButtonColor
+    ).apply {
+        isVisible = false
+        onMouseClicked = {
+            currentRegionOverlayPage--
+            updateRegionOverlayGrid()
+        }
+    }
+
+    // Pane that shows the region cards page 1
+    private val regionCardDisplayPage = GridPane<CardView>(
+        posX = 10, posY = 70,
+        columns = 9,
+        rows = 4,
+        spacing = 10,
+        layoutFromCenter = false,
+        visual = ColorVisual.TRANSPARENT
+    ).apply {
+        isVisible = false
+    }
+
+    /**
+     * ----------------------------------------------------------------------------------------------------------------
+     * SHOW REGION CARD STACK OVERLAY END
+     * ---------------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * ----------------------------------------------------------------------------------------------------------------
+     * SHOW SANCTUARY CARD STACK OVERLAY BEGIN
+     * ---------------------------------------------------------------------------------------------------------------
+     */
+    private var currentSanctuaryOverlayPage = 0
+
+    private val sanctuaryCardOverlayBackground = Pane<UIComponent>(
+        posX = 0,
+        posY = 0,
+        width = 1920,
+        height = 1080,
+        visual = ColorVisual(0,0,0,120)
+    ).apply {
+        isVisible = false
+        onMouseClicked = { }
+    }
+
+    // button to close the sanctuary card overlay
+    val closeSanctuaryOverlayButtonColor = hexToVisual("#c61313")
+    private val closeSanctuaryOverlayButton = Button(
+        posX = 10,
+        posY = 10,
+        width = 50,
+        height = 50,
+        text = "X",
+        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
+            fontWeight = Font.FontWeight.BOLD),
+        visual = closeSanctuaryOverlayButtonColor
+    ).apply {
+        onMouseClicked = {
+            hideSanctuaryStackOverlay()
+        }
+    }
+
+    // label in sanctuaryCardOverlay
+    val sanctuaryLabelColor = hexToVisual("#ecefec")
+    private val sanctuaryCardInfoLabel = Label(
+        posX = 70,
+        posY = 10,
+        width = 900,
+        height = 50,
+        text = "sanctuary card stack in descending order (top to bottom):",
+        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
+            fontWeight = Font.FontWeight.BOLD),
+        alignment = Alignment.CENTER,
+        visual = sanctuaryLabelColor
+    )
+
+    // button to open page 2
+    val nextSanctuaryCardsButtonColor = hexToVisual("#bba534")
+    private val nextSanctuaryCardsButton = Button(
+        posX = 1810,
+        posY = 1020,
+        width = 100,
+        height = 50,
+        text = "next >",
+        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
+            fontWeight = Font.FontWeight.BOLD),
+        visual = nextSanctuaryCardsButtonColor
+    ).apply {
+        isVisible = false
+        onMouseClicked = {
+            currentSanctuaryOverlayPage++
+            updateSanctuaryOverlayGrid()
+        }
+    }
+
+    // button to open page 1
+    val prevSanctuaryCardsButtonColor = hexToVisual("#bba534")
+    private val prevSanctuaryCardsButton = Button(
+        posX = 10,
+        posY = 1020,
+        width = 100,
+        height = 50,
+        text = "< prev",
+        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
+            fontWeight = Font.FontWeight.BOLD),
+        visual = prevSanctuaryCardsButtonColor
+    ).apply {
+        isVisible = false
+        onMouseClicked = {
+            currentSanctuaryOverlayPage--
+            updateSanctuaryOverlayGrid()
+        }
+    }
+
+    // Pane that shows the sanctuary cards page 1
+    private val sanctuaryCardDisplayPage = GridPane<CardView>(
+        posX = 295, posY = 70,
+        columns = 9,
+        rows = 4,
+        spacing = 20,
+        layoutFromCenter = false,
+        visual = ColorVisual.TRANSPARENT
+    ).apply {
+        isVisible = false
+    }
+
+    /**
+     * ----------------------------------------------------------------------------------------------------------------
+     * SHOW REGION CARD STACK OVERLAY END
+     * ---------------------------------------------------------------------------------------------------------------
      */
 
     /**
@@ -695,6 +905,16 @@ class GameScene (private val rootService: RootService) :
 
         noSanctuariesPane.addAll(noSanctuariesLabel, noSanctuariesConfirmButton)
 
+        regionCardOverlayBackground.addAll(closeRegionOverlayButton, regionCardInfoLabel,
+            nextRegionCardsButton, prevRegionCardsButton)
+
+        sanctuaryCardOverlayBackground.addAll(closeSanctuaryOverlayButton, sanctuaryCardInfoLabel,
+            nextSanctuaryCardsButton, prevSanctuaryCardsButton)
+
+        regionCardStack.onMouseClicked = { showRegionStackOverlay() }
+
+        sanctuaryCardStack.onMouseClicked = { showSanctuaryStackOverlay() }
+
         addComponents(
             undoButton, redoButton, pauseButton,
             sanctuaryCardStack, regionCardStack, centerRegionCards, endTurnButton,
@@ -705,6 +925,10 @@ class GameScene (private val rootService: RootService) :
             switchPlayerPane,
             selectSanctuaryPane,
             noSanctuariesPane,
+            regionCardOverlayBackground,
+            regionCardDisplayPage,
+            sanctuaryCardOverlayBackground,
+            sanctuaryCardDisplayPage,
         )
     }
 
@@ -713,6 +937,152 @@ class GameScene (private val rootService: RootService) :
      * UPDATE FUNCTIONS TO UPDATE THE GAME AREAS
      * ----------------------------------------------------------------------------------------------------
      */
+
+    /**
+     * function to show and fill the sanctuary card stack overlay
+     */
+    private fun updateSanctuaryOverlayGrid() {
+        val game = rootService.currentGame ?: return
+        val allSanctuaryCardsFromStack = game.gameState.sanctuaryCardsStack
+
+        for (col in 0 until sanctuaryCardDisplayPage.columns) {
+            for (row in 0 until sanctuaryCardDisplayPage.rows) {
+                sanctuaryCardDisplayPage[col, row] = null
+            }
+        }
+
+        val cardsPerPage = 9 * 4
+        val startIndex = currentSanctuaryOverlayPage * cardsPerPage
+        val endIndex = minOf(startIndex + cardsPerPage, allSanctuaryCardsFromStack.size)
+
+        if (startIndex >= allSanctuaryCardsFromStack.size && currentSanctuaryOverlayPage > 0) {
+            currentSanctuaryOverlayPage--
+            updateSanctuaryOverlayGrid()
+            return
+        }
+
+        // get part of card list
+        val cardsToShow = allSanctuaryCardsFromStack.subList(startIndex, endIndex)
+
+        cardsToShow.forEachIndexed { index, card ->
+            val cardView = CardView(
+                height = 200,
+                width = 130,
+                front = cardImageLoader.getCardImage(card.id)
+            ).apply {
+                showFront()
+            }
+
+            // calc grid pos
+            val col = index % 9
+            val row = index / 9
+
+            sanctuaryCardDisplayPage[col, row] = cardView
+        }
+
+        // prev button if there is a prev page
+        prevSanctuaryCardsButton.isVisible = (currentSanctuaryOverlayPage > 0)
+
+        // next button if cards left
+        nextSanctuaryCardsButton.isVisible = (endIndex < allSanctuaryCardsFromStack.size)
+
+    }
+
+    /**
+     * function to show sanctuary cards overlay
+     */
+    private fun showSanctuaryStackOverlay() {
+        currentSanctuaryOverlayPage = 0
+
+        updateSanctuaryOverlayGrid()
+
+        sanctuaryCardOverlayBackground.isVisible = true
+        sanctuaryCardDisplayPage.isVisible = true
+
+    }
+
+    /**
+     * function to hide sanctuary cards overlay
+     */
+    private fun hideSanctuaryStackOverlay() {
+        sanctuaryCardOverlayBackground.isVisible = false
+        sanctuaryCardDisplayPage.isVisible = false
+        nextSanctuaryCardsButton.isVisible = false
+        prevSanctuaryCardsButton.isVisible = false
+    }
+
+    /**
+     * function to show and fill the region card stack overlay
+     */
+    private fun updateRegionOverlayGrid() {
+        val game = rootService.currentGame ?: return
+        val allRegionCardsFromStack = game.gameState.regionCardsStack
+
+        for (col in 0 until regionCardDisplayPage.columns) {
+            for (row in 0 until regionCardDisplayPage.rows) {
+                regionCardDisplayPage[col, row] = null
+            }
+        }
+
+        val cardsPerPage = 9 * 4
+        val startIndex = currentRegionOverlayPage * cardsPerPage
+        val endIndex = minOf(startIndex + cardsPerPage, allRegionCardsFromStack.size)
+
+        if (startIndex >= allRegionCardsFromStack.size && currentRegionOverlayPage > 0) {
+            currentRegionOverlayPage--
+            updateRegionOverlayGrid()
+            return
+        }
+
+        // get part of card list
+        val cardsToShow = allRegionCardsFromStack.subList(startIndex, endIndex)
+
+        cardsToShow.forEachIndexed { index, card ->
+            val cardView = CardView(
+                height = 200,
+                width = 200,
+                front = cardImageLoader.getCardImage(card.id)
+            ).apply {
+                showFront()
+            }
+
+            // calc grid pos
+            val col = index % 9
+            val row = index / 9
+
+            regionCardDisplayPage[col, row] = cardView
+        }
+
+        // prev button if there is a prev page
+        prevRegionCardsButton.isVisible = (currentRegionOverlayPage > 0)
+
+        // next button if cards left
+        nextRegionCardsButton.isVisible = (endIndex < allRegionCardsFromStack.size)
+
+    }
+
+    /**
+     * function to show region cards overlay
+     */
+    private fun showRegionStackOverlay() {
+        currentRegionOverlayPage = 0
+
+        updateRegionOverlayGrid()
+
+        regionCardOverlayBackground.isVisible = true
+        regionCardDisplayPage.isVisible = true
+
+    }
+
+    /**
+     * function to hide region cards overlay
+     */
+    private fun hideRegionStackOverlay() {
+        regionCardOverlayBackground.isVisible = false
+        regionCardDisplayPage.isVisible = false
+        nextRegionCardsButton.isVisible = false
+        prevRegionCardsButton.isVisible = false
+    }
 
     /**
      * function to update the bottom players name label

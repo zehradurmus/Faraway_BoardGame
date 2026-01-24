@@ -22,7 +22,13 @@ import tools.aqua.bgw.visual.ImageVisual
 
 /**
  * The advancedSelectionScene class is a BoardGameScene that displays the 5 region cards which the player can
- * choose 3 cards from.
+ * choose 3 cards from. It is shown when the game is started in advanced mode and will not be used when starting in
+ * normal mode.
+ * In a local game the players will choose 3 cards out of 5 for their starting hand after the given
+ * starting order.
+ * In an online game all players will choose simultan. Players will see a waiting screen until all
+ * players confirmed their chosen cards and declare themselves ready.
+ * When all players are finished with choosing their cards, the GameScene will start.
  *
  * @constructor Creates a new advanced selection Scene with the specified rootService.
  *
@@ -233,7 +239,7 @@ class AdvancedSelectionScene (private val rootService: RootService) :
         posY = 340,
         width = 1000,
         height = 100,
-        text = "Confirm for next player:",
+        text = "Confirm for ${rootService.currentGame?.gameState?.currentPlayer}:",
         font = Font(size = 50, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
             fontWeight = Font.FontWeight.BOLD),
         alignment = Alignment.CENTER,
