@@ -1,7 +1,6 @@
 package gui
 
 import service.Refreshable
-import service.RootService
 import tools.aqua.bgw.core.MenuScene
 import tools.aqua.bgw.components.uicomponents.Button
 import tools.aqua.bgw.core.Color
@@ -13,12 +12,9 @@ import tools.aqua.bgw.visual.ImageVisual
  * The main menu scene of the game.
  *
  * @constructor Creates a new Main Menu Scene with the specified rootService.
- *
- * @param rootService The [RootService] that manages the game state.
  */
 
 class MainMenuScene(
-    private val rootService: RootService,
     private val onLocal: () -> Unit,
     private val onHost: () -> Unit,
     private val onLoadGame: () -> Unit,
