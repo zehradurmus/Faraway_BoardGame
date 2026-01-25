@@ -35,7 +35,7 @@ class RedoTest {
         val player = gameState.playerList[gameState.currentPlayer]
 
         //Ensure the player has room in their hand
-        if (player.handCards.size >= 6) {
+        while (player.handCards.size >= 3) {
             player.handCards.removeAt(0)
         }
 
