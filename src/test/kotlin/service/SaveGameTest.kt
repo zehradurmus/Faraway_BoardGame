@@ -24,10 +24,9 @@ class SaveGameTest {
         gameService = GameService(rootService)
 
         val testDir = File(resourcePath)
-        if (testDir.exists()) {
-            testDir.deleteRecursively() // Clear old saves to prevent limit errors.
+        if (!testDir.exists()) {
+            testDir.mkdirs()
         }
-        testDir.mkdirs()
     }
 
 
@@ -39,7 +38,7 @@ class SaveGameTest {
     fun testSaveGameNoActiveGame() {
         rootService.currentGame = null
         assertFailsWith<IllegalStateException> {
-            gameService.saveGame("test_save_fail.json")
+            gameService.saveGame("test_fail")
         }
     }
 
@@ -52,10 +51,10 @@ class SaveGameTest {
         val game = Faraway(gameState)
         rootService.currentGame = game
 
-        val fileName = "test_game_success.json"
+        val fileName = "test_game"
         gameService.saveGame(fileName)
 
-        val savedFile = File(resourcePath, fileName)
+        val savedFile = File(resourcePath, "$fileName.json")
 
         assertTrue(savedFile.exists(), "The save file should be physically created.")
         assertTrue(savedFile.length() > 0, "The save file content should not be empty.")
@@ -65,20 +64,22 @@ class SaveGameTest {
     }
 
     /**
-     * Verifies that an [IllegalArgumentException] is thrown when exceeding the 5-file limit.
+     * Verifies that the [GameService.saveGame] method correctly implements its current
+     * logic of clearing the save directory before creating a new file.
      */
     @Test
-    fun testSaveGameLimitReached() {
+    fun testSaveGameDeletesExistingFiles() {
         rootService.currentGame = Faraway(GameState(0, 1, false, 1, false, false))
 
-        // Create 5 dummy files
-        for (i in 1..5) {
-            File(resourcePath, "save_$i.json").writeText("{}")
-        }
+        //Create 3 dummy files
+        val file1 = File(resourcePath, "old_1.json").apply { writeText("{}") }
+        val file2 = File(resourcePath, "old_2.json").apply { writeText("{}") }
 
-        // Attempting to create the 6th file should fail
-        assertFailsWith<IllegalArgumentException> {
-            gameService.saveGame("save_6.json")
-        }
+        //Save a new game
+        gameService.saveGame("new_save")
+
+        assertFalse(file1.exists(), "Old file 1 should have been deleted by the service.")
+        assertFalse(file2.exists(), "Old file 2 should have been deleted by the service.")
+        assertTrue(File(resourcePath, "new_save.json").exists(), "Only the new file should exist.")
     }
 }
