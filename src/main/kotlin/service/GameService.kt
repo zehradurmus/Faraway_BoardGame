@@ -198,6 +198,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
         //determine the winner with a helper method
         val winner = determineWinner(results,gameState)
+        //  Winner Name im GameState speichern
+        gameState.winner = winner.first
         println("The winner is ${winner.first} with ${winner.second} points!")
         return results //everybody's scores are returned for UI
     }

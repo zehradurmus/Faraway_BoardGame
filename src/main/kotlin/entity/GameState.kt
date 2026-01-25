@@ -32,6 +32,8 @@ data class GameState(var currentPlayer: Int, var round: Int, val isOnline: Boole
 
     /** Current phase of the game. */
     var currentPhase : Phase = Phase.NONE
+    var winner: String = ""
+
 
     /**
      * Checks if this object is the same instance as another one.

@@ -1683,12 +1683,6 @@ class GameScene (private val rootService: RootService) :
     }
 
     /**
-     * ----------------------------------------------------------------------------------------------------
-     * REFRESH METHODS
-     * ----------------------------------------------------------------------------------------------------
-     */
-
-    /**
      * refresh after start & load
      */
     override fun refreshAfterStartGame() {
