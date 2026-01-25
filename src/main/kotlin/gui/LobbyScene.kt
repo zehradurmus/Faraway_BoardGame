@@ -88,18 +88,12 @@ class LobbyScene(
         ).apply {
             visual = ColorVisual(230, 120, 40)
             font = Font(size = 22, color = Color(30, 15, 10))
-            isDisabled = true
+            isDisabled = false
             onMouseClicked = {
                 if (!isDisabled) {
-                    rootService.gameService.startGame(
-                        isOnline = true,
-                        advanced = advanced,
-                        random = false,
-                        playerNames = playerNames,
-                        onlineNotHost = false,
-                        hostedGameDrawStack = null,
-                        hostedGameSanctuaryStack = null
-                    )
+                    val players = rootService.networkService.client?.allPlayerNames
+                    checkNotNull(players)
+                    rootService.networkService.startNewHostedGame(players)
                 }
             }
         } else null

@@ -190,7 +190,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     }
 
     fun receivePhaseTwo(message: PhaseTwoMessage, sender: String){
-        require(connectionState == ConnectionState.PLAYING_PHASE_TWO) //missing check if its actually phase2
+        require(connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
         if(message.selectedSanctuaryCard != null) {
             val sanctuaryCard = allCards.find{ card -> card.id == message.selectedSanctuaryCard}
             checkNotNull(sanctuaryCard)
