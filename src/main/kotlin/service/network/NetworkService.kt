@@ -38,7 +38,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             client?.createGame(GAME_ID, "Hi")
         }
         else{
-            client?.createGame(GAME_ID, secret, "Hi")
+            client?.createGame(GAME_ID, sessionID, "Hi")
         }
         updateConnectionState(ConnectionState.WAITING_FOR_HOST_CONFIRMATION)
 
