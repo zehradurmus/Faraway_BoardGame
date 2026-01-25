@@ -76,8 +76,8 @@ class EndTurnTest {
         gameState.currentPhase = Phase.FINDING_SANCTUARIES
 
         //Mark both players as having played a region card
-        gameState.playerList[0].playedRegion = gameState.regionCardsStack.first { it.id == 27 }
-        gameState.playerList[1].playedRegion = gameState.regionCardsStack.first { it.id == 20 }
+        gameState.playerList[0].playedRegion = gameState.regionCardsStack[0]
+        gameState.playerList[1].playedRegion = gameState.regionCardsStack[1]
 
         //Current player is 0 Alice
         gameState.currentPlayer = 0
@@ -140,6 +140,4 @@ class EndTurnTest {
         assertEquals(3, gameState.newRegionsField.size, "Center field should be refilled with 3 new cards.")
 
     }
-
-
 }

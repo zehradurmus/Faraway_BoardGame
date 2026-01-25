@@ -39,6 +39,8 @@ class RedoTest {
             player.handCards.removeAt(0)
         }
 
+        gameState.currentPhase = Phase.ENDING_EXPLORATION
+
         val cardFromField = gameState.newRegionsField[0]
 
         rootService.playerActionService.pickRegionCard(cardFromField)
