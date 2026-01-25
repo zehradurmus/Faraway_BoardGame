@@ -133,10 +133,9 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         player.playedRegion = regionCard
 
-        if(game.gameState.isOnline && ourTurn ){
-            require(rootService.networkService.connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD)
-            rootService.networkService.sendSelectedRegionCard(regionCard)
-        }
+
+
+
         // Notify all refreshables
         onAllRefreshables { refreshAfterPlayRegionCard() }
     }
@@ -199,10 +198,6 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         gameState.newRegionsField.remove(regionCard)
         player.handCards.add(regionCard)
 
-        if(game.gameState.isOnline && ourTurn){
-            require(rootService.networkService.connectionState == ConnectionState.PLAYING_PHASE_TWO)
-            rootService.networkService.sendPhaseTwo(pickedSanctuaryCard, regionCard)
-        }
 
 
         onAllRefreshables { refreshAfterPickRegionCard() }
@@ -321,7 +316,9 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
                 gameState.sanctuaryCardsStack.add(card)
             }
         }
-        pickedSanctuaryCard = sanctuaryCard
+        if(ourTurn && gameState.isOnline) {
+            pickedSanctuaryCard = sanctuaryCard
+        }
         selectableCard.clear()
 
         // update phase
@@ -444,8 +441,23 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             }
         }
 
+        if(gameState.currentPhase == Phase.ENDING_EXPLORATION &&
+            activePlayer.name == rootService.networkService.client?.playerName
+            ) {
+
+            rootService.networkService.sendPhaseTwo(pickedSanctuaryCard,activePlayer.handCards.last())
+            rootService.networkService.updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+            pickedSanctuaryCard = null
+        }
+
         // case: phase EXPLORING_REGION
         if (gameState.currentPhase == Phase.EXPLORING_REGION) {
+            if(activePlayer.name == rootService.networkService.client?.playerName) {
+                val playedCard = activePlayer.playedRegion
+                checkNotNull(playedCard)
+                rootService.networkService.sendSelectedRegionCard(playedCard)
+                rootService.networkService.updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+            }
             // have all players played
             val allPlayed = gameState.playerList.all { it.playedRegion != null }
 
@@ -478,7 +490,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
                 // round finished
                 endRound()
             } else {
-                // next player with next phase
+                 //next player with next phase
                 proceedToSanctuaryOrDrawPhase()
             }
         }
@@ -522,6 +534,9 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         //Start next round with player index 0
         gameState.currentPlayer = 0
+        if(gameState.isOnline && gameState.playerList[0].name == rootService.networkService.client?.playerName) {
+            rootService.networkService.updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+        }
 
         gameState.currentPhase = Phase.EXPLORING_REGION
 
@@ -534,6 +549,13 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
     private fun proceedToSanctuaryOrDrawPhase() {
         val game = rootService.currentGame ?: throw IllegalStateException("No active game.")
         val currentPlayer = game.gameState.playerList[game.gameState.currentPlayer]
+        if(currentPlayer.name == rootService.networkService.client?.playerName) {
+            println("test2")
+            rootService.networkService.updateConnectionState(ConnectionState.PLAYING_PHASE_TWO)
+        }else {
+            println("test1")
+            rootService.networkService.updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+        }
 
         // do we have enough cards for a sanctuary (>= 2)
         if (currentPlayer.playerRegionCards.size < 2) {

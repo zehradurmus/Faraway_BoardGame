@@ -68,7 +68,7 @@ class SetPlayerOrderScene(
         onMouseClicked = {
             val names = playerRows
                 .map { it.field.text.trim() }
-                .filter { it.isNotEmpty() }
+                .filter { it.isNotEmpty() }.toMutableList()
 
             rootService.gameService.startGame(
                 isOnline = false,

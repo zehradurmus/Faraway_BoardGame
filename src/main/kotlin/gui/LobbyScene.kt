@@ -95,7 +95,7 @@ class LobbyScene(
                         isOnline = true,
                         advanced = advanced,
                         random = false,
-                        playerNames = playerNames.toList(),
+                        playerNames = playerNames,
                         onlineNotHost = false,
                         hostedGameDrawStack = null,
                         hostedGameSanctuaryStack = null

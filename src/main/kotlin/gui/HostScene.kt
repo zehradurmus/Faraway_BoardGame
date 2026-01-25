@@ -115,7 +115,7 @@ class HostScene(
         val code = codeInput.text.trim()
 
         if (name.isNotEmpty() && code.isNotEmpty()) {
-            val secret = "faraway-secret"
+            val secret = "SoFarAway"
             rootService.networkService.joinGame(
                 secret = secret,
                 name = name,
@@ -132,7 +132,7 @@ class HostScene(
         val name = nameInput.text.trim()
 
         if (name.isNotEmpty()) {
-            val secret = "faraway-secret"
+            val secret = "SoFarAway"
             rootService.networkService.hostGame(
                 secret = secret,
                 name = name,

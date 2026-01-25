@@ -53,7 +53,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         isOnline: Boolean,
         advanced: Boolean,
         random: Boolean,
-        playerNames: List<String>,
+        playerNames: MutableList<String>,
         onlineNotHost: Boolean = false,
         hostedGameDrawStack: List<Int>?,
         hostedGameSanctuaryStack: List<Int>?
@@ -107,13 +107,13 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
         gameState.currentPlayer = 0
 
-        if (!advanced) {
+        if (!advanced && !onlineNotHost) {
             repeat(3) {
                 for (player in gameState.playerList) {
                     player.handCards.add(gameState.regionCardsStack.removeAt(0))
                 }
             }
-        } else {
+        } else if(advanced){
             repeat(5) {
                 for (player in gameState.playerList) {
                     player.advancedHandCards.add(gameState.regionCardsStack.removeAt(0))
@@ -122,18 +122,19 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             }
 
         }
-
-        repeat(gameState.playerList.size + 1) {
-            gameState.newRegionsField.add(
-                gameState.regionCardsStack.removeAt(0)
-            )
+        if(!isOnline){
+            repeat(gameState.playerList.size + 1) {
+                gameState.newRegionsField.add(
+                    gameState.regionCardsStack.removeAt(0)
+                )
+            }
         }
 
         // set game phase
         gameState.currentPhase = Phase.EXPLORING_REGION
 
         rootService.currentGame = game
-        onAllRefreshables { refreshAfterStartGame() }
+        if(!isOnline) onAllRefreshables { refreshAfterStartGame() }
 
         return game
 

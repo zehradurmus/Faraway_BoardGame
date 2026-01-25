@@ -6,6 +6,7 @@ import edu.udo.cs.sopra.ntf.SelectedRegionCardMessage
 import edu.udo.cs.sopra.ntf.SelectedStartingHandMessage
 import tools.aqua.bgw.core.BoardGameApplication
 import tools.aqua.bgw.net.client.BoardGameClient
+import tools.aqua.bgw.net.common.annotations.GameActionReceiver
 import tools.aqua.bgw.net.common.notification.PlayerJoinedNotification
 import tools.aqua.bgw.net.common.response.CreateGameResponse
 import tools.aqua.bgw.net.common.response.CreateGameResponseStatus
@@ -31,7 +32,7 @@ class FarawayNetworkClient(
                 }
                 else ->{
                     disconnect()
-                    error("Failed to create game")
+                    error(response.status)
                 }
             }
         }
@@ -58,12 +59,14 @@ class FarawayNetworkClient(
 
     override fun onPlayerJoined(notification: PlayerJoinedNotification) {
         BoardGameApplication.runOnGUIThread() {
-            check(networkService.connectionState == ConnectionState.WAITING_FOR_GUESTS)
+            check(networkService.connectionState == ConnectionState.WAITING_FOR_GUESTS ||
+                    networkService.connectionState == ConnectionState.WAITING_FOR_INIT)
             allPlayerNames.add(notification.sender)
         }
 
     }
-    fun onInitReceived(message: InitMessage){
+    @GameActionReceiver
+    fun onInitReceived(message: InitMessage, sender: String){
         BoardGameApplication.runOnGUIThread() {
             networkService.startNewJoinedGame(
                 message = message, playerName
@@ -71,6 +74,7 @@ class FarawayNetworkClient(
             allPlayerNames = message.players.map { it.first }.toMutableList()
         }
     }
+    @GameActionReceiver
     fun onSelectedStartingHandMessageReceived(message: SelectedStartingHandMessage, sender: String){
         BoardGameApplication.runOnGUIThread() {
             check(networkService.connectionState == ConnectionState.SELECT_ADVANCED_MODE_CARDS){
@@ -79,6 +83,7 @@ class FarawayNetworkClient(
         }
 
     }
+    @GameActionReceiver
     fun onPhase2MessageReceived(message: PhaseTwoMessage, sender: String){
         BoardGameApplication.runOnGUIThread() {
             check(networkService.connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
@@ -86,6 +91,7 @@ class FarawayNetworkClient(
         }
 
     }
+    @GameActionReceiver
     fun onSelectedRegionCardMessageReceived(message: SelectedRegionCardMessage, sender: String) {
         BoardGameApplication.runOnGUIThread() {
             check(networkService.connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT)

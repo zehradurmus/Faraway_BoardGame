@@ -2,6 +2,7 @@ package service.network
 
 import edu.udo.cs.sopra.ntf.*
 import entity.Card
+import entity.Phase
 import service.AbstractRefreshingService
 import service.RootService
 
@@ -10,7 +11,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     companion object {
         const val SERVER_ADDRESS = "sopra.cs.tu-dortmund.de:80/bgw-net/connect"
 
-        const val GAME_ID = "NetFaraway7"
+        const val GAME_ID = "FarAway"
     }
     var client: FarawayNetworkClient? = null
         private set
@@ -51,7 +52,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         client?.joinGame(sessionID, "Hi")
         updateConnectionState(ConnectionState.WAITING_FOR_JOIN_CONFIRMATION)
     }
-    fun startNewHostedGame(players: List<String>, isAdvanced: Boolean = false, isRandom: Boolean = false){
+    fun startNewHostedGame(players: MutableList<String>, isAdvanced: Boolean = false, isRandom: Boolean = false){
         check(connectionState == ConnectionState.WAITING_FOR_GUESTS)
 
         rootService.gameService.startGame(true,
@@ -63,6 +64,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             null)
         val game = rootService.currentGame
         checkNotNull(game)
+        println(game.gameState.regionCardsStack.size)
         val message = InitMessage (
             game.gameState.playerList.map{player ->
                 player.name to player.handCards.map { it.id } },
@@ -71,6 +73,12 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             isAdvanced = isAdvanced
         )
         client?.sendGameActionMessage(message)
+        repeat(game.gameState.playerList.size + 1) {
+            game.gameState.newRegionsField.add(
+                game.gameState.regionCardsStack.removeAt(0)
+            )
+        }
+        onAllRefreshables { refreshAfterStartGame() }
         if(!isAdvanced){
             if(game.gameState.playerList[0].name == players[0]) {
                 updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
@@ -86,36 +94,33 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     }
 
     fun startNewJoinedGame(message: InitMessage, playerName: String){
-        val players = message.players.map { it.first }
+        val players = message.players.map { it.first }.toMutableList()
         val handCards = message.players.map { it.second }
         rootService.gameService.startGame(true, message.isAdvanced, false, players, true,message.drawStack, message.sanctuaryStack)
         val game = rootService.currentGame
         checkNotNull(game)
         if (!message.isAdvanced){
             for (i in 0..<game.gameState.playerList.size) {
-                game.gameState.playerList[i].handCards.add(allCards[handCards[i-1][0]])
-                game.gameState.playerList[i].handCards.add(allCards[handCards[i-1][1]])
-                game.gameState.playerList[i].handCards.add(allCards[handCards[i-1][2]])
+                println("adding cards to player"+ i)
+                game.gameState.playerList[i].handCards.add(allCards[handCards[i][0]])
+                game.gameState.playerList[i].handCards.add(allCards[handCards[i][1]])
+                game.gameState.playerList[i].handCards.add(allCards[handCards[i][2]])
             }
             if(game.gameState.playerList[game.gameState.currentPlayer].name == playerName){
                 updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
             } else {
-                updateConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
+                updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
             }
         }
-        /*game.gameState.regionCardsStack.clear()
-        message.drawStack.forEach { id ->
-            val card = cards.find { it.id == id }
-                ?: error("Card with ID $id doesnt exist in cards")
-            game.gameState.regionCardsStack.add(card)
+        else {
+            updateConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
         }
-        game.gameState.sanctuaryCardsStack.clear()
-        message.sanctuaryStack.forEach { id ->
-            val card = cards.find { it.id == id }
-            ?: error("Card with ID $id doesnt exist in cards")
-            game.gameState.sanctuaryCardsStack.add(card)
-        }*/
-
+        repeat(game.gameState.playerList.size + 1) {
+            game.gameState.newRegionsField.add(
+                game.gameState.regionCardsStack.removeAt(0)
+            )
+        }
+        onAllRefreshables { refreshAfterStartGame() }
     }
 
     private fun connect(secret: String, name: String): Boolean{
@@ -166,9 +171,11 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         val selectedRegionCard = allCards.find{ card -> card.id == message.selectedCard  }
         checkNotNull(selectedRegionCard)
         rootService.playerActionService.playRegionCard(selectedRegionCard, false)
+        rootService.playerActionService.endTurn()
         val game = rootService.currentGame
         checkNotNull(game)
-        if(game.gameState.playerList[game.gameState.currentPlayer].name == client?.playerName){
+        if(game.gameState.playerList[game.gameState.currentPlayer].name == client?.playerName &&
+            game.gameState.currentPhase == Phase.EXPLORING_REGION){
             updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
         }
         turnCounter++
@@ -179,6 +186,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         val message = PhaseTwoMessage(sanctuaryCard?.id, card.id)
         client?.sendGameActionMessage(message)
         turnCounter++
+
     }
 
     fun receivePhaseTwo(message: PhaseTwoMessage, sender: String){
@@ -191,6 +199,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         val regionCard = allCards.find{ card -> card.id == message.selectedRegionCard }
         checkNotNull(regionCard)
         rootService.playerActionService.pickRegionCard(regionCard)
+        rootService.playerActionService.endTurn()
         turnCounter++
     }
     fun sendStartingHand(selectedCards: List<Card>){
