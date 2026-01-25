@@ -31,27 +31,21 @@ class RedoTest {
         )
 
         val game = checkNotNull(rootService.currentGame)
-        val cardInHand = game.gameState.playerList[0].handCards[0]
-        val cardOnField = Card(
-            id = 1,
-            sanctuary = false,
-            biome = Biome.GREEN,
-            time = Time(false, 3),
-            wonders = Wonders(1, 0, 0),
-            clue = false,
-            quest = null
-        )
+        val gameState = game.gameState
+        val player = gameState.playerList[gameState.currentPlayer]
 
-        //Setup the field
-        game.gameState.newRegionsField.clear()
-        game.gameState.newRegionsField.add(cardOnField)
+        //Ensure the player has room in their hand
+        if (player.handCards.size >= 6) {
+            player.handCards.removeAt(0)
+        }
 
-        rootService.playerActionService.playRegionCard(cardInHand)
+        val cardFromField = gameState.newRegionsField[0]
 
-        rootService.playerActionService.pickRegionCard(cardOnField)
+        rootService.playerActionService.pickRegionCard(cardFromField)
 
         rootService.playerActionService.undo()
     }
+
 
     /**
      * Verifies that [redo] successfully restores the state that was just undone.
