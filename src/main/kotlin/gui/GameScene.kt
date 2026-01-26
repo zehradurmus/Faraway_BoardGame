@@ -1094,14 +1094,10 @@ class GameScene (private val rootService: RootService) :
         val game = rootService.currentGame
         checkNotNull(game) {"No started game found."}
 
-        val playerIcon = if (playerName.isBot) {
-            if (game.areBotsHard) {
-                "🦾" // hard bot
-            } else {
-                "🤖" // easy bot
-            }
-        } else {
-            "👤" // human
+        val playerIcon = when (playerName.type) {
+            PlayerType.BOT_HARD -> "🦾"
+            PlayerType.BOT_EASY -> "🤖"
+            PlayerType.PLAYER -> "👤"
         }
 
         currentPlayerName.text = "$playerIcon ${playerName.name}"
@@ -1245,14 +1241,10 @@ class GameScene (private val rootService: RootService) :
         // fill grid for each player
         opponents.forEachIndexed { columnIndex, player ->
             //--------------------------------------------
-            val playerIcon = if (player.isBot) {
-                if (game.areBotsHard) {
-                    "🦾" // hard bot
-                } else {
-                    "🤖" // easy bot
-                }
-            } else {
-                "👤" // human
+            val playerIcon = when (player.type) {
+                PlayerType.BOT_HARD -> "🦾"
+                PlayerType.BOT_EASY -> "🤖"
+                PlayerType.PLAYER -> "👤"
             }
 
             // row 0: player name label
@@ -1616,7 +1608,7 @@ class GameScene (private val rootService: RootService) :
         val showOverlay = isMyTurn && game.gameState.currentPhase == Phase.FINDING_SANCTUARIES
 
         if (showOverlay) {
-            // CASE: cards to select one from -> selectionPane
+            // cards to select one from, so the player will see the selectionPane
             if (activePlayer.selectableSanctuaryCards.isNotEmpty()) {
                 // show overlay to select a sanctuary
                 selectSanctuaryPane.isVisible = true
@@ -1643,7 +1635,7 @@ class GameScene (private val rootService: RootService) :
                     selectSanctuaryLayout.add(cardView)
                 }
             }
-            // CASE: no cards to select one from -> no sanctuaries pane
+            // no cards to select one from, so the player will see the no sanctuaries pane
             else {
                 selectSanctuaryPane.isVisible = false
 

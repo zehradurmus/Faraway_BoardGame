@@ -1,5 +1,6 @@
 package gui
 
+import entity.PlayerType
 import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.core.MenuScene
@@ -22,14 +23,12 @@ class SetPlayerOrderScene(
 
     private var advanced: Boolean = false
 
-    private var hardBots: Boolean = false
-
     private data class PlayerRow(
         val typeButton: Button,
         val field: TextField,
         val upButton: Button,
         val downButton: Button,
-        val isBot: () -> Boolean
+        val getType: () -> PlayerType
     )
 
     private val playerRows = mutableListOf<PlayerRow>()
@@ -70,11 +69,14 @@ class SetPlayerOrderScene(
                 .map { it.field.text.trim() }
                 .filter { it.isNotEmpty() }.toMutableList()
 
+            val types = playerRows.map { it.getType() }.toMutableList()
+
             rootService.gameService.startGame(
                 isOnline = false,
                 advanced = advanced,
                 random = false,
                 playerNames = names,
+                playerTypes = types,
                 onlineNotHost = false,
                 hostedGameDrawStack = null,
                 hostedGameSanctuaryStack = null
@@ -100,30 +102,6 @@ class SetPlayerOrderScene(
     private fun updateAdvancedVisual() {
         advancedButton.text = "Advanced: " + if (advanced) "ON" else "OFF"
         advancedButton.visual = if (advanced) {
-            ColorVisual(150, 90, 200)
-        } else {
-            ColorVisual(240, 240, 240)
-        }
-    }
-
-    private val hardBotsButton = Button(
-        width = 150,
-        height = 40,
-        posX = centerX - 270,
-        posY = 524.0,
-        text = "hard Bots: OFF"
-    ).apply {
-        visual = ColorVisual(240, 240, 240)
-        font = Font(size = 16, color = Color(40, 40, 40))
-        onMouseClicked = {
-             hardBots = !hardBots
-            updateHardBotsVisual()
-        }
-    }
-
-    private fun updateHardBotsVisual() {
-        hardBotsButton.text = "hard Bots: " + if (hardBots) "ON" else "OFF"
-        hardBotsButton.visual = if (hardBots) {
             ColorVisual(150, 90, 200)
         } else {
             ColorVisual(240, 240, 240)
@@ -185,7 +163,7 @@ class SetPlayerOrderScene(
 
     private fun createRow(defaultName: String): PlayerRow {
         // standard: human
-        var isBot = false
+        var currentType = PlayerType.PLAYER
         val typeButton = Button(
             width = 100,
             height = 35,
@@ -196,14 +174,25 @@ class SetPlayerOrderScene(
             visual = ColorVisual(50, 150, 50)
         ).apply {
             onMouseClicked = {
-                isBot = !isBot
+                currentType = when (currentType) {
+                    PlayerType.PLAYER -> PlayerType.BOT_EASY
+                    PlayerType.BOT_EASY -> PlayerType.BOT_HARD
+                    PlayerType.BOT_HARD -> PlayerType.PLAYER
+                }
+            }
 
-                if (isBot) {
-                    text = "🤖Bot"
-                    visual = ColorVisual(100, 100, 100)
-                } else {
+            when (currentType) {
+                PlayerType.PLAYER -> {
                     text = "👤Human"
                     visual = ColorVisual(50, 150, 50)
+                }
+                PlayerType.BOT_EASY -> {
+                    text = "🤖Bot (Easy)"
+                    visual = ColorVisual(100, 100, 100)
+                }
+                PlayerType.BOT_HARD -> {
+                    text = "🦾Bot (Hard)"
+                    visual = ColorVisual(180, 50, 50)
                 }
             }
         }
@@ -242,7 +231,7 @@ class SetPlayerOrderScene(
             visual = ColorVisual(100, 100, 220, 230)
         }
 
-        val row = PlayerRow(typeButton, field, upButton, downButton, isBot = { isBot })
+        val row = PlayerRow(typeButton, field, upButton, downButton, getType = { currentType })
 
         upButton.onMouseClicked = { moveRowUp(row) }
         downButton.onMouseClicked = { moveRowDown(row) }
@@ -310,7 +299,6 @@ class SetPlayerOrderScene(
             startButton,
             advancedButton,
             backButton,
-            hardBotsButton
         )
 
         addPlayerButton.onMouseClicked = {
