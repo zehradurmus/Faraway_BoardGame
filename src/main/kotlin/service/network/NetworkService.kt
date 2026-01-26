@@ -3,6 +3,7 @@ package service.network
 import edu.udo.cs.sopra.ntf.*
 import entity.Card
 import entity.Phase
+import entity.PlayerType
 import service.AbstractRefreshingService
 import service.RootService
 
@@ -52,13 +53,14 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         client?.joinGame(sessionID, "Hi")
         updateConnectionState(ConnectionState.WAITING_FOR_JOIN_CONFIRMATION)
     }
-    fun startNewHostedGame(players: MutableList<String>, isAdvanced: Boolean = false, isRandom: Boolean = false){
+    fun startNewHostedGame(playerNames: MutableList<String>, playerTypes: MutableList<PlayerType>, isAdvanced: Boolean = false, isRandom: Boolean = false){
         check(connectionState == ConnectionState.WAITING_FOR_GUESTS)
 
         rootService.gameService.startGame(true,
             isAdvanced,
             isRandom,
-            players,
+            playerNames,
+            playerTypes,
             false,
             null,
             null)
@@ -80,7 +82,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         }
         onAllRefreshables { refreshAfterStartGame() }
         if(!isAdvanced){
-            if(game.gameState.playerList[0].name == players[0]) {
+            if(game.gameState.playerList[0].name == playerNames[0]) {
                 updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
             }
             else {
@@ -93,10 +95,16 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
     }
 
-    fun startNewJoinedGame(message: InitMessage, playerName: String){
-        val players = message.players.map { it.first }.toMutableList()
+    fun startNewJoinedGame(message: InitMessage, playerName: String, playerType: PlayerType){
+        val playerNames = message.players.map { it.first }.toMutableList()
+
+        // We don't care about the other player types on the network, so we just assign one
+        val playerTypes = MutableList(message.players.size - 1) { PlayerType.PLAYER }
+        playerTypes.add(playerType)
+
         val handCards = message.players.map { it.second }
-        rootService.gameService.startGame(true, message.isAdvanced, false, players, true,message.drawStack, message.sanctuaryStack)
+        rootService.gameService.startGame(
+            true, message.isAdvanced, false, playerNames, playerTypes, true, message.drawStack, message.sanctuaryStack)
         val game = rootService.currentGame
         checkNotNull(game)
         if (!message.isAdvanced){
