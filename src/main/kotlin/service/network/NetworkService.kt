@@ -80,7 +80,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
                 game.gameState.regionCardsStack.removeAt(0)
             )
         }
-        onAllRefreshables { refreshAfterStartGame() }
         if(!isAdvanced){
             if(game.gameState.playerList[0].name == playerNames[0]) {
                 updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
@@ -92,7 +91,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         else {
             updateConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
         }
-
+        onAllRefreshables { refreshAfterStartGame() }
     }
 
     fun startNewJoinedGame(message: InitMessage, playerName: String, playerType: PlayerType){
@@ -203,7 +202,9 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             val sanctuaryCard = allCards.find{ card -> card.id == message.selectedSanctuaryCard}
             checkNotNull(sanctuaryCard)
             rootService.playerActionService.pickSanctuaryCard(sanctuaryCard, false)
-            }
+            } else {
+                rootService.playerActionService.skipSanctuarySelection()
+        }
         val regionCard = allCards.find{ card -> card.id == message.selectedRegionCard }
         checkNotNull(regionCard)
         rootService.playerActionService.pickRegionCard(regionCard)

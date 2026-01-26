@@ -136,7 +136,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
 
 
-        // Notify all refreshables
+        // Notify all refreshable
         onAllRefreshables { refreshAfterPlayRegionCard() }
     }
 
@@ -448,6 +448,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             rootService.networkService.sendPhaseTwo(pickedSanctuaryCard,activePlayer.handCards.last())
             rootService.networkService.updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
             pickedSanctuaryCard = null
+            println("end turn message after phase 2")
         }
 
         // case: phase EXPLORING_REGION
@@ -457,6 +458,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
                 checkNotNull(playedCard)
                 rootService.networkService.sendSelectedRegionCard(playedCard)
                 rootService.networkService.updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+                println("end turn message after phase 1")
             }
             // have all players played
             val allPlayed = gameState.playerList.all { it.playedRegion != null }

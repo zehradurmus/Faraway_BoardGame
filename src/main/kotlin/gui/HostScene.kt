@@ -167,13 +167,14 @@ class HostScene(
     ) {
         val name = nameInput.text.trim()
         val type = currentType
+        val code = codeInput.text.trim()
 
         if (name.isNotEmpty()) {
             val secret = "SoFarAway"
             rootService.networkService.hostGame(
                 secret = secret,
                 name = name,
-                sessionID = null
+                sessionID = code
             )
             val dummyCode = "PENDING"
             onCreatedRoom(dummyCode, advanced)

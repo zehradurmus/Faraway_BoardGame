@@ -87,6 +87,7 @@ class FarawayNetworkClient(
     @GameActionReceiver
     fun onPhase2MessageReceived(message: PhaseTwoMessage, sender: String){
         BoardGameApplication.runOnGUIThread {
+            println("phase 2 message received")
             check(networkService.connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
             networkService.receivePhaseTwo(message, sender)
         }
@@ -95,6 +96,7 @@ class FarawayNetworkClient(
     @GameActionReceiver
     fun onSelectedRegionCardMessageReceived(message: SelectedRegionCardMessage, sender: String) {
         BoardGameApplication.runOnGUIThread {
+            println("phase 1 message received")
             check(networkService.connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
             networkService.receiveSelectedRegionCard(message, sender)
         }
