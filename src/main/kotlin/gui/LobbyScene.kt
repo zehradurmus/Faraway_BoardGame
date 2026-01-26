@@ -43,19 +43,6 @@ class LobbyScene(
         visual = ColorVisual(0, 0, 0, 160)
     }
 
-    private val infoLabel = Label(
-        width = sceneW,
-        height = 30,
-        posX = 0,
-        posY = 150,
-        text = "",
-        font = Font(size = 18, color = Color.WHITE)
-    )
-
-    private fun updateInfoLabel() {
-        infoLabel.text = "Advanced: ${if (advanced) "ON" else "OFF"}"
-    }
-
     private val roomCodeLabel = Label(
         width = 420,
         height = 40,
@@ -112,7 +99,6 @@ class LobbyScene(
         ).apply {
             onMouseClicked = {
                 advanced = !advanced
-                updateInfoLabel()
                 updateAdvancedVisual()
             }
         } else null
@@ -127,7 +113,6 @@ class LobbyScene(
             }
             font = Font(size = 16, color = Color(40, 40, 40))
         }
-        updateInfoLabel()
     }
 
     private val waitingLabel: Label? =
@@ -186,7 +171,6 @@ class LobbyScene(
 
         addComponents(
             titleLabel,
-            infoLabel,
             roomCodeLabel,
             leaveButton,
             *playerLabels.toTypedArray()

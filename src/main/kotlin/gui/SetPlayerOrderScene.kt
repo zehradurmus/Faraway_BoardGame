@@ -165,7 +165,7 @@ class SetPlayerOrderScene(
         // standard: human
         var currentType = PlayerType.PLAYER
         val typeButton = Button(
-            width = 100,
+            width = 130,
             height = 35,
             posX = 0,
             posY = 0,
@@ -179,22 +179,24 @@ class SetPlayerOrderScene(
                     PlayerType.BOT_EASY -> PlayerType.BOT_HARD
                     PlayerType.BOT_HARD -> PlayerType.PLAYER
                 }
+
+                when (currentType) {
+                    PlayerType.PLAYER -> {
+                        text = "👤Human"
+                        visual = ColorVisual(50, 150, 50)
+                    }
+                    PlayerType.BOT_EASY -> {
+                        text = "🤖Bot (Easy)"
+                        visual = ColorVisual(100, 100, 100)
+                    }
+                    PlayerType.BOT_HARD -> {
+                        text = "🦾Bot (Hard)"
+                        visual = ColorVisual(180, 50, 50)
+                    }
+                }
             }
 
-            when (currentType) {
-                PlayerType.PLAYER -> {
-                    text = "👤Human"
-                    visual = ColorVisual(50, 150, 50)
-                }
-                PlayerType.BOT_EASY -> {
-                    text = "🤖Bot (Easy)"
-                    visual = ColorVisual(100, 100, 100)
-                }
-                PlayerType.BOT_HARD -> {
-                    text = "🦾Bot (Hard)"
-                    visual = ColorVisual(180, 50, 50)
-                }
-            }
+
         }
 
         val field = TextField(
@@ -263,7 +265,7 @@ class SetPlayerOrderScene(
         val step = 45
 
         for (row in playerRows) {
-            row.typeButton.posX = centerX - 220.0 - 100.0 - 10.0
+            row.typeButton.posX = centerX - 220.0 - 100.0 - 10.0 - 25.0
             row.typeButton.posY = y.toDouble()
             row.field.posX = centerX - 220.0
             row.field.posY = y.toDouble()

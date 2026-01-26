@@ -7,6 +7,7 @@ import tools.aqua.bgw.core.MenuScene
 import tools.aqua.bgw.components.uicomponents.Button
 import tools.aqua.bgw.components.uicomponents.Label
 import tools.aqua.bgw.components.uicomponents.TextField
+import tools.aqua.bgw.core.Alignment
 import tools.aqua.bgw.core.Color
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
@@ -23,7 +24,7 @@ class HostScene(
     private val sceneW = 1200
     private val centerX get() = sceneW / 2
 
-    private val panelWidth = 520
+    private val panelWidth = 720
     private val panelHeight = 260
     private val panelX = centerX - panelWidth / 2
     private val panelY = 260
@@ -43,29 +44,22 @@ class HostScene(
         posX = panelX,
         posY = panelY - 50,
         text = "ONLINE – BGW-NET",
-        font = Font(size = 26, color = Color(40, 40, 40))
+        font = Font(size = 26, color = Color(40, 40, 40)),
+        visual = ColorVisual(255, 255, 255, 230)
     )
 
-    private val infoLabel = Label(
-        width = panelWidth,
-        height = 30,
-        posX = panelX,
-        posY = panelY + 6,
-        text = "Advanced: ${if (advanced) "ON" else "OFF"}",
-        font = Font(size = 18, color = Color(60, 60, 60))
-    )
 
     private val nameLabel = Label(
         width = 110,
         height = 25,
         posX = panelX + 20,
         posY = panelY + 46,
-        text = "Name:",
+        text = "your Name:",
         font = Font(size = 18, color = Color(40, 40, 40))
     )
 
     private val nameInput = TextField(
-        width = panelWidth - 150,
+        width = panelWidth - 250,
         height = 32,
         posX = panelX + 120,
         posY = panelY + 44,
@@ -80,7 +74,7 @@ class HostScene(
     val typeButton = Button(
         width = 100,
         height = 32,
-        posX = panelX + 120 + (panelWidth - 150) + 5,
+        posX = panelX + 120 + (panelWidth - 250) + 5,
         posY = panelY + 44,
         text = "👤Human",
         font = Font(size = 18, color = Color.WHITE),
@@ -92,22 +86,24 @@ class HostScene(
                 PlayerType.BOT_EASY -> PlayerType.BOT_HARD
                 PlayerType.BOT_HARD -> PlayerType.PLAYER
             }
+
+            when (currentType) {
+                PlayerType.PLAYER -> {
+                    text = "👤Human"
+                    visual = ColorVisual(50, 150, 50)
+                }
+                PlayerType.BOT_EASY -> {
+                    text = "🤖Bot (Easy)"
+                    visual = ColorVisual(100, 100, 100)
+                }
+                PlayerType.BOT_HARD -> {
+                    text = "🦾Bot (Hard)"
+                    visual = ColorVisual(180, 50, 50)
+                }
+            }
         }
 
-        when (currentType) {
-            PlayerType.PLAYER -> {
-                text = "👤Human"
-                visual = ColorVisual(50, 150, 50)
-            }
-            PlayerType.BOT_EASY -> {
-                text = "🤖Bot (Easy)"
-                visual = ColorVisual(100, 100, 100)
-            }
-            PlayerType.BOT_HARD -> {
-                text = "🦾Bot (Hard)"
-                visual = ColorVisual(180, 50, 50)
-            }
-        }
+
     }
 
     private val codeLabel = Label(
@@ -115,7 +111,8 @@ class HostScene(
         height = 25,
         posX = panelX + 20,
         posY = panelY + 84,
-        text = "Room code:",
+        text = "session ID:",
+        alignment = Alignment.CENTER,
         font = Font(size = 18, color = Color(40, 40, 40))
     )
 
@@ -202,7 +199,6 @@ class HostScene(
         addComponents(
             panelBackground,
             titleLabel,
-            infoLabel,
             nameLabel,
             nameInput,
             codeLabel,
