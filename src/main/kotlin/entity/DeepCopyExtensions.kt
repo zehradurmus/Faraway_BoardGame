@@ -3,7 +3,7 @@ package entity
 /**
  * Extension functions to create deep copies of game entities.
  *
- * These functions are used to safely implement undo- und redo- by copying
+ * These functions are used to safely implement undo- und redo by copying
  * mutable objects and lists, so that changes do not affect previous game states.
  */
 
@@ -24,7 +24,8 @@ fun Player.deepCopy(): Player = Player(
     points = points,
     isHost = isHost,
     isBot = isBot,
-            playedRegion = null
+    type = type,
+    playedRegion = null
 ).also { copy ->
     copy.handCards = handCards.map { it.deepCopy() }.toMutableList()
     copy.playerRegionCards = playerRegionCards.map { it.deepCopy() }.toMutableList()

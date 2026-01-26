@@ -1,5 +1,6 @@
 package gui
 
+import entity.PlayerType
 import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.core.MenuScene
@@ -17,6 +18,7 @@ class LobbyScene(
     private val isHost: Boolean,
     initialRoomCode: String,
     initialPlayerNames: List<String>,
+    initialPlayerTypes: List<PlayerType>,
     private val onLeaveToMain: () -> Unit
 ) : MenuScene(1200, 800), Refreshable {
 
@@ -26,6 +28,7 @@ class LobbyScene(
 
     private var roomCode: String = initialRoomCode
     private val playerNames: MutableList<String> = initialPlayerNames.toMutableList()
+    private val playerTypes: MutableList<PlayerType> = initialPlayerTypes.toMutableList()
 
     private var advanced: Boolean = advancedInitial
 
@@ -91,9 +94,10 @@ class LobbyScene(
             isDisabled = false
             onMouseClicked = {
                 if (!isDisabled) {
-                    val players = rootService.networkService.client?.allPlayerNames
-                    checkNotNull(players)
-                    rootService.networkService.startNewHostedGame(players)
+                    val playerNames = rootService.networkService.client?.allPlayerNames
+                    val playerTypes = initialPlayerTypes.toMutableList()
+                    checkNotNull(playerNames)
+                    rootService.networkService.startNewHostedGame(playerNames, playerTypes)
                 }
             }
         } else null

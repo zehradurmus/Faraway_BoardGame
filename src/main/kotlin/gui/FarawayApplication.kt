@@ -1,5 +1,6 @@
 package gui
 
+import entity.PlayerType
 import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.core.BoardGameApplication
@@ -53,8 +54,9 @@ class FarawayApplication :
                         showMenuScene(mainMenuScene)
                     },
                     onCreatedRoom = { roomCode, adv ->
-                        val initialNames = rootService.networkService.client?.allPlayerNames
-                            ?: listOf(rootService.networkService.client?.playerName ?: "Host")
+                        val initialNames = rootService.networkService.client?.allPlayerNames?:
+                            listOf(rootService.networkService.client?.playerName ?: "Host")
+                        val initialTypes = MutableList(initialNames.size) { PlayerType.PLAYER }
 
                         lobbyScene = LobbyScene(
                             rootService = rootService,
@@ -62,6 +64,7 @@ class FarawayApplication :
                             isHost = true,
                             initialRoomCode = roomCode,
                             initialPlayerNames = initialNames,
+                            initialPlayerTypes = initialTypes,
                             onLeaveToMain = {
                                 rootService.networkService.disconnect()
                                 showMenuScene(mainMenuScene)

@@ -25,6 +25,7 @@ class UndoTest {
             advanced = false,
             random = false,
             playerNames = mutableListOf("Asya", "Veronika"),
+            playerTypes = mutableListOf(PlayerType.PLAYER, PlayerType.PLAYER),
             false,
             null,
             null

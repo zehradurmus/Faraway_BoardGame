@@ -26,6 +26,7 @@ class PickRegionCardTest {
             advanced = false,
             random = false,
             playerNames = mutableListOf("Asya", "Veronika"),
+            playerTypes = mutableListOf(PlayerType.PLAYER, PlayerType.PLAYER),
             false,
             null,
             null
@@ -163,6 +164,7 @@ class PickRegionCardTest {
             advanced = false,
             random = false,
             playerNames = mutableListOf("Vanessa", "Stefan"),
+            playerTypes = mutableListOf(PlayerType.PLAYER, PlayerType.PLAYER),
             false,
             null,
             null

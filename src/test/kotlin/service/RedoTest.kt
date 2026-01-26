@@ -25,6 +25,7 @@ class RedoTest {
             advanced = false,
             random = false,
             playerNames = mutableListOf("A", "B"),
+            playerTypes = mutableListOf(PlayerType.PLAYER, PlayerType.PLAYER),
             onlineNotHost = false,
             hostedGameDrawStack = null,
             hostedGameSanctuaryStack = null

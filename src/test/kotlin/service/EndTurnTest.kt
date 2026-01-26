@@ -26,6 +26,7 @@ class EndTurnTest {
             advanced = false,
             random = false,
             playerNames = mutableListOf("Alice", "Bob"),
+            playerTypes = mutableListOf(PlayerType.PLAYER, PlayerType.PLAYER),
             hostedGameDrawStack = null,
             hostedGameSanctuaryStack = null
         )

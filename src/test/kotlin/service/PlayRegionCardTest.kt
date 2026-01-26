@@ -4,6 +4,7 @@ import kotlin.test.BeforeTest
 import  entity.Card
 import entity.Biome
 import entity.Phase
+import entity.PlayerType
 import entity.Time
 import entity.Wonders
 import org.junit.jupiter.api.Assertions.assertDoesNotThrow
@@ -33,6 +34,7 @@ class PlayRegionCardTest {
             advanced = false,
             random = false,
             playerNames = mutableListOf("Alice", "Bob"),
+            playerTypes = mutableListOf(PlayerType.PLAYER, PlayerType.PLAYER),
             false,
             null,
             null
@@ -166,6 +168,7 @@ class PlayRegionCardTest {
             advanced = false,
             random = false,
             playerNames = mutableListOf("Alice", "Bob"),
+            playerTypes = mutableListOf(PlayerType.PLAYER, PlayerType.PLAYER),
             false,
             null,
             null
@@ -250,6 +253,7 @@ class PlayRegionCardTest {
             advanced = false,
             random = false,
             playerNames = mutableListOf("Alice", "Bob"),
+            playerTypes = mutableListOf(PlayerType.PLAYER, PlayerType.PLAYER),
             false,
             null,
             null
@@ -295,6 +299,7 @@ class PlayRegionCardTest {
             advanced = false,
             random = false,
             playerNames = mutableListOf("Alice", "Bob"),
+            playerTypes = mutableListOf(PlayerType.PLAYER, PlayerType.PLAYER),
             false,
             null,
             null
