@@ -3,6 +3,7 @@ package service.bot
 import entity.GameState
 import entity.Phase
 import entity.Player
+import entity.PlayerType
 
 import service.Refreshable
 import service.RootService
@@ -22,9 +23,6 @@ class BotService(private val rootService: RootService): Refreshable {
     var turn = 1
     var phase = 1
 
-    fun onNotifyBot(player: Player){
-
-    }
     private fun stupidBotEvaluate(player: Player){
 
         val game = checkNotNull(rootService.currentGame).gameState
@@ -57,7 +55,7 @@ class BotService(private val rootService: RootService): Refreshable {
 
     override fun refreshAfterEndTurn(){
         val game = checkNotNull(rootService.currentGame).gameState
-        val nextPlayer = game.playerList[(game.currentPlayer + 1 ) % game.playerList.size]
+        val nextPlayer = game.playerList[game.currentPlayer] //game.playerList[(game.currentPlayer + 1 ) % game.playerList.size]
 
         if(turn > game.playerList.size){
             turn = 1
@@ -68,15 +66,16 @@ class BotService(private val rootService: RootService): Refreshable {
             phase = 1
         }
         when(phase){
-            1->game.currentPhase = Phase.EXPLORING_REGION
-            2->game.currentPhase = Phase.FINDING_SANCTUARIES
-            3->game.currentPhase = Phase.ENDING_EXPLORATION
+            1 -> game.currentPhase = Phase.EXPLORING_REGION
+            2 -> game.currentPhase = Phase.FINDING_SANCTUARIES
+            3 -> game.currentPhase = Phase.ENDING_EXPLORATION
             else -> game.currentPhase = Phase.NONE
         }
 
-
-        if(nextPlayer.isBot){
-            onNotifyBot(nextPlayer)
+        if (nextPlayer.type == PlayerType.BOT_EASY) {
+            stupidBotEvaluate(nextPlayer)
+        } else {
+            smartBotEvaluate(nextPlayer)
         }
     }
 

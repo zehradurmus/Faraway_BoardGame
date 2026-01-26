@@ -54,6 +54,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         advanced: Boolean,
         random: Boolean,
         playerNames: MutableList<String>,
+        playerTypes: MutableList<PlayerType>,
         onlineNotHost: Boolean = false,
         hostedGameDrawStack: List<Int>?,
         hostedGameSanctuaryStack: List<Int>?
@@ -95,8 +96,16 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
         val playerList = mutableListOf<Player>()
 
-        for (name in playerNames) {
-            addPlayer(playerList, name)
+//        for (name in playerNames) {
+//            addPlayer(playerList, name)
+//        }
+        // Add players, now with types
+        assert(playerNames.size == playerTypes.size)
+        if (playerNames.size != playerTypes.size) {
+            throw IllegalArgumentException("Mismatched names and types list sizes")
+        }
+        for (i in 0 until playerNames.size) {
+            addPlayer(playerList, playerNames[i], playerTypes[i])
         }
 
         gameState.playerList = playerList
@@ -166,15 +175,15 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
     private fun addPlayer(
         players: MutableList<Player>,
         playerName: String,
-
+        playerType: PlayerType,
     ): MutableList<Player> {
 
         val player = Player(
             name = playerName,
+            type = playerType,
             isHost = false,
             isBot = false,
             playedRegion = null
-
         )
 
         players.add(player)
