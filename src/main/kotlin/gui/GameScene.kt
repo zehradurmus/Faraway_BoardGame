@@ -1186,7 +1186,7 @@ class GameScene (private val rootService: RootService) :
             )
 
             cardView.showFront()
-            currentPlayerPlayedRegions.add(cardView)
+            currentPlayerSanctuaryCards.add(cardView)
         }
     }
 

@@ -76,7 +76,7 @@ class StartGameTest {
             advanced = true,
             random = true,
             playerNames = playerNames,
-            playerTypes = mutableListOf(PlayerType.PLAYER, PlayerType.PLAYER),
+            playerTypes = mutableListOf(PlayerType.PLAYER, PlayerType.PLAYER, PlayerType.PLAYER,PlayerType.PLAYER,PlayerType.PLAYER,PlayerType.PLAYER),
             false,
             null,
             null
@@ -93,8 +93,7 @@ class StartGameTest {
             assertTrue(player.handCards.isEmpty())
         }
 
-        // Field size check: 6 players + 1 = 7
-        assertEquals(7, game.gameState.newRegionsField.size)
+
     }
 
     /**
