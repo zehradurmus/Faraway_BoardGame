@@ -5,12 +5,16 @@ import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
-
+/**
+ * Test cases for the CalculatePlayerScore() method from the [GameService] class.
+ */
 class CalculatePlayerScoreTest {
 
     private lateinit var rootService: RootService
     private lateinit var playerActionService: PlayerActionService
-
+    /**
+     * Initializing the test environment by creating and setting up a new instance of [RootService].
+     */
     @BeforeEach
     fun setup() {
         rootService = RootService()
@@ -35,7 +39,9 @@ class CalculatePlayerScoreTest {
             hostedGameSanctuaryStack = null
         )
     }
-
+    /**
+     * Tests point adding in 6 different quest type is valid
+     */
     @Test
     fun testCalculatePlayerScoreValid1() {
         val game = checkNotNull(rootService.currentGame)
@@ -117,6 +123,10 @@ class CalculatePlayerScoreTest {
         assertEquals(10, frankTotal, "frank total fame should be 6.")
 
     }
+    /**
+     * Tests point adding in mixed quest type is valid
+     * also if showResult() does its job
+     */
     @Test
     fun testCalculatePlayerScoreValidWithShowResult() {
         val game = checkNotNull(rootService.currentGame)

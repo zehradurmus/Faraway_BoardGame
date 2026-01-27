@@ -76,7 +76,8 @@ class StartGameTest {
             advanced = true,
             random = true,
             playerNames = playerNames,
-            playerTypes = mutableListOf(PlayerType.PLAYER, PlayerType.PLAYER, PlayerType.PLAYER,PlayerType.PLAYER,PlayerType.PLAYER,PlayerType.PLAYER),
+            playerTypes = mutableListOf(PlayerType.PLAYER, PlayerType.PLAYER, PlayerType.PLAYER,
+                PlayerType.PLAYER,PlayerType.PLAYER,PlayerType.PLAYER),
             false,
             null,
             null
