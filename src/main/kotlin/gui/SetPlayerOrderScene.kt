@@ -261,7 +261,7 @@ class SetPlayerOrderScene(
     }
 
     private fun layoutRows() {
-        var y = 220
+        var y = 200
         val step = 45
 
         for (row in playerRows) {
@@ -314,7 +314,7 @@ class SetPlayerOrderScene(
         removePlayerButton.onMouseClicked = {
             if (playerRows.size > 2) {
                 val last = playerRows.removeLast()
-                removeComponents(last.field, last.upButton, last.downButton)
+                removeComponents(last.field, last.upButton, last.downButton, last.typeButton)
                 layoutRows()
             }
         }
