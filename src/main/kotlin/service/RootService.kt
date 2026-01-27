@@ -30,6 +30,7 @@ class RootService {
 
     var currentGame: Faraway? = null
 
+
     /**
      * Adds the provided [newRefreshable] to all services connected to this root service
      *

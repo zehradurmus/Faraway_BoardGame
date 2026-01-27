@@ -4,6 +4,7 @@ import entity.GameState
 import entity.Phase
 import entity.Player
 import entity.PlayerType
+import service.AbstractRefreshingService
 
 import service.Refreshable
 import service.RootService
@@ -19,9 +20,8 @@ import kotlin.random.Random
  *
  * @property rootService gives access to other services and stores the current game instance.
  */
-class BotService(private val rootService: RootService): Refreshable {
-    var turn = 1
-    var phase = 1
+class BotService(private val rootService: RootService): Refreshable, AbstractRefreshingService() {
+    var counter = 0
 
     private fun stupidBotEvaluate(player: Player){
 
@@ -41,37 +41,11 @@ class BotService(private val rootService: RootService): Refreshable {
 
     }
 
-
-    private fun evaluateNextMove(player: Player){
-        val game = rootService.currentGame
-        checkNotNull(game)
-        if(game.areBotsHard){
-            smartBotEvaluate(player)
-        }
-        else{
-            stupidBotEvaluate(player)
-        }
-    }
-
     override fun refreshAfterEndTurn(){
         val game = checkNotNull(rootService.currentGame).gameState
         val nextPlayer = game.playerList[game.currentPlayer] //game.playerList[(game.currentPlayer + 1 ) % game.playerList.size]
-
-        if(turn > game.playerList.size){
-            turn = 1
-            phase++
-        }
-        turn++
-        if(phase>3){
-            phase = 1
-        }
-        when(phase){
-            1 -> game.currentPhase = Phase.EXPLORING_REGION
-            2 -> game.currentPhase = Phase.FINDING_SANCTUARIES
-            3 -> game.currentPhase = Phase.ENDING_EXPLORATION
-            else -> game.currentPhase = Phase.NONE
-        }
-
+        println("wake up $counter")
+        counter++
         if (nextPlayer.type == PlayerType.BOT_EASY) {
             stupidBotEvaluate(nextPlayer)
         } else {
@@ -89,6 +63,10 @@ class BotService(private val rootService: RootService): Refreshable {
                 maxFameIndex = i
             }
         }
+        if(currentBot.handCards[maxFameIndex].quest == null){
+            val randomSanctuaryCardIndex = Random.nextInt(0,currentBot.handCards.size)
+            rootService.playerActionService.pickRegionCard(currentBot.handCards[randomSanctuaryCardIndex])
+        }
         rootService.playerActionService.pickRegionCard(currentBot.handCards[maxFameIndex])
     }
 
@@ -103,13 +81,17 @@ class BotService(private val rootService: RootService): Refreshable {
                 maxFameIndex = i
             }
         }
+        if (game.newRegionsField[maxFameIndex].quest == null){
+            val randomRegionCardIndex = Random.nextInt(0,game.newRegionsField.size)
+            rootService.playerActionService.pickRegionCard(game.newRegionsField[randomRegionCardIndex])
+        }
         rootService.playerActionService.pickRegionCard(game.newRegionsField[maxFameIndex])
     }
 
 
     private fun botPicksSanctuaryCard(game: GameState, currentBot: Player){
-        val randomSanctuaryCardIndex = Random.nextInt(0,game.newRegionsField.size)
-        rootService.playerActionService.pickSanctuaryCard(game.newRegionsField[randomSanctuaryCardIndex])
+        val randomSanctuaryCardIndex = Random.nextInt(0,currentBot.selectableSanctuaryCards.size)
+        rootService.playerActionService.pickSanctuaryCard(currentBot.selectableSanctuaryCards[randomSanctuaryCardIndex])
     }
 
 
