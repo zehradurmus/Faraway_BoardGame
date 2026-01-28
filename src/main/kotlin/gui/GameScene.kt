@@ -1513,8 +1513,9 @@ class GameScene (private val rootService: RootService) :
 
             // check for ENDING_EXPLORATION phase
             val isRightPhase = game.gameState.currentPhase == Phase.ENDING_EXPLORATION
+            val isLastRound = game.gameState.round == 8
 
-            if (isMyTurn && isRightPhase) {
+            if (isMyTurn && isRightPhase && !isLastRound) {
                 // hover effect
                 var isHovered = false
                 cardView.onMouseEntered = {
@@ -1557,7 +1558,7 @@ class GameScene (private val rootService: RootService) :
         val game = rootService.currentGame
         checkNotNull(game) {"No started game found."}
 
-        endTurnButton.isVisible = true
+        endTurnButton.isVisible = false
 
         val activePlayer = game.gameState.playerList[game.gameState.currentPlayer]
 
@@ -1577,7 +1578,12 @@ class GameScene (private val rootService: RootService) :
             }
         } else if (game.gameState.currentPhase == Phase.ENDING_EXPLORATION) {
             // when player hand has 3 cards, he has picked a new region card from center and can end his turn
-            if (activePlayer.handCards.size == 3) {
+            // OR
+            // game is in round 8
+            if (game.gameState.round == 8) {
+                endTurnButton.isVisible = true
+            }
+            else if (activePlayer.handCards.size == 3) {
                 endTurnButton.isVisible = true
             }
         }

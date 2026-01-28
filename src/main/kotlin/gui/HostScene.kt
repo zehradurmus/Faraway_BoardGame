@@ -173,8 +173,7 @@ class HostScene(
                 name = name,
                 sessionID = code
             )
-            val dummyCode = "PENDING"
-            onCreatedRoom(dummyCode, advanced)
+            onCreatedRoom(code, advanced)
         }
     }
 

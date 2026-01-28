@@ -92,7 +92,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         for (i in 0 until playerNames.size) {
             addPlayer(playerList, playerNames[i], playerTypes[i])
         }
-
         gameState.playerList = playerList
 
         if (gameState.random) { playerList.shuffle() }
