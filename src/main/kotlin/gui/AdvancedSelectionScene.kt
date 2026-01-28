@@ -388,6 +388,10 @@ class AdvancedSelectionScene (private val rootService: RootService) :
                 switchPlayerPane.isVisible = true
                 select3of5Pane.isVisible = false
                 playersPickedHand.isVisible = false
+            } else {
+                waitingPane.isVisible = true
+                select3of5Pane.isVisible = false
+                playersPickedHand.isVisible = false
             }
 
             updateSelectionScene()

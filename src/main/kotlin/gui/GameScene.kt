@@ -951,6 +951,29 @@ class GameScene (private val rootService: RootService) :
      */
 
     /**
+     * function to show the "next player overlay" after endTurn except online or when next player is a bot
+     */
+    private fun showNextPlayerOverlay() {
+        val game = rootService.currentGame ?: return
+
+        if (game.gameState.isOnline) {
+            switchPlayerPane.isVisible = false
+            return
+        }
+
+        val currentPlayer = game.gameState.playerList[game.gameState.currentPlayer]
+
+        if (currentPlayer.type == PlayerType.PLAYER) {
+            nextTurnLabel.text = "Confirm for ${currentPlayer.name}:"
+            switchPlayerPane.isVisible = true
+            switchPlayerPane.toFront()
+            endTurnButton.isVisible = false
+        } else {
+            switchPlayerPane.isVisible = false
+        }
+    }
+
+    /**
      * function to show and fill the sanctuary card stack overlay
      */
     private fun updateSanctuaryOverlayGrid() {
@@ -1154,24 +1177,26 @@ class GameScene (private val rootService: RootService) :
 
             // player action
             if (isMyTurn && isRightPhase) {
-                // hover effect
-                var isHovered = false
-                cardView.onMouseEntered = {
-                    if (!isHovered) {
-                        cardView.posY -= 20
-                        isHovered = true
+                if (activePlayer.handCards.size == 3) {
+                    // hover effect
+                    var isHovered = false
+                    cardView.onMouseEntered = {
+                        if (!isHovered) {
+                            cardView.posY -= 20
+                            isHovered = true
+                        }
                     }
-                }
-                cardView.onMouseExited = {
-                    if (isHovered) {
-                        cardView.posY += 20
-                        isHovered = false
+                    cardView.onMouseExited = {
+                        if (isHovered) {
+                            cardView.posY += 20
+                            isHovered = false
+                        }
                     }
-                }
 
-                // play region
-                cardView.onMouseClicked = {
-                    rootService.playerActionService.playRegionCard(card)
+                    // play region
+                    cardView.onMouseClicked = {
+                        rootService.playerActionService.playRegionCard(card)
+                    }
                 }
             } else {
                 cardView.onMouseEntered = null
@@ -1525,23 +1550,25 @@ class GameScene (private val rootService: RootService) :
             val isLastRound = game.gameState.round == 8
 
             if (isMyTurn && isRightPhase && !isLastRound) {
-                // hover effect
-                var isHovered = false
-                cardView.onMouseEntered = {
-                    if (!isHovered) {
-                        cardView.posY -= 20
-                        isHovered = true
+                if (activePlayer.handCards.size < 3) {
+                    // hover effect
+                    var isHovered = false
+                    cardView.onMouseEntered = {
+                        if (!isHovered) {
+                            cardView.posY -= 20
+                            isHovered = true
+                        }
                     }
-                }
-                cardView.onMouseExited = {
-                    if (isHovered) {
-                        cardView.posY += 20
-                        isHovered = false
+                    cardView.onMouseExited = {
+                        if (isHovered) {
+                            cardView.posY += 20
+                            isHovered = false
+                        }
                     }
-                }
-                cardView.onMouseClicked = {
-                    // player action
-                    rootService.playerActionService.pickRegionCard(card)
+                    cardView.onMouseClicked = {
+                        // player action
+                        rootService.playerActionService.pickRegionCard(card)
+                    }
                 }
             } else {
                 cardView.onMouseClicked = null
@@ -1736,8 +1763,16 @@ class GameScene (private val rootService: RootService) :
      * refresh after pickSanctuaryCard
      */
     override fun refreshAfterPickSanctauryCard() {
-        if (rootService.currentGame == null) return
+        val game = rootService.currentGame
+        checkNotNull(game) {"No started game found."}
+
         updateAll()
+
+        val currentPlayer = game.gameState.playerList[game.gameState.currentPlayer]
+
+        if (currentPlayer.playerRegionCards.size < 2) {
+            showNextPlayerOverlay()
+        }
     }
 
     /**
@@ -1763,17 +1798,9 @@ class GameScene (private val rootService: RootService) :
         val game = rootService.currentGame
         checkNotNull(game) {"No started game found."}
 
-        if (game.gameState.isOnline) {
-            updateAll()
-            return
-        }
+        updateAll()
 
-        endTurnButton.isVisible = false
-
-        val nextPlayerName = game.gameState.playerList[game.gameState.currentPlayer].name
-        nextTurnLabel.text = "Confirm for $nextPlayerName:"
-
-        switchPlayerPane.isVisible = true
+        showNextPlayerOverlay()
     }
 
     /**
@@ -1782,6 +1809,8 @@ class GameScene (private val rootService: RootService) :
     override fun refreshAfterSanctuaryCardsSelected() {
         if (rootService.currentGame == null) return
         updateAll()
+
+        showNextPlayerOverlay()
     }
 
     /**
