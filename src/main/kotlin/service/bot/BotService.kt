@@ -81,6 +81,7 @@ class BotService(private val rootService: RootService): Refreshable, AbstractRef
 
 
     private fun botPicksRegionCard(game: GameState, currentBot: Player){
+
         var maxFameIndex = 0
         for (i in 0..game.newRegionsField.size - 1){
             if (game.newRegionsField[i].quest == null){
