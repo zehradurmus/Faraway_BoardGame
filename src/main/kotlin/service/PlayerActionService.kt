@@ -494,6 +494,11 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
             // Check: Sind wir am Ende der Liste angekommen?
             if (gameState.currentPlayer >= gameState.playerList.size) {
+                if (gameState.round >= 8) {
+                    rootService.gameService.showResults(gameState)
+                    onAllRefreshables { refreshAfterGameEnd() }
+                    return
+                }
                 // round finished
                 endRound()
             } else {

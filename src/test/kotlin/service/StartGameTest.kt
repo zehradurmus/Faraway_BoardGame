@@ -199,6 +199,7 @@ class StartGameTest {
 
 
         //online only the host should fill center field
-        assertTrue(clientState.newRegionsField.isEmpty(), "Online start should not fill newRegionsField in startGame().")
+        assertTrue(clientState.newRegionsField.isEmpty(),
+            "Online start should not fill newRegionsField in startGame().")
     }
 }

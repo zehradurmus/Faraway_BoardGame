@@ -1192,7 +1192,7 @@ class GameScene (private val rootService: RootService) :
             )
 
             cardView.showFront()
-            currentPlayerSanctuaryCards.add(cardView)
+            currentPlayerPlayedRegions.add(cardView)
         }
     }
 
@@ -1557,7 +1557,7 @@ class GameScene (private val rootService: RootService) :
         val game = rootService.currentGame
         checkNotNull(game) {"No started game found."}
 
-        endTurnButton.isVisible = false
+        endTurnButton.isVisible = true
 
         val activePlayer = game.gameState.playerList[game.gameState.currentPlayer]
 
