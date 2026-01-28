@@ -315,7 +315,7 @@ class AdvancedSelectionScene (private val rootService: RootService) :
             cardView.showFront()
 
             if (selectedCards.contains(card)) {
-                // case: card already selected -> show in playersPickedHand
+                // card that was already selected will be shown in playersPickedHand
                 // hover effect
                 var isHovered = false
                 cardView.onMouseEntered = {
@@ -338,7 +338,7 @@ class AdvancedSelectionScene (private val rootService: RootService) :
 
                 playersPickedHand.add(cardView)
             } else {
-                // case: card not chosen yet -> show in select3of5Layout
+                // card not chosen will be shown in select3of5Layout
                 // hover effect
                 var isHovered = false
                 cardView.onMouseEntered = {
