@@ -598,8 +598,13 @@ class GameScene (private val rootService: RootService) :
         visual = safeButtonColor
     ).apply {
         onMouseClicked = {
-            pauseMenuPane.isVisible = false
-            safeGamePane.isVisible = true
+            // pauseMenuPane.isVisible = false
+            // safeGamePane.isVisible = true
+
+            // safe
+            rootService.gameService.saveGame("save_1")
+            //back to menu
+            onQuitGame?.invoke()
         }
     }
 
@@ -800,87 +805,87 @@ class GameScene (private val rootService: RootService) :
      * button to safe the game.
      * The pane will be visible after the safeGameButton of the pauseMenu is clicked.
      */
-    // safeGame Pane
-    private val safeGamePane = Pane<UIComponent>(
-        posX = 560,
-        posY = 340,
-        width = 800,
-        height = 400,
-        visual = ColorVisual(0,0,0,120)
-    ).apply {
-        isVisible = false
-    }
-    // safeGame headline label
-    val safeHeadlineColor = hexToVisual("#ecefec")
-    private val safeGameLabel = Label(
-        posX = 150,
-        posY = 10,
-        width = 500,
-        height = 100,
-        text = "PLEASE ENTER A GAME NAME:",
-        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
-            fontWeight = Font.FontWeight.BOLD),
-        visual = safeHeadlineColor,
-        alignment = Alignment.CENTER
-    )
-
-    // text field to enter game name
-    val gameNameInputColor = hexToVisual("#ecefec")
-    private val gameNameInput = TextField(
-        prompt = "Game Name",
-        width = 700,
-        height = 100,
-        posX = 50,
-        posY = 120,
-        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold"),
-        visual = gameNameInputColor
-    )
-
-    // button to safe the game with entered name
-    // safes the game under entered name and goes back to MainMenu
-    val safeUnderNameButton = hexToVisual("#078d4c")
-    private val safeGameUnderNameButton = Button(
-        posX = 210,
-        posY = 230,
-        width = 380,
-        height = 100,
-        text = "SAFE GAME AND QUIT",
-        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold"),
-        visual = safeUnderNameButton,
-    ).apply {
-        onMouseClicked = {
-            pauseMenuPane.isVisible = false
-
-            val safedGameName = gameNameInput.text
-
-            if(safedGameName.isNotEmpty()) {
-                // safe
-                rootService.gameService.saveGame("save_1")
-                //back to menu
-                onQuitGame?.invoke()
-            } else {
-                println("Please enter a name!")
-            }
-        }
-    }
-
-    // button to close the safe game pane
-    val closeSafeGamePaneColor = hexToVisual("#c61313")
-    private val closeSafeGameButton = Button(
-        posX = 375,
-        posY = 340,
-        width = 50,
-        height = 50,
-        text = "X",
-        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
-            fontWeight = Font.FontWeight.BOLD),
-        visual = closeSafeGamePaneColor
-    ).apply {
-        onMouseClicked = {
-            pauseMenuPane.isVisible = true
-            safeGamePane.isVisible = false
-        }
-    }
+//    // safeGame Pane
+//    private val safeGamePane = Pane<UIComponent>(
+//        posX = 560,
+//        posY = 340,
+//        width = 800,
+//        height = 400,
+//        visual = ColorVisual(0,0,0,120)
+//    ).apply {
+//        isVisible = false
+//    }
+//    // safeGame headline label
+//    val safeHeadlineColor = hexToVisual("#ecefec")
+//    private val safeGameLabel = Label(
+//        posX = 150,
+//        posY = 10,
+//        width = 500,
+//        height = 100,
+//        text = "PLEASE ENTER A GAME NAME:",
+//        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
+//            fontWeight = Font.FontWeight.BOLD),
+//        visual = safeHeadlineColor,
+//        alignment = Alignment.CENTER
+//    )
+//
+//    // text field to enter game name
+//    val gameNameInputColor = hexToVisual("#ecefec")
+//    private val gameNameInput = TextField(
+//        prompt = "Game Name",
+//        width = 700,
+//        height = 100,
+//        posX = 50,
+//        posY = 120,
+//        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold"),
+//        visual = gameNameInputColor
+//    )
+//
+//    // button to safe the game with entered name
+//    // safes the game under entered name and goes back to MainMenu
+//    val safeUnderNameButton = hexToVisual("#078d4c")
+//    private val safeGameUnderNameButton = Button(
+//        posX = 210,
+//        posY = 230,
+//        width = 380,
+//        height = 100,
+//        text = "SAFE GAME AND QUIT",
+//        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold"),
+//        visual = safeUnderNameButton,
+//    ).apply {
+//        onMouseClicked = {
+//            pauseMenuPane.isVisible = false
+//
+//            val safedGameName = gameNameInput.text
+//
+//            if(safedGameName.isNotEmpty()) {
+//                // safe
+//                rootService.gameService.saveGame("save_1")
+//                //back to menu
+//                onQuitGame?.invoke()
+//            } else {
+//                println("Please enter a name!")
+//            }
+//        }
+//    }
+//
+//    // button to close the safe game pane
+//    val closeSafeGamePaneColor = hexToVisual("#c61313")
+//    private val closeSafeGameButton = Button(
+//        posX = 375,
+//        posY = 340,
+//        width = 50,
+//        height = 50,
+//        text = "X",
+//        font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
+//            fontWeight = Font.FontWeight.BOLD),
+//        visual = closeSafeGamePaneColor
+//    ).apply {
+//        onMouseClicked = {
+//            pauseMenuPane.isVisible = true
+//            safeGamePane.isVisible = false
+//        }
+//    }
     /**
      * ----------------------------------------------------------------------------------------------------------------
      * SAFE GAME PANE END
@@ -895,7 +900,7 @@ class GameScene (private val rootService: RootService) :
     init {
         background = ImageVisual("GameSceneBackground.png")
 
-        safeGamePane.addAll(safeGameLabel, gameNameInput, safeGameUnderNameButton, closeSafeGameButton)
+        // safeGamePane.addAll(safeGameLabel, gameNameInput, safeGameUnderNameButton, closeSafeGameButton)
 
         pauseMenuPane.addAll(pauseMenuLabel, continueButton, safeGameButton, botSpeedLabel,
             botSpeedInput, quitButton, rulesAndInstructionsButton)
@@ -924,7 +929,6 @@ class GameScene (private val rootService: RootService) :
             currentPlayerName, currentPlayerHand, currentPlayerPlayedRegions, currentPlayerSanctuaryCards,
             otherPlayersLayout,
             pauseMenuPane,
-            safeGamePane,
             switchPlayerPane,
             selectSanctuaryPane,
             noSanctuariesPane,
