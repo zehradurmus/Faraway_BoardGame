@@ -1101,6 +1101,12 @@ class GameScene (private val rootService: RootService) :
         }
 
         currentPlayerName.text = "$playerIcon ${playerName.name}"
+
+        // highlight player name if it is players turn
+        if (playerName == game.gameState.playerList[game.gameState.currentPlayer]) {
+            currentPlayerName.font = Font(size = 30, color = Color.RED,family =  "JetBrains Mono ExtraBold",
+                fontWeight = Font.FontWeight.BOLD)
+        }
     }
 
     /**
@@ -1186,7 +1192,7 @@ class GameScene (private val rootService: RootService) :
             )
 
             cardView.showFront()
-            currentPlayerPlayedRegions.add(cardView)
+            currentPlayerSanctuaryCards.add(cardView)
         }
     }
 

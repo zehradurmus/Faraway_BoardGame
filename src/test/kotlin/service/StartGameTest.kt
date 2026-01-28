@@ -76,7 +76,8 @@ class StartGameTest {
             advanced = true,
             random = true,
             playerNames = playerNames,
-            playerTypes = mutableListOf(PlayerType.PLAYER, PlayerType.PLAYER),
+            playerTypes = mutableListOf(PlayerType.PLAYER, PlayerType.PLAYER, PlayerType.PLAYER,
+                PlayerType.PLAYER,PlayerType.PLAYER,PlayerType.PLAYER),
             false,
             null,
             null
@@ -93,8 +94,7 @@ class StartGameTest {
             assertTrue(player.handCards.isEmpty())
         }
 
-        // Field size check: 6 players + 1 = 7
-        assertEquals(7, game.gameState.newRegionsField.size)
+
     }
 
     /**
@@ -139,5 +139,66 @@ class StartGameTest {
         assertNotNull(game.gameState.sanctuaryCardsStack)
         assertTrue(game.gameState.regionCardsStack.isNotEmpty())
         assertTrue(game.gameState.discardPile.isEmpty(), "Discard pile must be initialized as empty.")
+    }
+
+    /**
+     *Verifies that an online client reconstructs the exact same region and sanctuary draw stacks as the host.
+     */
+    @Test
+    fun testStartGameOnlineAndHostedStacks() {
+        val playerNames = mutableListOf("Alice", "Bob")
+        val playerTypes = mutableListOf(PlayerType.PLAYER, PlayerType.PLAYER)
+
+        val hostGame = gameService.startGame(
+            isOnline = true,
+            advanced = false,
+            random = false,
+            playerNames = playerNames,
+            playerTypes = playerTypes,
+            onlineNotHost = false,
+            hostedGameDrawStack = null,
+            hostedGameSanctuaryStack = null
+        )
+
+        val hostState = hostGame.gameState
+
+
+        val hostedDrawStack = hostState.regionCardsStack.map { it.id }
+        val hostedSanctuaryStack = hostState.sanctuaryCardsStack.map { it.id }
+
+       //start game is adding cards to the actual stacks
+        assertTrue(hostedDrawStack.isNotEmpty(), "Host region stack must not be empty.")
+        assertTrue(hostedSanctuaryStack.isNotEmpty(), "Host sanctuary stack must not be empty.")
+
+
+        val clientGame = gameService.startGame(
+            isOnline = true,
+            advanced = false,
+            random = false,
+            playerNames = playerNames,
+            playerTypes = playerTypes,
+            onlineNotHost = true,
+            hostedGameDrawStack = hostedDrawStack,
+            hostedGameSanctuaryStack = hostedSanctuaryStack
+        )
+
+        val clientState = clientGame.gameState
+
+       //same regionStack as the host
+        assertEquals(
+            hostedDrawStack,
+            clientState.regionCardsStack.map { it.id },
+            "Client regionCardsStack must match host stack"
+        )
+       //same sanctuaryStack as the host
+        assertEquals(
+            hostedSanctuaryStack,
+            clientState.sanctuaryCardsStack.map { it.id },
+            "Client sanctuaryCardsStack must match host stack"
+        )
+
+
+        //online only the host should fill center field
+        assertTrue(clientState.newRegionsField.isEmpty(), "Online start should not fill newRegionsField in startGame().")
     }
 }

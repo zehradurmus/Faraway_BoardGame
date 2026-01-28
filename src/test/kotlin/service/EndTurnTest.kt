@@ -14,7 +14,9 @@ class EndTurnTest {
 
     private lateinit var rootService: RootService
     private lateinit var playerActionService: PlayerActionService
-
+    /**
+     * Initializing the test environment by creating and setting up a new instance of [RootService].
+     */
     @BeforeEach
     fun setup() {
         rootService = RootService()

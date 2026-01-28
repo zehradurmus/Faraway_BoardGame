@@ -149,7 +149,7 @@ class LobbyScene(
                 label.isVisible = false
             }
         }
-        startButton?.isDisabled = !(isHost && playerNames.size in 2..6)
+        //startButton?.isDisabled = !(isHost && playerNames.size in 2..6)
     }
 
 //    fun updateLobby(newRoomCode: String = roomCode, newPlayers: List<String>) {

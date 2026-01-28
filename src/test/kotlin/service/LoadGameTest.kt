@@ -17,7 +17,9 @@ class LoadGameTest {
     private lateinit var gameService: GameService
     private val testFileName = "test_load_game.json"
     private val testPath = "src/main/resources/saves/$testFileName"
-
+    /**
+     * Initializing the test environment by creating and setting up a new instance of [RootService].
+     */
     @BeforeEach
     fun setUp() {
         rootService = RootService()
