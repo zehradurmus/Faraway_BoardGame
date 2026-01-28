@@ -779,7 +779,7 @@ class GameScene (private val rootService: RootService) :
     )
     // confirm button in case no sanctuaries can be picked
     val noSanctuariesConfirmButtonColor = hexToVisual("#078d4c")
-    private val noSanctuariesConfirmButton = Button(
+    val noSanctuariesConfirmButton = Button(
         posX = 210,
         posY = 200,
         width = 380,
