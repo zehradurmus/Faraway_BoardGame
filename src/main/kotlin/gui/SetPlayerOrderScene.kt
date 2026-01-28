@@ -11,7 +11,7 @@ import tools.aqua.bgw.core.Color
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
-
+/** Menu scene to configure player names, types human or bot, and turn order before starting a local game. */
 class SetPlayerOrderScene(
     private val rootService: RootService,
     private val onBackToMain: () -> Unit
@@ -164,13 +164,8 @@ class SetPlayerOrderScene(
     private fun createRow(defaultName: String): PlayerRow {
         // standard: human
         var currentType = PlayerType.PLAYER
-        val typeButton = Button(
-            width = 130,
-            height = 35,
-            posX = 0,
-            posY = 0,
-            text = "👤Human",
-            font = Font(size = 18, color = Color.WHITE),
+        val typeButton = Button(width = 130, height = 35, posX = 0,
+            posY = 0, text = "👤Human", font = Font(size = 18, color = Color.WHITE),
             visual = ColorVisual(50, 150, 50)
         ).apply {
             onMouseClicked = {
@@ -179,55 +174,36 @@ class SetPlayerOrderScene(
                     PlayerType.BOT_EASY -> PlayerType.BOT_HARD
                     PlayerType.BOT_HARD -> PlayerType.PLAYER
                 }
-
                 when (currentType) {
-                    PlayerType.PLAYER -> {
-                        text = "👤Human"
+                    PlayerType.PLAYER -> { text = "👤Human"
                         visual = ColorVisual(50, 150, 50)
                     }
-                    PlayerType.BOT_EASY -> {
-                        text = "🤖Bot (Easy)"
+                    PlayerType.BOT_EASY -> { text = "🤖Bot (Easy)"
                         visual = ColorVisual(100, 100, 100)
                     }
-                    PlayerType.BOT_HARD -> {
-                        text = "🦾Bot (Hard)"
+                    PlayerType.BOT_HARD -> { text = "🦾Bot (Hard)"
                         visual = ColorVisual(180, 50, 50)
                     }
                 }
             }
-
-
         }
 
-        val field = TextField(
-            width = 380,
-            height = 35,
-            posX = 0,
-            posY = 0,
-            text = defaultName
+        val field = TextField(width = 380, height = 35, posX = 0,
+            posY = 0, text = defaultName
         ).apply {
             font = Font(size = 18)
             visual = ColorVisual(255, 255, 255, 230)
             this.onKeyPressed = { updateButtonsState() }
         }
-
-        val upButton = Button(
-            width = 40,
-            height = 35,
-            posX = 0,
-            posY = 0,
-            text = "↑"
+        val upButton = Button(width = 40, height = 35, posX = 0,
+            posY = 0, text = "↑"
         ).apply {
             font = Font(size = 20, color = Color.WHITE)
             visual = ColorVisual(100, 100, 220, 230)
         }
 
-        val downButton = Button(
-            width = 40,
-            height = 35,
-            posX = 0,
-            posY = 0,
-            text = "↓"
+        val downButton = Button(width = 40, height = 35, posX = 0,
+            posY = 0, text = "↓"
         ).apply {
             font = Font(size = 20, color = Color.WHITE)
             visual = ColorVisual(100, 100, 220, 230)

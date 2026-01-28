@@ -53,7 +53,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         client?.joinGame(sessionID, "Hi")
         updateConnectionState(ConnectionState.WAITING_FOR_JOIN_CONFIRMATION)
     }
-    fun startNewHostedGame(playerNames: MutableList<String>, playerTypes: MutableList<PlayerType>, isAdvanced: Boolean = false, isRandom: Boolean = false){
+    fun startNewHostedGame(playerNames: MutableList<String>, playerTypes:
+    MutableList<PlayerType>, isAdvanced: Boolean = false, isRandom: Boolean = false){
         check(connectionState == ConnectionState.WAITING_FOR_GUESTS)
 
         rootService.gameService.startGame(true,

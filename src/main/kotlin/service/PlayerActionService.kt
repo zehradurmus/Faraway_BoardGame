@@ -1,7 +1,6 @@
 package service
 import entity.*
 
-import kotlinx.serialization.Serializable
 import service.network.ConnectionState
 
 /**
@@ -295,7 +294,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      */
     fun pickSanctuaryCard(sanctuaryCard: Card, ourTurn: Boolean = true) {
         val game = rootService.currentGame ?: throw IllegalStateException("No active game.")
-        val gameState = checkNotNull(game.gameState)
+        val gameState = game.gameState
         val player = gameState.playerList[gameState.currentPlayer]
         val selectableCard = player.selectableSanctuaryCards
 
@@ -344,7 +343,26 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         onAllRefreshables { refreshAfterPickSanctauryCard() }
     }
-
+    /**
+     * allows a player to pick exactly three Region cards from their advanced starting hand
+     *
+     * @param player the player selecting the cards.
+     * @param card1 first selected card.
+     * @param card2 second selected card.
+     * @param card3 third selected card.
+     *
+     * Pre-conditions:
+     * - A game must be active.
+     * - All three cards must be different and contained in [Player.advancedHandCards].
+     *
+     * Post-conditions:
+     * - The three selected cards are added to [Player.handCards] and removed from [Player.advancedHandCards].
+     * - The remaining two cards are put to the bottom of the regionsStack.
+     * - When all players selected 3 cards, the game switches to [Phase.EXPLORING_REGION]
+     *
+     * @throws IllegalStateException If no active game exists.
+     * @throws IllegalArgumentException If the selected cards are invalid.
+     */
     fun pickAdvancedHandCards(
         player: Player,
         card1: Card,
@@ -353,7 +371,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         ourTurn: Boolean = true
     ) {
         val game = rootService.currentGame ?: throw IllegalStateException("No active game.")
-        val gameState = checkNotNull(game.gameState)
+        val gameState = game.gameState
 
         require(
             player.advancedHandCards.containsAll(listOf(card1, card2, card3)) &&
@@ -490,6 +508,11 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
             // Check: Sind wir am Ende der Liste angekommen?
             if (gameState.currentPlayer >= gameState.playerList.size) {
+                if (gameState.round >= 8) {
+                    rootService.gameService.showResults(gameState)
+                    onAllRefreshables { refreshAfterGameEnd() }
+                    return
+                }
                 // round finished
                 endRound()
             } else {
