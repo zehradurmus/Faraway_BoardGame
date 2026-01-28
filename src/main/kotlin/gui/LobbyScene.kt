@@ -11,7 +11,11 @@ import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
 
-
+/**
+ * Online lobby scene that shows the room code and connected players.
+ * Hosts can toggle advanced mode and start the game, clients wait for the host.
+ * Players can leave the lobby and return to the main menu.
+ */
 class LobbyScene(
     private val rootService: RootService,
     advancedInitial: Boolean,
@@ -26,7 +30,7 @@ class LobbyScene(
     private val centerX get() = sceneW / 2
     private val maxPlayers = 6
 
-    private var roomCode: String = initialRoomCode
+    private val roomCode: String = initialRoomCode
     private val playerNames: MutableList<String> = initialPlayerNames.toMutableList()
     private val playerTypes: MutableList<PlayerType> = initialPlayerTypes.toMutableList()
 

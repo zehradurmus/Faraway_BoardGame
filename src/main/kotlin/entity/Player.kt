@@ -8,12 +8,12 @@ import kotlinx.serialization.Serializable
  * @property points current points of the player
  * @property isHost true if the player is the host
  * @property isBot true if the player is a bot
- * @property Id unique id of the player
+ * @property id unique id of the player
  * @property playedRegion the region card played by the player
  */
 @Serializable
 open class Player (val name : String, val type: PlayerType, var points:Int = 0, val isHost: Boolean = false,
-                   val isBot: Boolean = false , val Id: Int = -1, var playedRegion: Card?){
+                   val isBot: Boolean = false , val id: Int = -1, var playedRegion: Card?){
 
     /** Cards in the player hand. */
     var handCards : MutableList<Card> = mutableListOf()

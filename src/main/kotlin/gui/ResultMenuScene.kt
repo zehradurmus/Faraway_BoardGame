@@ -7,7 +7,10 @@ import tools.aqua.bgw.components.uicomponents.Label
 import tools.aqua.bgw.visual.ImageVisual
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.core.Color
-
+/**
+ * Result screen that displays each player's score after the game ends.
+ * Shows points per region card, sanctuary total, and the final total score.
+ */
 class ResultMenuScene(
     private val rootService: RootService
 ) : BoardGameScene(1920, 1080), Refreshable {

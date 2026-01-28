@@ -9,7 +9,7 @@ import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
 
-
+/** Scene shown to a client after joining a room while waiting for the host to start the game. */
 class WaitingForHostScene(
     private val roomCode: String,
     private val onLeaveToMain: () -> Unit

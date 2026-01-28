@@ -43,17 +43,16 @@ class BotService(private val rootService: RootService): Refreshable, AbstractRef
         }
 
     }
-    private fun smartBotEvaluate(player: Player){
-
-    }
+    //private fun smartBotEvaluate(player: Player)
 
     override fun refreshAfterEndTurn(){
         val game = checkNotNull(rootService.currentGame).gameState
-        val nextPlayer = game.playerList[game.currentPlayer] //game.playerList[(game.currentPlayer + 1 ) % game.playerList.size]
+        val nextPlayer = game.playerList[game.currentPlayer]
+        //game.playerList[(game.currentPlayer + 1 ) % game.playerList.size]
         if (nextPlayer.type == PlayerType.BOT_EASY) {
             stupidBotEvaluate(nextPlayer)
         } else {
-            smartBotEvaluate(nextPlayer)
+           // smartBotEvaluate(nextPlayer)
         }
     }
 
@@ -63,14 +62,17 @@ class BotService(private val rootService: RootService): Refreshable, AbstractRef
             if (currentBot.handCards[i].quest == null){
                 continue
             }
-            if(currentBot.handCards[maxFameIndex].quest==null || checkNotNull(currentBot.handCards[i].quest).fame>checkNotNull(currentBot.handCards[maxFameIndex].quest).fame){
+            if(currentBot.handCards[maxFameIndex].quest==null ||
+                checkNotNull(currentBot.handCards[i].quest).fame>
+                checkNotNull(currentBot.handCards[maxFameIndex].quest).fame){
                 maxFameIndex = i
             }
         }
         if(currentBot.handCards[maxFameIndex].quest == null){
             val randomSanctuaryCardIndex = Random.nextInt(0,currentBot.handCards.size)
             println("choose random$randomSanctuaryCardIndex")
-            rootService.playerActionService.playRegionCard(currentBot.handCards[randomSanctuaryCardIndex])
+            rootService.playerActionService.
+            playRegionCard(currentBot.handCards[randomSanctuaryCardIndex])
             return
         }
         println("choose $maxFameIndex")
@@ -84,7 +86,9 @@ class BotService(private val rootService: RootService): Refreshable, AbstractRef
             if (game.newRegionsField[i].quest == null){
                 continue
             }
-            if(game.newRegionsField[maxFameIndex].quest==null ||checkNotNull(game.newRegionsField[i].quest).fame>checkNotNull(game.newRegionsField[maxFameIndex].quest).fame){
+            if(game.newRegionsField[maxFameIndex].
+                quest==null ||checkNotNull(game.newRegionsField[i].quest).
+                fame>checkNotNull(game.newRegionsField[maxFameIndex].quest).fame){
                 maxFameIndex = i
             }
         }

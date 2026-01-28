@@ -12,7 +12,7 @@ import tools.aqua.bgw.core.Color
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
-
+/** Menu scene for hosting or joining an online BGW-Net game session. */
 class HostScene(
     private val rootService: RootService,
     private val advanced: Boolean,

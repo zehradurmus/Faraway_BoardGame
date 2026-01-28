@@ -10,7 +10,7 @@ import tools.aqua.bgw.visual.ImageVisual
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.core.Color
 import tools.aqua.bgw.core.Alignment
-
+/** Scene that displays the winner after game end and provides a button to open the result table. */
 class WinnerScene(
     private val rootService: RootService,
     private val onShowResults: () -> Unit

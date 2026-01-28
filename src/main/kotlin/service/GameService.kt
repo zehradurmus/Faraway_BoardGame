@@ -4,7 +4,7 @@ import entity.Card
 import kotlinx.serialization.json.Json
 
 import java.io.File
-import kotlinx.serialization.Serializable
+
 import kotlinx.serialization.encodeToString
 
 /**
@@ -49,27 +49,15 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      *  - the table is initialized correctly.
      *  - current player is set to the first player.
      */
-    fun startGame(
-        isOnline: Boolean,
-        advanced: Boolean,
-        random: Boolean,
-        playerNames: MutableList<String>,
-        playerTypes: MutableList<PlayerType>,
-        onlineNotHost: Boolean = false,
-        hostedGameDrawStack: List<Int>?,
-        hostedGameSanctuaryStack: List<Int>?
-    ): Faraway {
+    fun startGame(isOnline: Boolean, advanced: Boolean, random: Boolean,
+        playerNames: MutableList<String>, playerTypes: MutableList<PlayerType>,
+        onlineNotHost: Boolean = false, hostedGameDrawStack: List<Int>?,
+        hostedGameSanctuaryStack: List<Int>?): Faraway {
 
         require(playerNames.size in 2..6) { "Player count must be between 2 and 6." }
 
-        val gameState = GameState(
-            currentPlayer = 0,
-            round = 1,
-            isOnline = isOnline,
-            simSpeed = 1,
-            random = random,
-            advanced = advanced
-        )
+        val gameState = GameState(currentPlayer = 0, round = 1, isOnline = isOnline,
+            simSpeed = 1, random = random, advanced = advanced)
 
         val game = Faraway(gameState)
 
@@ -96,9 +84,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
         val playerList = mutableListOf<Player>()
 
-//        for (name in playerNames) {
-//            addPlayer(playerList, name)
-//        }
         // Add players, now with types
         assert(playerNames.size == playerTypes.size)
         if (playerNames.size != playerTypes.size) {
@@ -110,24 +95,20 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
         gameState.playerList = playerList
 
-        if (gameState.random) {
-            playerList.shuffle()
-        }
+        if (gameState.random) { playerList.shuffle() }
 
         gameState.currentPlayer = 0
 
         if (!advanced && !onlineNotHost) {
             repeat(3) {
                 for (player in gameState.playerList) {
-                    player.handCards.add(gameState.regionCardsStack.removeAt(0))
-                }
+                    player.handCards.add(gameState.regionCardsStack.removeAt(0))}
             }
         } else if(advanced){
             repeat(5) {
                 for (player in gameState.playerList) {
                     player.advancedHandCards.add(gameState.regionCardsStack.removeAt(0))
-                    rootService.networkService.allAdvancedStartingHandCards.add(player.advancedHandCards.last())
-                }
+                    rootService.networkService.allAdvancedStartingHandCards.add(player.advancedHandCards.last())}
             }
 
         }
