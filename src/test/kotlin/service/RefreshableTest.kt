@@ -17,8 +17,10 @@ class RefreshableTest : Refreshable {
     var refreshAfterAdvancedCardSelected : Boolean = false
     var refreshAfterGameEnd : Boolean = false
     var refreshAfterEndTurn : Boolean = false
+    /**
+     *Resets all refresh flags to false
+     */
 
-    // Resets all refresh flags to false
     fun reset(){
         refreshAfterStartGame = false
         refreshAfterLoadGame = false
