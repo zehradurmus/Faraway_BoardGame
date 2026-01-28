@@ -32,7 +32,11 @@ class BotService(private val rootService: RootService): Refreshable, AbstractRef
                 println("botPlaysRegionCard")
                 botPlaysRegionCard(game,currentBot)
             }
+
             Phase.ENDING_EXPLORATION,Phase.FINDING_SANCTUARIES -> {
+                if (game.currentPhase==Phase.FINDING_SANCTUARIES){
+                    game.currentPhase =  Phase.ENDING_EXPLORATION
+                }
                 println("botPicksSanctuaryCard")
                 botPicksSanctuaryCard(game,currentBot)
                 println("botPicksRegionCard")
