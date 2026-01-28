@@ -431,11 +431,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         val game = rootService.currentGame ?: throw IllegalStateException("No active game.")
         val gameState = game.gameState
 
-
-        println(gameState.currentPhase)
-
         val activePlayer = gameState.playerList[gameState.currentPlayer]
-        println("it was ${activePlayer.name}'s turn ")
         // is player allowed to end turn
         if (gameState.currentPhase == Phase.EXPLORING_REGION && activePlayer.playedRegion == null) {
             throw IllegalStateException("You must play a region card before ending your turn.")
