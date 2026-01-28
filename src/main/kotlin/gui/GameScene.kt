@@ -855,7 +855,7 @@ class GameScene (private val rootService: RootService) :
 
             if(safedGameName.isNotEmpty()) {
                 // safe
-                rootService.gameService.saveGame(fileName = safedGameName)
+                rootService.gameService.saveGame("save_1")
                 //back to menu
                 onQuitGame?.invoke()
             } else {
