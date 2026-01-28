@@ -11,7 +11,7 @@ import tools.aqua.bgw.visual.ImageVisual
 
 /** Scene shown to a client after joining a room while waiting for the host to start the game. */
 class WaitingForHostScene(
-    private val roomCode: String,
+    roomCode: String,
     private val onLeaveToMain: () -> Unit
 ) : MenuScene(1200, 800), Refreshable {
 

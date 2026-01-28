@@ -30,6 +30,10 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
     val allCards: List<Card> = rootService.gameService.loadAllCards()
 
+    var myLocalPlayerType: PlayerType = PlayerType.PLAYER
+
+    var onPlayerListUpdated: ((List<String>) -> Unit)? = null
+
     fun hostGame(secret: String, name: String, sessionID: String?){
         if(!connect(secret, name)){
             error("Error while connecting to the server")
@@ -98,13 +102,19 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     fun startNewJoinedGame(message: InitMessage, playerName: String, playerType: PlayerType){
         val playerNames = message.players.map { it.first }.toMutableList()
 
-        // We don't care about the other player types on the network, so we just assign one
-        val playerTypes = MutableList(message.players.size - 1) { PlayerType.PLAYER }
-        playerTypes.add(playerType)
+        // set type of local player to assigned type & set all other players to human because we do not care of the type
+        val playerTypes = playerNames.map { name ->
+            if (name == playerName) {
+                this.myLocalPlayerType
+            } else {
+                PlayerType.PLAYER
+            }
+        }.toMutableList()
 
         val handCards = message.players.map { it.second }
         rootService.gameService.startGame(
-            true, message.isAdvanced, false, playerNames, playerTypes, true, message.drawStack, message.sanctuaryStack)
+            true, message.isAdvanced, false, playerNames, playerTypes, true,
+            message.drawStack, message.sanctuaryStack)
         val game = rootService.currentGame
         checkNotNull(game)
         if (!message.isAdvanced){

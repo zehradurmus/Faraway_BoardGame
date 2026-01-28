@@ -15,10 +15,9 @@ import tools.aqua.bgw.visual.ImageVisual
 /** Menu scene for hosting or joining an online BGW-Net game session. */
 class HostScene(
     private val rootService: RootService,
-    private val advanced: Boolean,
     private val onBackToMain: () -> Unit,
-    private val onCreatedRoom: (roomCode: String, advanced: Boolean) -> Unit,
-    private val onJoinedRoom: (roomCode: String, advanced: Boolean) -> Unit
+    private val onCreatedRoom: (roomCode: String) -> Unit,
+    private val onJoinedRoom: (roomCode: String) -> Unit
 ) : MenuScene(1200, 800), Refreshable {
 
     private val sceneW = 1200
@@ -149,12 +148,13 @@ class HostScene(
 
         if (name.isNotEmpty() && code.isNotEmpty()) {
             val secret = "SoFarAway"
+            rootService.networkService.myLocalPlayerType = currentType
             rootService.networkService.joinGame(
                 secret = secret,
                 name = name,
                 sessionID = code
             )
-            onJoinedRoom(code, advanced)
+            onJoinedRoom(code)
         }
     }
 
@@ -163,17 +163,17 @@ class HostScene(
         offsetY = panelY + 180
     ) {
         val name = nameInput.text.trim()
-        val type = currentType
         val code = codeInput.text.trim()
 
         if (name.isNotEmpty()) {
             val secret = "SoFarAway"
+            rootService.networkService.myLocalPlayerType = currentType
             rootService.networkService.hostGame(
                 secret = secret,
                 name = name,
                 sessionID = code
             )
-            onCreatedRoom(code, advanced)
+            onCreatedRoom(code)
         }
     }
 

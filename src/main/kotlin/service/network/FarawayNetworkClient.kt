@@ -63,6 +63,7 @@ class FarawayNetworkClient(
             check(networkService.connectionState == ConnectionState.WAITING_FOR_GUESTS ||
                     networkService.connectionState == ConnectionState.WAITING_FOR_INIT)
             allPlayerNames.add(notification.sender)
+            networkService.onPlayerListUpdated?.invoke(allPlayerNames)
         }
 
     }

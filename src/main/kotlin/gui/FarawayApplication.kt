@@ -48,19 +48,22 @@ class FarawayApplication :
             onHost = {
                 hostScene = HostScene(
                     rootService = rootService,
-                    advanced = false,
                     onBackToMain = {
                         rootService.networkService.disconnect()
                         showMenuScene(mainMenuScene)
                     },
-                    onCreatedRoom = { roomCode, adv ->
+                    onCreatedRoom = { roomCode ->
                         val initialNames = rootService.networkService.client?.allPlayerNames?:
                             listOf(rootService.networkService.client?.playerName ?: "Host")
                         val initialTypes = MutableList(initialNames.size) { PlayerType.PLAYER }
 
+                        if (initialTypes.isNotEmpty()) {
+                            initialTypes[0] = rootService.networkService.myLocalPlayerType
+                        }
+
                         lobbyScene = LobbyScene(
                             rootService = rootService,
-                            advancedInitial = adv,
+                            advancedInitial = false,
                             isHost = true,
                             initialRoomCode = roomCode,
                             initialPlayerNames = initialNames,
@@ -70,10 +73,13 @@ class FarawayApplication :
                                 showMenuScene(mainMenuScene)
                             }
                         )
+                        rootService.networkService.onPlayerListUpdated = { names ->
+                            lobbyScene.updateLobby(newNames = names)
+                        }
                         rootService.addRefreshable(lobbyScene)
                         showMenuScene(lobbyScene)
                     },
-                    onJoinedRoom = { roomCode, adv ->
+                    onJoinedRoom = { roomCode ->
                         waitingForHostScene = WaitingForHostScene(
                             roomCode = roomCode,
                             onLeaveToMain = {
