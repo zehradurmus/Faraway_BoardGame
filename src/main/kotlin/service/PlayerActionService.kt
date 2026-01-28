@@ -1,7 +1,6 @@
 package service
 import entity.*
 
-import kotlinx.serialization.Serializable
 import service.network.ConnectionState
 
 /**
