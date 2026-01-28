@@ -40,6 +40,7 @@ class LoadGameTest {
         val jsonString = Json.encodeToString(originalGame)
 
         val file = File(testPath)
+        file.parentFile?.mkdirs()
         file.writeText(jsonString)
 
         // Execute

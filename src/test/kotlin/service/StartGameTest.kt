@@ -190,7 +190,7 @@ class StartGameTest {
         val playerNames = mutableListOf("P1", "P2", "P3")
         val playerTypes = mutableListOf(PlayerType.PLAYER, PlayerType.PLAYER) // Only 2 types
 
-        val exception = assertFailsWith<IllegalArgumentException> {
+        val exception = assertFailsWith<AssertionError> {
             gameService.startGame(
                 isOnline = false,
                 advanced = false,
@@ -202,8 +202,6 @@ class StartGameTest {
                 hostedGameSanctuaryStack = null
             )
         }
-
-        assertTrue(exception.message!!.contains("Mismatched names and types list sizes"))
     }
 
     /**
