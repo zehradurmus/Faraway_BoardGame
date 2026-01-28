@@ -601,6 +601,11 @@ class GameScene (private val rootService: RootService) :
             // pauseMenuPane.isVisible = false
             // safeGamePane.isVisible = true
 
+            // disable button online
+            if (rootService.currentGame?.gameState?.isOnline == true) {
+                this.isDisabled = true
+                visual = ColorVisual(150, 145, 120)
+            }
             // safe
             rootService.gameService.saveGame("save_1")
             //back to menu
