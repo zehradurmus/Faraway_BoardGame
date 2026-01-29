@@ -34,7 +34,7 @@ class BotService(private val rootService: RootService): Refreshable, AbstractRef
             }
 
             Phase.ENDING_EXPLORATION,Phase.FINDING_SANCTUARIES -> {
-                if (game.currentPhase==Phase.FINDING_SANCTUARIES){
+                if (game.currentPhase == Phase.FINDING_SANCTUARIES){
                     game.currentPhase =  Phase.ENDING_EXPLORATION
                 }
                 println("botPicksSanctuaryCard")
@@ -53,15 +53,24 @@ class BotService(private val rootService: RootService): Refreshable, AbstractRef
     }
     //private fun smartBotEvaluate(player: Player)
 
+    // TODO:
+    // update after undo and redo
+    // advanced mode compatibility (select cards from advanced mode popup)
+
     override fun refreshAfterEndTurn(){
-        val game = checkNotNull(rootService.currentGame).gameState
-        val nextPlayer = game.playerList[game.currentPlayer]
-        //game.playerList[(game.currentPlayer + 1 ) % game.playerList.size]
-        if (nextPlayer.type == PlayerType.BOT_EASY) {
-            stupidBotEvaluate(nextPlayer)
-        } else {
-           // smartBotEvaluate(nextPlayer)
-        }
+        // Start a thread to avoid blocking behavior due to passive waiting
+        Thread {
+            val game = checkNotNull(rootService.currentGame).gameState
+            val nextPlayer = game.playerList[game.currentPlayer]
+
+            Thread.sleep(game.simSpeed)
+
+            if (nextPlayer.type == PlayerType.BOT_EASY) {
+                stupidBotEvaluate(nextPlayer)
+            } else {
+                // smartBotEvaluate(nextPlayer)
+            }
+        }.start()
     }
 
     private fun botPlaysRegionCard(game: GameState, currentBot: Player){

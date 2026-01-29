@@ -57,7 +57,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         require(playerNames.size in 2..6) { "Player count must be between 2 and 6." }
 
         val gameState = GameState(currentPlayer = 0, round = 1, isOnline = isOnline,
-            simSpeed = 1, random = random, advanced = advanced)
+            simSpeed = 1000, random = random, advanced = advanced)
 
         val game = Faraway(gameState)
 

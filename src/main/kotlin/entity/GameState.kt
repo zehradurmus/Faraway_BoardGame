@@ -12,7 +12,7 @@ import kotlinx.serialization.Serializable
  * @property advanced true if mode is advanced
  */
 @Serializable
-data class GameState(var currentPlayer: Int, var round: Int, val isOnline: Boolean, var simSpeed: Int,
+data class GameState(var currentPlayer: Int, var round: Int, val isOnline: Boolean, var simSpeed: Long,
                      var random: Boolean, var advanced: Boolean) {
 
     /** Stack of region cards. */

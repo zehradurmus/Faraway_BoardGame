@@ -644,7 +644,7 @@ class GameScene (private val rootService: RootService) :
                 val input = this.text.toIntOrNull()
 
                 if (input != null && input >= 0) {
-                    rootService.currentGame?.gameState?.simSpeed = input
+                    rootService.currentGame?.gameState?.simSpeed = input.toLong()
                     println("safed: $input ms")
                 } else {
                     println("Invalid input! Please enter value between 0 and 10000.")
