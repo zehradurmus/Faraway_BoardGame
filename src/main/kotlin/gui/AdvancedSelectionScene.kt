@@ -1,6 +1,7 @@
 package gui
 
 import entity.Card
+import entity.PlayerType
 import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.components.ComponentView
@@ -293,6 +294,15 @@ class AdvancedSelectionScene (private val rootService: RootService) :
         playersPickedHand.clear()
         select3of5Layout.clear()
 
+        if (myself.type != PlayerType.PLAYER) {
+            nameLabel.text = "Bot ${myself.name} is selecting his hand:"
+
+            readyButton.isVisible = false
+            select3of5Pane.isVisible = false
+
+            return
+        }
+
         val playerIcon = if (myself.isBot) {
             if (game.areBotsHard) {
                 "🦾" // hard bot
@@ -382,12 +392,19 @@ class AdvancedSelectionScene (private val rootService: RootService) :
             waitingPane.isVisible = false
 
             if (!game.gameState.isOnline) {
-                val nextPlayerName = game.gameState.playerList[game.gameState.currentPlayer].name
-                nextTurnLabel.text = "Confirm for $nextPlayerName:"
+                val nextPlayer = game.gameState.playerList[game.gameState.currentPlayer]
 
-                switchPlayerPane.isVisible = true
-                select3of5Pane.isVisible = false
-                playersPickedHand.isVisible = false
+                // hide overlays for bots
+                if (nextPlayer.type == PlayerType.PLAYER) {
+                    nextTurnLabel.text = "Confirm for ${nextPlayer.name}:"
+                    switchPlayerPane.isVisible = true
+
+                    select3of5Pane.isVisible = false
+                    playersPickedHand.isVisible = false
+                } else {
+                    switchPlayerPane.isVisible = false
+                    select3of5Pane.isVisible = false
+                }
             } else {
                 waitingPane.isVisible = true
                 select3of5Pane.isVisible = false
