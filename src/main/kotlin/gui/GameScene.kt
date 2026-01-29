@@ -1269,6 +1269,8 @@ class GameScene (private val rootService: RootService) :
         val game = rootService.currentGame
         checkNotNull(game) {"No started game found."}
 
+        val allPlayersReady = game.gameState.playerList.all { it.playerRegionCards.size == game.gameState.round }
+
         for (col in 0 until otherPlayersLayout.columns) {
             for (row in 0 until otherPlayersLayout.rows) {
                 otherPlayersLayout[col, row] = null
@@ -1395,7 +1397,16 @@ class GameScene (private val rootService: RootService) :
                     front = cardImageLoader.getCardImage(card.id),
                     back = cardImageLoader.getBackside(cardImageLoader.isSanctuary(card.id))
                 )
-                cardView.showFront()
+                val isCardFromCurrentRound = (index == player.playerRegionCards.lastIndex) &&
+                        (player.playerRegionCards.size == game.gameState.round)
+
+                val shouldHide = isCardFromCurrentRound && (game.gameState.currentPhase == Phase.EXPLORING_REGION)
+
+                if (shouldHide) {
+                    cardView.showBack()
+                } else {
+                    cardView.showFront()
+                }
 
                 // position in grid
                 val col = index % 4
