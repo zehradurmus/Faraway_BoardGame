@@ -465,7 +465,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         }
 
         if(gameState.currentPhase == Phase.ENDING_EXPLORATION &&
-            activePlayer.name == rootService.networkService.client?.playerName
+            activePlayer.name == rootService.networkService.client?.playerName && gameState.round < 8
             ) {
 
             rootService.networkService.sendPhaseTwo(pickedSanctuaryCard,activePlayer.handCards.last())

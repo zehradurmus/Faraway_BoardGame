@@ -26,9 +26,9 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     var turnCounter: Int = 0
 
     val allAdvancedStartingHandCards = mutableListOf<Card>()
-    val selectedStartingHandCards = mutableListOf<Card>()
+    private val selectedStartingHandCards = mutableListOf<Card>()
 
-    val allCards: List<Card> = rootService.gameService.loadAllCards()
+    private val allCards: List<Card> = rootService.gameService.loadAllCards()
 
     var myLocalPlayerType: PlayerType = PlayerType.PLAYER
 
@@ -200,14 +200,14 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         this.connectionState = newState
     }
     fun sendSelectedRegionCard(card: Card){
-        require(connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD){} //missing check if its actually phase1
+        require(connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD){}
         val message = SelectedRegionCardMessage(card.id)
         client?.sendGameActionMessage(message)
         turnCounter++
 
     }
     fun receiveSelectedRegionCard(message: SelectedRegionCardMessage, sender: String){
-        require(connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT){}//missing check if its actually phase1
+        require(connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT){}
         val selectedRegionCard = allCards.find{ card -> card.id == message.selectedCard  }
         checkNotNull(selectedRegionCard)
         rootService.playerActionService.playRegionCard(selectedRegionCard, false)
@@ -222,7 +222,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     }
 
     fun sendPhaseTwo(sanctuaryCard: Card?, card: Card?){
-        require(connectionState == ConnectionState.PLAYING_PHASE_TWO) //missing check if its actually phase2
+        require(connectionState == ConnectionState.PLAYING_PHASE_TWO)
         val message = PhaseTwoMessage(sanctuaryCard?.id, card?.id)
         client?.sendGameActionMessage(message)
         turnCounter++
@@ -231,20 +231,21 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
     fun receivePhaseTwo(message: PhaseTwoMessage, sender: String){
         require(connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+        if(message.selectedSanctuaryCard != null) {
+            val sanctuaryCard = allCards.find{ card -> card.id == message.selectedSanctuaryCard}
+            checkNotNull(sanctuaryCard)
+            rootService.playerActionService.pickSanctuaryCard(sanctuaryCard, false)
+        }
+        else {
+            rootService.playerActionService.skipSanctuarySelection()
+        }
         if(message.selectedRegionCard != null){
             val regionCard = allCards.find{ card -> card.id == message.selectedRegionCard }
             checkNotNull(regionCard)
             rootService.playerActionService.pickRegionCard(regionCard)
             rootService.playerActionService.endTurn()
         }
-        if(message.selectedSanctuaryCard != null) {
-            val sanctuaryCard = allCards.find{ card -> card.id == message.selectedSanctuaryCard}
-            checkNotNull(sanctuaryCard)
-            rootService.playerActionService.pickSanctuaryCard(sanctuaryCard, false)
-            } else {
-                rootService.playerActionService.skipSanctuarySelection()
-        }
-        if(message.selectedSanctuaryCard == null && message.selectedRegionCard == null){
+        if(message.selectedRegionCard == null){
             rootService.playerActionService.endTurn()
         }
 
