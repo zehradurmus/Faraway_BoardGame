@@ -40,6 +40,7 @@ class RootService {
         gameService.addRefreshable(newRefreshable)
         playerActionService.addRefreshable(newRefreshable)
         networkService.addRefreshable(newRefreshable)
+        botService.addRefreshable(newRefreshable)
     }
 
     /**
