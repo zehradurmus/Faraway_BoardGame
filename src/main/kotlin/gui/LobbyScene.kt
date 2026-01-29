@@ -190,8 +190,7 @@ class LobbyScene(
 
             if (i < playerNames.size) {
                 val name = playerNames[i]
-                val prefix = if (i==0) "(Host) " else ""
-                label.text = "${i + 1}.  $prefix$name"
+                label.text = "${i + 1}.  $name"
                 label.isVisible = true
 
                 if (isHost) {

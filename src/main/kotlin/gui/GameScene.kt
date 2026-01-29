@@ -1604,8 +1604,10 @@ class GameScene (private val rootService: RootService) :
             true
         }
 
-        // button hidden when not myTurn
-        if (!isMyTurn) return
+        // button hidden when not myTurn OR player is a bot
+        if (!isMyTurn || activePlayer.type != PlayerType.PLAYER) {
+            return
+        }
 
         // button visible after EXPLORING REGION phase OR after ENDING EXPLORATION phase
         if (game.gameState.currentPhase == Phase.EXPLORING_REGION) {
@@ -1687,8 +1689,13 @@ class GameScene (private val rootService: RootService) :
             else {
                 selectSanctuaryPane.isVisible = false
 
-                noSanctuariesPane.isVisible = true
-                noSanctuariesPane.toFront()
+                // bot does not need the overlay
+                if (activePlayer.type == PlayerType.PLAYER) {
+                    noSanctuariesPane.isVisible = true
+                    noSanctuariesPane.toFront()
+                } else {
+                    noSanctuariesPane.isVisible = false
+                }
             }
         } else {
             // wrong phase or not my turn

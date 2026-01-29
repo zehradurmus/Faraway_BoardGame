@@ -40,6 +40,7 @@ class BotService(private val rootService: RootService): Refreshable, AbstractRef
                 println("botPicksSanctuaryCard")
                 botPicksSanctuaryCard(game,currentBot)
                 if(game.round == 8){
+                    rootService.playerActionService.endTurn()
                     return
                 }
                 println("botPicksRegionCard")
@@ -84,6 +85,7 @@ class BotService(private val rootService: RootService): Refreshable, AbstractRef
         }
         println("choose $maxFameIndex")
         rootService.playerActionService.playRegionCard(currentBot.handCards[maxFameIndex])
+        rootService.playerActionService.endTurn()
     }
 
 
@@ -108,6 +110,7 @@ class BotService(private val rootService: RootService): Refreshable, AbstractRef
         }
         println("choose $maxFameIndex")
         rootService.playerActionService.pickRegionCard(game.newRegionsField[maxFameIndex])
+        rootService.playerActionService.endTurn()
     }
 
 
