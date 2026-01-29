@@ -113,9 +113,6 @@ class LobbyScene(
             isDisabled = false
             onMouseClicked = {
                 if (!isDisabled) {
-                    val playerNames = rootService.networkService.client?.allPlayerNames
-                    val playerTypes = initialPlayerTypes.toMutableList()
-                    checkNotNull(playerNames)
                     rootService.networkService.startNewHostedGame(playerNames, playerTypes, advanced)
                 }
             }

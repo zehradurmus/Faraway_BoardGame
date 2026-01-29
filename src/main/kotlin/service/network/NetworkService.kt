@@ -72,14 +72,29 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         val game = rootService.currentGame
         checkNotNull(game)
         println(game.gameState.regionCardsStack.size)
-        val message = InitMessage (
-            game.gameState.playerList.map{player ->
-                player.name to player.handCards.map { it.id } },
-            game.gameState.regionCardsStack.map { card -> card.id},
-            game.gameState.sanctuaryCardsStack.map { card -> card.id },
-            isAdvanced = isAdvanced
-        )
-        client?.sendGameActionMessage(message)
+        if(!isAdvanced) {
+            val message = InitMessage(
+                game.gameState.playerList.map { player ->
+                    player.name to player.handCards.map { it.id }
+                },
+                game.gameState.regionCardsStack.map { card -> card.id },
+                game.gameState.sanctuaryCardsStack.map { card -> card.id },
+                isAdvanced = isAdvanced
+            )
+            client?.sendGameActionMessage(message)
+        }
+        else {
+            val message = InitMessage(
+                game.gameState.playerList.map { player ->
+                    player.name to player.advancedHandCards.map { it.id }
+                },
+                game.gameState.regionCardsStack.map { card -> card.id },
+                game.gameState.sanctuaryCardsStack.map { card -> card.id },
+                isAdvanced = isAdvanced
+            )
+            client?.sendGameActionMessage(message)
+        }
+
         repeat(game.gameState.playerList.size + 1) {
             game.gameState.newRegionsField.add(
                 game.gameState.regionCardsStack.removeAt(0)
@@ -131,6 +146,13 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             }
         }
         else {
+            for(i in 0..<game.gameState.playerList.size) {
+                game.gameState.playerList[i].advancedHandCards.add(allCards[handCards[i][0]])
+                game.gameState.playerList[i].advancedHandCards.add(allCards[handCards[i][1]])
+                game.gameState.playerList[i].advancedHandCards.add(allCards[handCards[i][2]])
+                game.gameState.playerList[i].advancedHandCards.add(allCards[handCards[i][3]])
+                game.gameState.playerList[i].advancedHandCards.add(allCards[handCards[i][4]])
+            }
             updateConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
         }
         repeat(game.gameState.playerList.size + 1) {
@@ -262,6 +284,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
         }
         if(receivedStartingHandMessages == game.gameState.playerList.size-1 && pickedStartingHand){
+            onAllRefreshables { refreshAfterAdvancedSelectionFinished() }
             allAdvancedStartingHandCards.removeAll(selectedStartingHandCards)
             game.gameState.regionCardsStack.addAll(allAdvancedStartingHandCards)
             if(game.gameState.playerList[0].name == client?.playerName){

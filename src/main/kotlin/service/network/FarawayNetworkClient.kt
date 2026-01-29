@@ -14,6 +14,10 @@ import tools.aqua.bgw.net.common.response.CreateGameResponseStatus
 import tools.aqua.bgw.net.common.response.JoinGameResponse
 import tools.aqua.bgw.net.common.response.JoinGameResponseStatus
 
+
+/**
+ *
+ */
 class FarawayNetworkClient(
     playerName: String,
     host: String,
