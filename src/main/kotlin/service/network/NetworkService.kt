@@ -283,6 +283,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         checkNotNull(player)
         receivedStartingHandMessages++
         val allCards = rootService.gameService.loadAllCards()
+        println(message.selectedCards.size)
         for(id in message.selectedCards){
             allCards.find { it.id == id }?.let {
                 player.handCards.add(it)

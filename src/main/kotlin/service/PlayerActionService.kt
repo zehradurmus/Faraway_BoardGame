@@ -393,10 +393,12 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         player.advancedHandCards.remove(card3)
 
         // remaining two cards go back to the bottom of the region stack
-        for (remaining in player.advancedHandCards) {
-            gameState.regionCardsStack.add(remaining)
+        if(!gameState.isOnline){
+            for (remaining in player.advancedHandCards) {
+                gameState.regionCardsStack.add(remaining)
+            }
         }
-        if(ourTurn && game.gameState.isOnline){
+        if(player.name == rootService.networkService.client?.playerName && game.gameState.isOnline){
             check(rootService.networkService.connectionState == ConnectionState.SELECT_ADVANCED_MODE_CARDS)
             rootService.networkService.sendStartingHand(player.handCards)
 
