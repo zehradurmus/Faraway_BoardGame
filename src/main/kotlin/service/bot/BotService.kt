@@ -39,6 +39,9 @@ class BotService(private val rootService: RootService): Refreshable, AbstractRef
                 }
                 println("botPicksSanctuaryCard")
                 botPicksSanctuaryCard(game,currentBot)
+                if(game.round == 8){
+                    return
+                }
                 println("botPicksRegionCard")
                 botPicksRegionCard(game,currentBot)
             }
