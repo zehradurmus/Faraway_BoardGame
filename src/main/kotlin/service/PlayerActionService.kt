@@ -459,6 +459,10 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
                 throw IllegalStateException("You must pick a new Region Card before ending your turn.")
             }
         }
+        if(gameState.isOnline && gameState.currentPhase == Phase.ENDING_EXPLORATION && gameState.round == 8
+            && activePlayer.name == rootService.networkService.client?.playerName) {
+            rootService.networkService.sendPhaseTwo(pickedSanctuaryCard, null)
+        }
 
         if(gameState.currentPhase == Phase.ENDING_EXPLORATION &&
             activePlayer.name == rootService.networkService.client?.playerName
