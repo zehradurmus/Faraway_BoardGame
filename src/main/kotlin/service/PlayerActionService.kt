@@ -554,13 +554,15 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         //Increase round number
         gameState.round += 1
-        rootService.networkService.turnCounter = 0
 
         //Refill newRegionsField with (players + 1) region cards
-        repeat(gameState.playerList.size + 1) {
-            check(gameState.regionCardsStack.isNotEmpty()) { "Not enough region cards to refill the center field." }
-            gameState.newRegionsField.add(gameState.regionCardsStack.removeAt(0))
+        if(gameState.round <8) {
+            repeat(gameState.playerList.size + 1) {
+                check(gameState.regionCardsStack.isNotEmpty()) { "Not enough region cards to refill the center field." }
+                gameState.newRegionsField.add(gameState.regionCardsStack.removeAt(0))
+            }
         }
+
 
         //Start next round with player index 0
         gameState.currentPlayer = 0
