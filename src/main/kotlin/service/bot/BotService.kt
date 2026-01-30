@@ -4,6 +4,7 @@ import entity.Card
 import entity.GameState
 import entity.Phase
 import entity.PlayerType
+import entity.Wonders
 import service.AbstractRefreshingService
 
 import service.Refreshable
@@ -21,6 +22,7 @@ import kotlin.random.Random
  * @property rootService gives access to other services and stores the current game instance.
  */
 class BotService(private val rootService: RootService) : Refreshable, AbstractRefreshingService() {
+    var notFullfilledPreq : Map<String,Int> = mapOf()
 
     private fun stupidBotEvaluate() {
 
@@ -58,6 +60,17 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
     }
 
     private fun smartBotEvaluate() {
+        val gameState = checkNotNull(rootService.currentGame).gameState
+        println("current phase : ${gameState.currentPhase}")
+        if(gameState.round <= 3){
+            earlygame(gameState,rootService)
+        }
+        else if(gameState.round <= 6){
+            midGame(gameState,rootService)
+        }
+        else{
+            endGame(gameState,rootService)
+        }
 
     }
 
@@ -165,5 +178,100 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
         )
     }
 
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    private fun endGame(game: GameState,rootService: RootService){}
+    private fun midGame(game: GameState, rootService: RootService){}
+    private fun earlygame(game: GameState,rootService: RootService) {
+        var index : Int? = null
+        val currentBot = game.playerList[game.currentPlayer]
+        when (game.currentPhase) {
+            Phase.EXPLORING_REGION -> {
+                println("Bot plays region card")
+                index = evaluatePlayRegionCard_EARLYGAME(game)
+            }
+            Phase.ENDING_EXPLORATION, Phase.FINDING_SANCTUARIES -> {
+                if (game.currentPhase == Phase.FINDING_SANCTUARIES) {
+                    game.currentPhase = Phase.ENDING_EXPLORATION
+                }
+                println("Bot picks sanctuary card")
+                index = evaluatePickSanctuaryCard_EARLYGAME(game)
+
+                if (game.round == 8) {
+                    rootService.playerActionService.endTurn()
+                    return
+                }
+                println("Bot picks region card")
+                index = evaluatePickRegionCard_EARLYGAME(game)
+
+            }
+
+            else -> return
+        }
+
+
+
+    }
+    private fun evaluatePickRegionCard_EARLYGAME(game: GameState):Int?{return 0}
+    private fun evaluatePickSanctuaryCard_EARLYGAME(game: GameState):Int?{return 0}
+    private fun evaluatePlayRegionCard_EARLYGAME(game: GameState):Int?{
+        var cardsScore = mutableListOf<Int>()
+        var preqSum = 0
+        var index : Int? = null
+        val currentBot = game.playerList[game.currentPlayer]
+        if(game.round == 1){
+            currentBot.handCards.forEach { card ->
+                var eval = 0
+                if(card.clue){
+                    eval+=3
+                }
+                if(card.wonders.animal + card.wonders.mineral + card.wonders.plant >= 1){
+                    eval+= 5
+                }
+                if(card.quest != null){
+                    preqSum = card.quest.prerequisites.animal + card.quest.prerequisites.mineral + card.quest.prerequisites.plant
+                    when(preqSum){
+                        5 -> {
+                            eval += 25
+                        }
+                        4 -> {
+                            val commonType = getCommon(card.quest.prerequisites)
+                            when(commonType){
+                                3 -> eval+= 6
+                                2 -> eval+= 2
+                            }
+                        }
+                        3-> {
+                            val commonType = getCommon(card.quest.prerequisites)
+                            when(commonType){
+                                3-> eval+= 2
+                                2->eval+=1
+                            }
+                        }
+                        2-> {
+                            eval+=4
+                            val commonType = getCommon(card.quest.prerequisites)
+                            if(commonType == 2){
+                                eval++
+                            }
+                        }
+                        1-> eval+=9
+                        0-> eval+= 6
+                    }
+                }
+                cardsScore.add(eval)
+            }
+            index = cardsScore.indexOf(cardsScore.max())
+            return index
+        }
+        else if (game.round == 2){
+
+        }
+       return 0
+    }
+    private fun getCommon(wonders: Wonders):Int{
+        return 0
+    }
+
 
 }
+
