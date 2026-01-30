@@ -1,68 +1,368 @@
 package gui
 
+import entity.Card
 import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.core.BoardGameScene
+import tools.aqua.bgw.components.uicomponents.Button
 import tools.aqua.bgw.components.uicomponents.Label
-import tools.aqua.bgw.visual.ImageVisual
-import tools.aqua.bgw.util.Font
+import tools.aqua.bgw.core.Alignment
 import tools.aqua.bgw.core.Color
+import tools.aqua.bgw.util.Font
+import tools.aqua.bgw.visual.ColorVisual
+import tools.aqua.bgw.visual.ImageVisual
+
 /**
  * Result screen that displays each player's score after the game ends.
+ *
  * Shows points per region card, sanctuary total, and the final total score.
+ * The result table is displayed on the left side and contains clickable
+ * player buttons. Clicking a player opens an overlay that shows the
+ * player's exploration (played region cards, sanctuaries, and hand cards).
+ *
+ * The right side highlights the winner and provides restart and quit controls.
+ * This scene is shown automatically when the game reaches its end state.
  */
+
 class ResultMenuScene(
-    private val rootService: RootService
+    private val rootService: RootService,
+    private val onRestart: () -> Unit,
+    private val onQuit: () -> Unit
 ) : BoardGameScene(1920, 1080), Refreshable {
 
-    /**
-     * 10 Zeilen × 6 Spalten
-     * Zeilen 1–8: Scores pro gespielter Region-Karte
-     * zeile 9: sanctuary karten score
-     * Zeile 10: Total Score
-     */
+    private val imageLoader = CardImageLoader()
+
+    private val tableX = 70
+    private val tableY = 120
+    private val tableW = 1180
+    private val tableH = 860
+
+    private fun pxX(rel: Double): Int = (tableX + tableW * rel).toInt()
+    private fun pxY(rel: Double): Int = (tableY + tableH * rel).toInt()
+
+    private val tableImage = Label(
+        posX = tableX,
+        posY = tableY,
+        width = tableW,
+        height = tableH,
+        text = ""
+    ).apply { visual = ImageVisual("ResultTable.png") }
+
+    private val COL_X = listOf(
+        0.245,
+        0.385,
+        0.525,
+        0.665,
+        0.805,
+        0.945
+    )
+
+
+    private val ROW_Y = listOf(
+        0.130,
+        0.220,
+        0.310,
+        0.400,
+        0.490,
+        0.580,
+        0.670,
+        0.760,
+        0.850,
+        0.945
+    )
+
+    private val cellW = 130
+    private val cellH = 44
+
     private val scoreMatrix: List<List<Label>> = List(10) { row ->
         List(6) { col ->
             Label(
-                posX = 420 + col * 250,
-                posY = 10 + row * 112,
-                width = 130,
-                height = 50,
-                text = ""
+                posX = pxX(COL_X[col]) - cellW / 2,
+                posY = pxY(ROW_Y[row]) - cellH / 2,
+                width = cellW,
+                height = cellH,
+                text = "",
+                alignment = Alignment.CENTER
             ).apply {
-                font = Font(
-                    size = 28,
-                    color = Color.BLACK,
-                    fontWeight = Font.FontWeight.BOLD
-                )
+                font = Font(size = 24, color = Color(20, 20, 20), fontWeight = Font.FontWeight.BOLD)
+                visual = ColorVisual(255, 255, 255, 0)
             }
         }
     }
 
-    init {
-        background = ImageVisual("ResultTable.png")
-        addComponents(*scoreMatrix.flatten().toTypedArray())
+    private val playerBtnW = 150
+    private val playerBtnH = 44
+
+    private val playerButtons: List<Button> = List(6) { col ->
+        Button(
+            posX = pxX(COL_X[col]) - playerBtnW / 2,
+            posY = tableY + 18,
+            width = playerBtnW,
+            height = playerBtnH,
+            text = "PLAYER ${col + 1}"
+        ).apply {
+            font = Font(size = 18, color = Color.WHITE, fontWeight = Font.FontWeight.BOLD)
+            visual = ColorVisual(80, 60, 120)
+            isVisible = false
+            onMouseClicked = { openOverlay(col) }
+        }
     }
 
-    /**
-     * Displays the result table after game end.
-     */
+    private val winnerHeader = Label(
+        posX = 1360,
+        posY = 170,
+        width = 460,
+        height = 70,
+        text = "WINNER",
+        alignment = Alignment.CENTER
+    ).apply {
+        visual = ColorVisual(230, 120, 40)
+        font = Font(size = 28, color = Color(25, 15, 10), fontWeight = Font.FontWeight.BOLD)
+    }
+
+    private val winnerBody = Label(
+        posX = 1360,
+        posY = 240,
+        width = 460,
+        height = 200,
+        text = "",
+        alignment = Alignment.CENTER
+    ).apply {
+        visual = ColorVisual(220, 255, 220)
+        font = Font(size = 30, color = Color(10, 50, 10), fontWeight = Font.FontWeight.BOLD)
+    }
+
+    private val restartButton = Button(
+        posX = 1460,
+        posY = 520,
+        width = 260,
+        height = 80,
+        text = "RESTART"
+    ).apply {
+        visual = ColorVisual(90, 210, 140)
+        font = Font(size = 26, color = Color(10, 20, 10), fontWeight = Font.FontWeight.BOLD)
+        onMouseClicked = { onRestart() }
+    }
+
+    private val quitButton = Button(
+        posX = 1460,
+        posY = 630,
+        width = 260,
+        height = 80,
+        text = "QUIT"
+    ).apply {
+        visual = ColorVisual(255, 90, 90)
+        font = Font(size = 26, color = Color(40, 10, 10), fontWeight = Font.FontWeight.BOLD)
+        onMouseClicked = { onQuit() }
+    }
+
+    private var overlayVisible = false
+
+    private val overlayBackdrop = Label(
+        posX = 0, posY = 0, width = 1920, height = 1080, text = ""
+    ).apply {
+        visual = ColorVisual(0, 0, 0, 210)
+        isVisible = false
+    }
+
+    private val overlayPanel = Label(
+        posX = 60, posY = 80, width = 1800, height = 920, text = ""
+    ).apply {
+        visual = ColorVisual(250, 250, 250, 245)
+        isVisible = false
+    }
+
+    private val overlayTitle = Label(
+        posX = 60, posY = 80, width = 1800, height = 80,
+        text = "", alignment = Alignment.CENTER
+    ).apply {
+        visual = ColorVisual(230, 120, 40)
+        font = Font(size = 34, color = Color(20, 20, 20), fontWeight = Font.FontWeight.BOLD)
+        isVisible = false
+    }
+
+    private val overlayClose = Button(
+        posX = 1760, posY = 92, width = 80, height = 56, text = "X"
+    ).apply {
+        visual = ColorVisual(40, 40, 40)
+        font = Font(size = 24, color = Color.WHITE, fontWeight = Font.FontWeight.BOLD)
+        isVisible = false
+        onMouseClicked = { closeOverlay() }
+    }
+
+    private fun sectionBox(x: Int, y: Int, w: Int, h: Int) =
+        Label(posX = x, posY = y, width = w, height = h, text = "").apply {
+            visual = ColorVisual(240, 240, 240, 255)
+            isVisible = false
+        }
+
+    private val storyBox = sectionBox(80, 180, 1720, 200)
+    private val sanctBox = sectionBox(80, 410, 1720, 200)
+    private val handBox  = sectionBox(80, 640, 1720, 200)
+
+    private val storyLabel = Label(
+        posX = 100, posY = 195, width = 220, height = 44,
+        text = "STORY:", alignment = Alignment.CENTER
+    ).apply {
+        visual = ColorVisual(0, 0, 0, 0)
+        font = Font(size = 22, color = Color(15, 15, 15), fontWeight = Font.FontWeight.BOLD)
+        isVisible = false
+    }
+
+    private val sanctLabel = Label(
+        posX = 100, posY = 425, width = 260, height = 44,
+        text = "SANCTUARIES:", alignment = Alignment.CENTER
+    ).apply {
+        visual = ColorVisual(0, 0, 0, 0)
+        font = Font(size = 22, color = Color(15, 15, 15), fontWeight = Font.FontWeight.BOLD)
+        isVisible = false
+    }
+
+    private val handLabel = Label(
+        posX = 100, posY = 655, width = 240, height = 44,
+        text = "HAND-CARDS:", alignment = Alignment.CENTER
+    ).apply {
+        visual = ColorVisual(0, 0, 0, 0)
+        font = Font(size = 22, color = Color(15, 15, 15), fontWeight = Font.FontWeight.BOLD)
+        isVisible = false
+    }
+
+    private val storySlots = createCardSlots(340, 215, 12)
+    private val sanctSlots = createCardSlots(340, 445, 12)
+    private val handSlots  = createCardSlots(340, 675, 10)
+
+    private fun createCardSlots(startX: Int, startY: Int, max: Int): List<Label> {
+
+        val w = 150
+        val h = 200
+
+        val gap = 40
+
+        return List(max) { i ->
+            Label(
+                posX = startX + i * (w + gap),
+                posY = startY,
+                width = w,
+                height = h,
+                text = ""
+            ).apply {
+                visual = ColorVisual(255, 255, 255, 0)
+                isVisible = false
+            }
+        }
+    }
+
+
+    private fun openOverlay(playerIndex: Int) {
+        val game = rootService.currentGame ?: return
+        if (playerIndex !in game.gameState.playerList.indices) return
+        val player = game.gameState.playerList[playerIndex]
+
+        overlayVisible = true
+        overlayBackdrop.isVisible = true
+        overlayPanel.isVisible = true
+        overlayTitle.isVisible = true
+        overlayClose.isVisible = true
+
+        storyBox.isVisible = true
+        sanctBox.isVisible = true
+        handBox.isVisible = true
+        storyLabel.isVisible = true
+        sanctLabel.isVisible = true
+        handLabel.isVisible = true
+
+        overlayTitle.text = "${player.name.uppercase()}'S EXPLORATION"
+
+        setCardsIntoSlots(player.playerRegionCards, storySlots)
+        setCardsIntoSlots(player.playerSanctuaryCards, sanctSlots)
+        setCardsIntoSlots(player.handCards, handSlots)
+    }
+
+    private fun closeOverlay() {
+        overlayVisible = false
+
+        overlayBackdrop.isVisible = false
+        overlayPanel.isVisible = false
+        overlayTitle.isVisible = false
+        overlayClose.isVisible = false
+
+        storyBox.isVisible = false
+        sanctBox.isVisible = false
+        handBox.isVisible = false
+        storyLabel.isVisible = false
+        sanctLabel.isVisible = false
+        handLabel.isVisible = false
+
+        (storySlots + sanctSlots + handSlots).forEach { it.isVisible = false }
+    }
+
+    private fun setCardsIntoSlots(cards: List<Card>, slots: List<Label>) {
+        slots.forEach {
+            it.isVisible = false
+            it.visual = ColorVisual(255, 255, 255, 0)
+        }
+        val n = minOf(cards.size, slots.size)
+        for (i in 0 until n) {
+            slots[i].visual = imageLoader.getCardImage(cards[i].id)
+            slots[i].isVisible = true
+        }
+    }
+
+
     override fun refreshAfterGameEnd() {
         val game = rootService.currentGame ?: return
         val players = game.gameState.playerList
 
-        players.forEachIndexed { col, player ->
 
-            //  Testwert
-            val totalScore = rootService.gameService.calculatePlayerScore(player)
-
-            // Zeilen 0 bis 7: region-Karten-Scores und zeile 8: sanctuary-Karten-Scores
-            for (row in 0 until 9) {
-                scoreMatrix[row][col].text = player.cardsScore[row].toString()
+        playerButtons.forEachIndexed { idx, btn ->
+            btn.isVisible = idx < players.size
+            if (idx < players.size) {
+                val name = players[idx].name.uppercase()
+                btn.text = if (name.length > 12) name.take(12) + "…" else name
             }
-
-            // Zeile 8: Total Score
-            scoreMatrix[9][col].text = totalScore.toString()
         }
+        players.forEachIndexed { col, player ->
+            for (row in 0 until 9) {
+                scoreMatrix[row][col].text = player.cardsScore.getOrNull(row)?.toString() ?: ""
+            }
+            val total = player.cardsScore.take(9).sum()
+            scoreMatrix[9][col].text = total.toString()
+        }
+
+
+        val winnerName = game.gameState.winner
+        val winnerPlayer = players.find { it.name == winnerName }
+        val winnerPoints = winnerPlayer?.cardsScore?.take(9)?.sum() ?: 0
+        winnerBody.text = "${winnerName.uppercase()}\n\n$winnerPoints POINTS"
+
+        if (overlayVisible) closeOverlay()
+    }
+
+    init {
+        background = ImageVisual("ResultBackground.png")
+
+        addComponents(
+            tableImage,
+            *scoreMatrix.flatten().toTypedArray(),
+            *playerButtons.toTypedArray(),
+            winnerHeader,
+            winnerBody,
+            restartButton,
+            quitButton,
+
+            overlayBackdrop,
+            overlayPanel,
+            overlayTitle,
+            overlayClose,
+            storyBox,
+            sanctBox,
+            handBox,
+            storyLabel,
+            sanctLabel,
+            handLabel,
+            *storySlots.toTypedArray(),
+            *sanctSlots.toTypedArray(),
+            *handSlots.toTypedArray()
+        )
     }
 }

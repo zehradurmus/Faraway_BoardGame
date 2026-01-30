@@ -21,16 +21,18 @@ class FarawayApplication :
     private lateinit var lobbyScene: LobbyScene
     private lateinit var waitingForHostScene: WaitingForHostScene
     private val gameScene = GameScene(rootService)
-    private val resultMenuScene = ResultMenuScene(rootService)
+    private val resultMenuScene = ResultMenuScene(
+        rootService = rootService,
+        onRestart = {
+            showMenuScene(mainMenuScene)
+        },
+        onQuit = {
+            exit()
+        }
+    )
 
 
     private val advancedSelectionScene = AdvancedSelectionScene(rootService)
-    private val winnerScene = WinnerScene(
-        rootService = rootService,
-        onShowResults = {
-            showGameScene(resultMenuScene)
-        }
-    )
 
     init {
         mainMenuScene = MainMenuScene(
@@ -115,7 +117,6 @@ class FarawayApplication :
             gameScene,
             advancedSelectionScene,
             resultMenuScene,
-            winnerScene
         )
 
 
@@ -142,6 +143,6 @@ class FarawayApplication :
         this.showGameScene(gameScene)
     }
     override fun refreshAfterGameEnd() {
-        showGameScene(winnerScene)
+        showGameScene(resultMenuScene)
     }
 }
