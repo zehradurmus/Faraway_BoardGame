@@ -241,9 +241,10 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
                 //if the collected symbols satisfy the prerequisites or there are no prerequisites at all, update
                 // the score
-                if (hasNoRequirements || (mineral >= quest.prerequisites.mineral &&
-                            animal >= quest.prerequisites.animal &&
-                            plant >= quest.prerequisites.plant)) {
+                val checkPrerequisites = (mineral >= quest.prerequisites.mineral &&
+                        animal >= quest.prerequisites.animal &&
+                        plant >= quest.prerequisites.plant)
+                if (hasNoRequirements || checkPrerequisites) {
                     cardScore = calculateFameByQuestType(quest, visibleCards)
                 }
             }
