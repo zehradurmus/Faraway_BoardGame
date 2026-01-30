@@ -451,7 +451,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         val activePlayer = gameState.playerList[gameState.currentPlayer]
         // is player allowed to end turn
         if (gameState.currentPhase == Phase.EXPLORING_REGION) {
-            require(activePlayer.playedRegion != null){("You must play a region card before ending your turn.")}
+            requireNotNull(activePlayer.playedRegion){("You must play a region card before ending your turn.")}
         }
         if (gameState.currentPhase == Phase.ENDING_EXPLORATION && gameState.round < 8) {
             if (activePlayer.handCards.size < 3) {
