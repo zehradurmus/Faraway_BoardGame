@@ -459,21 +459,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
                 throw IllegalStateException("You must pick a new Region Card before ending your turn.")
             }
         }
-        if(gameState.isOnline && gameState.currentPhase == Phase.ENDING_EXPLORATION && gameState.round == 8) {
-            if(activePlayer.name == rootService.networkService.client?.playerName) {
-                rootService.networkService.sendPhaseTwo(pickedSanctuaryCard, null)
-            }
-        }
-
-        if(gameState.currentPhase == Phase.ENDING_EXPLORATION &&
-            activePlayer.name == rootService.networkService.client?.playerName && gameState.round < 8
-            ) {
-
-            rootService.networkService.sendPhaseTwo(pickedSanctuaryCard,activePlayer.handCards.last())
-            rootService.networkService.updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
-            pickedSanctuaryCard = null
-            println("end turn message after phase 2")
-        }
+        sendPhase2MessageCheck()
 
         // case: phase EXPLORING_REGION
         if (gameState.currentPhase == Phase.EXPLORING_REGION) {
@@ -604,6 +590,30 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         }
         rootService.botService.refreshAfterEndTurn()
 
+    }
+
+    private fun sendPhase2MessageCheck(){
+        val game = rootService.currentGame
+        checkNotNull(game)
+        val gameState = game.gameState
+        val activePlayer = gameState.playerList[gameState.currentPlayer]
+
+        val lastRoundOnline = gameState.isOnline &&
+                gameState.currentPhase == Phase.ENDING_EXPLORATION &&
+                gameState.round == 8 && activePlayer.name == rootService.networkService.client?.playerName
+        if(lastRoundOnline) {
+            rootService.networkService.sendPhaseTwo(pickedSanctuaryCard, null)
+        }
+
+        if(gameState.currentPhase == Phase.ENDING_EXPLORATION &&
+            activePlayer.name == rootService.networkService.client?.playerName && gameState.round < 8
+        ) {
+
+            rootService.networkService.sendPhaseTwo(pickedSanctuaryCard,activePlayer.handCards.last())
+            rootService.networkService.updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+            pickedSanctuaryCard = null
+            println("end turn message after phase 2")
+        }
     }
 
 }
