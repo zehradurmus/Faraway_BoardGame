@@ -115,10 +115,10 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
             val randomSanctuaryCardIndex = Random.nextInt(0, currentBot.handCards.size)
             println("choose random$randomSanctuaryCardIndex")
             rootService.playerActionService.playRegionCard(currentBot.handCards[randomSanctuaryCardIndex])
-            return
+        } else {
+            println("choose $maxFameIndex")
+            rootService.playerActionService.playRegionCard(currentBot.handCards[maxFameIndex])
         }
-        println("choose $maxFameIndex")
-        rootService.playerActionService.playRegionCard(currentBot.handCards[maxFameIndex])
         rootService.playerActionService.endTurn()
     }
 
@@ -142,19 +142,19 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
             val randomRegionCardIndex = Random.nextInt(0, game.newRegionsField.size)
             println("choose random $randomRegionCardIndex")
             rootService.playerActionService.pickRegionCard(game.newRegionsField[randomRegionCardIndex])
-            return
+        } else {
+            println("choose $maxFameIndex")
+            rootService.playerActionService.pickRegionCard(game.newRegionsField[maxFameIndex])
         }
-        println("choose $maxFameIndex")
-        rootService.playerActionService.pickRegionCard(game.newRegionsField[maxFameIndex])
         rootService.playerActionService.endTurn()
     }
 
 
     private fun botPicksSanctuaryCard(game: GameState, currentBot: Player) {
         if (currentBot.selectableSanctuaryCards.isEmpty()) {
-            println("no sanctuaries for bots")
-            return
+            println("no sanctuaries for bots"); return
         }
+
         val randomSanctuaryCardIndex = Random.nextInt(0, currentBot.selectableSanctuaryCards.size)
         println("sanctuary random $randomSanctuaryCardIndex")
 
