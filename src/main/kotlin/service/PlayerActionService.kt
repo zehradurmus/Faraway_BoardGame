@@ -398,7 +398,6 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         if(player.name == rootService.networkService.client?.playerName && game.gameState.isOnline){
             check(rootService.networkService.connectionState == ConnectionState.SELECT_ADVANCED_MODE_CARDS)
             rootService.networkService.sendStartingHand(player.handCards)
-
         }
 
         player.advancedHandCards.clear()
@@ -411,6 +410,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             // set back current player in case it has been changed
             game.gameState.currentPlayer = 0
 
+            println("refreshAFterAdvancedSelectionFinished")
             onAllRefreshables { refreshAfterAdvancedSelectionFinished() }
         } else {
             // next player for hot-seat
@@ -418,6 +418,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
                 game.gameState.currentPlayer = (game.gameState.currentPlayer + 1) % game.gameState.playerList.size
             }
 
+            println("refreshAfterAdvancedCardsSelected")
             onAllRefreshables { refreshAfterAdvancedCardSelected() }
         }
     }
