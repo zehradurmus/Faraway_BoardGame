@@ -113,8 +113,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                 )
             }
         }
-        // set game phase
-        gameState.currentPhase = Phase.EXPLORING_REGION
+        // Set game phase
+        gameState.currentPhase = if (advanced) Phase.ADVANCED_MODE_PICK else Phase.EXPLORING_REGION
 
         rootService.currentGame = game
         if(!isOnline) onAllRefreshables { refreshAfterStartGame() }

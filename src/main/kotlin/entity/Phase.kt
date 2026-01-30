@@ -7,6 +7,7 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 enum class Phase {
+    ADVANCED_MODE_PICK,
     EXPLORING_REGION,
     FINDING_SANCTUARIES,
     ENDING_EXPLORATION,

@@ -20,76 +20,101 @@ import kotlin.random.Random
  *
  * @property rootService gives access to other services and stores the current game instance.
  */
-class BotService(private val rootService: RootService): Refreshable, AbstractRefreshingService() {
+class BotService(private val rootService: RootService) : Refreshable, AbstractRefreshingService() {
 
-    private fun stupidBotEvaluate(player: Player){
+    private fun stupidBotEvaluate() {
 
-        val game = checkNotNull(rootService.currentGame).gameState
-        val currentBot = game.playerList[game.currentPlayer]
-        println("current phase : ${game.currentPhase}")
-        when(game.currentPhase){
+        val gameState = checkNotNull(rootService.currentGame).gameState
+        val currentBot = gameState.playerList[gameState.currentPlayer]
+        println("current phase : ${gameState.currentPhase}")
+        when (gameState.currentPhase) {
             Phase.EXPLORING_REGION -> {
-                println("botPlaysRegionCard")
-                botPlaysRegionCard(game,currentBot)
+                println("Bot plays region card")
+                botPlaysRegionCard(gameState, currentBot)
             }
 
-            Phase.ENDING_EXPLORATION,Phase.FINDING_SANCTUARIES -> {
-                if (game.currentPhase == Phase.FINDING_SANCTUARIES){
-                    game.currentPhase =  Phase.ENDING_EXPLORATION
+            Phase.ADVANCED_MODE_PICK -> {
+                println("Bot does advanced mode pick")
+            }
+
+            Phase.ENDING_EXPLORATION, Phase.FINDING_SANCTUARIES -> {
+                if (gameState.currentPhase == Phase.FINDING_SANCTUARIES) {
+                    gameState.currentPhase = Phase.ENDING_EXPLORATION
                 }
-                println("botPicksSanctuaryCard")
-                botPicksSanctuaryCard(game,currentBot)
-                if(game.round == 8){
+                println("Bot picks sanctuary card")
+                botPicksSanctuaryCard(gameState, currentBot)
+                if (gameState.round == 8) {
                     rootService.playerActionService.endTurn()
                     return
                 }
-                println("botPicksRegionCard")
-                botPicksRegionCard(game,currentBot)
+                println("Bot picks region card")
+                botPicksRegionCard(gameState, currentBot)
             }
 
             else -> return
         }
 
     }
-    //private fun smartBotEvaluate(player: Player)
+
+    private fun smartBotEvaluate() {
+
+    }
+
+    // TODO:
+    // let thread enter spin-wait if game is paused
+    private fun botUpdate() {
+        // Start a thread to avoid blocking behavior due to passive waiting
+        Thread {
+            val gameState = checkNotNull(rootService.currentGame).gameState
+            val nextPlayer = gameState.playerList[gameState.currentPlayer]
+
+            Thread.sleep(gameState.simSpeed)
+
+            if (nextPlayer.type == PlayerType.BOT_EASY) {
+                stupidBotEvaluate()
+            } else if (nextPlayer.type == PlayerType.BOT_HARD) {
+                smartBotEvaluate()
+            }
+        }.start()
+    }
 
     // TODO:
     // update after undo and redo
     // advanced mode compatibility (select cards from advanced mode popup)
 
-    override fun refreshAfterEndTurn(){
-        // Start a thread to avoid blocking behavior due to passive waiting
-        Thread {
-            val game = checkNotNull(rootService.currentGame).gameState
-            val nextPlayer = game.playerList[game.currentPlayer]
-
-            Thread.sleep(game.simSpeed)
-
-            if (nextPlayer.type == PlayerType.BOT_EASY) {
-                stupidBotEvaluate(nextPlayer)
-            } else {
-                // smartBotEvaluate(nextPlayer)
-            }
-        }.start()
+    override fun refreshAfterEndTurn() {
+        botUpdate()
     }
 
-    private fun botPlaysRegionCard(game: GameState, currentBot: Player){
+    override fun refreshAfterRedo() {
+        botUpdate()
+    }
+
+    override fun refreshAfterUndo() {
+        botUpdate()
+    }
+
+    private fun botSelectsAdvancedModeCards(gameState: GameState, playerType: PlayerType) {
+        println("botSelectsAdvancedModeCards")
+    }
+
+    private fun botPlaysRegionCard(gameState: GameState, currentBot: Player) {
         var maxFameIndex = 0
-        for (i in 0..currentBot.handCards.size - 1){
-            if (currentBot.handCards[i].quest == null){
+        for (i in 0..<currentBot.handCards.size) {
+            if (currentBot.handCards[i].quest == null) {
                 continue
             }
-            if(currentBot.handCards[maxFameIndex].quest==null ||
-                checkNotNull(currentBot.handCards[i].quest).fame>
-                checkNotNull(currentBot.handCards[maxFameIndex].quest).fame){
+            if (currentBot.handCards[maxFameIndex].quest == null ||
+                checkNotNull(currentBot.handCards[i].quest).fame >
+                checkNotNull(currentBot.handCards[maxFameIndex].quest).fame
+            ) {
                 maxFameIndex = i
             }
         }
-        if(currentBot.handCards[maxFameIndex].quest == null){
-            val randomSanctuaryCardIndex = Random.nextInt(0,currentBot.handCards.size)
+        if (currentBot.handCards[maxFameIndex].quest == null) {
+            val randomSanctuaryCardIndex = Random.nextInt(0, currentBot.handCards.size)
             println("choose random$randomSanctuaryCardIndex")
-            rootService.playerActionService.
-            playRegionCard(currentBot.handCards[randomSanctuaryCardIndex])
+            rootService.playerActionService.playRegionCard(currentBot.handCards[randomSanctuaryCardIndex])
             return
         }
         println("choose $maxFameIndex")
@@ -98,21 +123,23 @@ class BotService(private val rootService: RootService): Refreshable, AbstractRef
     }
 
 
-    private fun botPicksRegionCard(game: GameState, currentBot: Player){
+    private fun botPicksRegionCard(game: GameState, currentBot: Player) {
 
         var maxFameIndex = 0
-        for (i in 0..game.newRegionsField.size - 1){
-            if (game.newRegionsField[i].quest == null){
+        for (i in 0..<game.newRegionsField.size) {
+            if (game.newRegionsField[i].quest == null) {
                 continue
             }
-            if(game.newRegionsField[maxFameIndex].
-                quest==null ||checkNotNull(game.newRegionsField[i].quest).
-                fame>checkNotNull(game.newRegionsField[maxFameIndex].quest).fame){
+            if (game.newRegionsField[maxFameIndex].quest == null ||
+                checkNotNull(game.newRegionsField[i].quest).fame > checkNotNull(
+                    game.newRegionsField[maxFameIndex].quest
+                ).fame
+            ) {
                 maxFameIndex = i
             }
         }
-        if (game.newRegionsField[maxFameIndex].quest == null){
-            val randomRegionCardIndex = Random.nextInt(0,game.newRegionsField.size)
+        if (game.newRegionsField[maxFameIndex].quest == null) {
+            val randomRegionCardIndex = Random.nextInt(0, game.newRegionsField.size)
             println("choose random $randomRegionCardIndex")
             rootService.playerActionService.pickRegionCard(game.newRegionsField[randomRegionCardIndex])
             return
@@ -123,14 +150,17 @@ class BotService(private val rootService: RootService): Refreshable, AbstractRef
     }
 
 
-    private fun botPicksSanctuaryCard(game: GameState, currentBot: Player){
-        if (currentBot.selectableSanctuaryCards.isEmpty()){
+    private fun botPicksSanctuaryCard(game: GameState, currentBot: Player) {
+        if (currentBot.selectableSanctuaryCards.isEmpty()) {
             println("no sanctuaries for bots")
             return
         }
-        val randomSanctuaryCardIndex = Random.nextInt(0,currentBot.selectableSanctuaryCards.size)
+        val randomSanctuaryCardIndex = Random.nextInt(0, currentBot.selectableSanctuaryCards.size)
         println("sanctuary random $randomSanctuaryCardIndex")
-        rootService.playerActionService.pickSanctuaryCard(currentBot.selectableSanctuaryCards[randomSanctuaryCardIndex])
+
+        rootService.playerActionService.pickSanctuaryCard(
+            currentBot.selectableSanctuaryCards[randomSanctuaryCardIndex]
+        )
     }
 
 

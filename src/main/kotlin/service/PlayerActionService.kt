@@ -60,7 +60,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             ?: throw IllegalStateException("No active game.")
 
         if (game.redoStack.isEmpty())
-            throw IllegalStateException("Undo stack is empty")
+            throw IllegalStateException("Redo stack is empty")
 
         game.undoStack.add(game.gameState.deepCopy())
         game.gameState = game.redoStack.removeLast()
