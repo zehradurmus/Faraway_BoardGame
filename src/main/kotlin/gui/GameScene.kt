@@ -1166,16 +1166,13 @@ class GameScene (private val rootService: RootService) :
                     // hover effect
                     var isHovered = false
                     cardView.onMouseEntered = {
-                        if (!isHovered) {
                             cardView.posY -= 20
                             isHovered = true
-                        }
                     }
                     cardView.onMouseExited = {
-                        if (isHovered) {
                             cardView.posY += 20
                             isHovered = false
-                        }
+
                     }
 
                     // play region
@@ -1550,16 +1547,12 @@ class GameScene (private val rootService: RootService) :
                     // hover effect
                     var isHovered = false
                     cardView.onMouseEntered = {
-                        if (!isHovered) {
                             cardView.posY -= 20
                             isHovered = true
-                        }
                     }
                     cardView.onMouseExited = {
-                        if (isHovered) {
                             cardView.posY += 20
                             isHovered = false
-                        }
                     }
                     cardView.onMouseClicked = {
                         // player action
@@ -1686,11 +1679,14 @@ class GameScene (private val rootService: RootService) :
                 selectSanctuaryPane.isVisible = false
 
                 // bot does not need the overlay
-                if (activePlayer.type == PlayerType.PLAYER) {
-                    noSanctuariesPane.isVisible = true
-                    noSanctuariesPane.toFront()
-                } else {
-                    noSanctuariesPane.isVisible = false
+                when (activePlayer.type) {
+                    PlayerType.PLAYER -> {
+                        noSanctuariesPane.isVisible = true
+                        noSanctuariesPane.toFront()
+                    }
+                    else->{
+                        noSanctuariesPane.isVisible = false
+                    }
                 }
             }
         } else {
