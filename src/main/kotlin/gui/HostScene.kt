@@ -126,18 +126,6 @@ class HostScene(
         visual = ColorVisual(255, 255, 255, 255)
     }
 
-    private fun createOrangeButton(text: String, offsetY: Int, onClick: () -> Unit) =
-        Button(
-            width = panelWidth - 40,
-            height = 44,
-            posX = panelX + 20,
-            posY = offsetY.toDouble(),
-            text = text
-        ).apply {
-            visual = ColorVisual(230, 120, 40)
-            font = Font(size = 20, color = Color.BLACK)
-            onMouseClicked = { onClick() }
-        }
 
     private val joinButton = createOrangeButton(
         text = "JOIN ROOM",
@@ -208,4 +196,16 @@ class HostScene(
             typeButton
         )
     }
+    private fun createOrangeButton(text: String, offsetY: Int, onClick: () -> Unit) =
+        Button(
+            width = panelWidth - 40,
+            height = 44,
+            posX = panelX + 20,
+            posY = offsetY.toDouble(),
+            text = text
+        ).apply {
+            visual = ColorVisual(230, 120, 40)
+            font = Font(size = 20, color = Color.BLACK)
+            onMouseClicked = { onClick() }
+        }
 }

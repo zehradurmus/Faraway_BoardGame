@@ -34,21 +34,7 @@ class MainMenuScene(
     private val firstButtonY = 220
     private val spacingY = 62
 
-    private fun createMenuButton(
-        caption: String,
-        indexFromTop: Int,
-        onClick: () -> Unit
-    ) = Button(
-        width = buttonWidth,
-        height = buttonHeight,
-        posX = centerX - buttonWidth / 2,
-        posY = (firstButtonY + indexFromTop * spacingY).toDouble(),
-        text = caption
-    ).apply {
-        visual = ColorVisual(230, 120, 40, 200)
-        font = Font(size = 22, color = Color(30, 15, 10))
-        onMouseClicked = { onClick() }
-    }
+
 
     private val localButton = createMenuButton("LOCAL", 0) { onLocal() }
     private val hostButton  = createMenuButton("HOST", 1) { onHost() }
@@ -64,5 +50,20 @@ class MainMenuScene(
             loadButton,
             exitButton
         )
+    }
+    private fun createMenuButton(
+        caption: String,
+        indexFromTop: Int,
+        onClick: () -> Unit
+    ) = Button(
+        width = buttonWidth,
+        height = buttonHeight,
+        posX = centerX - buttonWidth / 2,
+        posY = (firstButtonY + indexFromTop * spacingY).toDouble(),
+        text = caption
+    ).apply {
+        visual = ColorVisual(230, 120, 40, 200)
+        font = Font(size = 22, color = Color(30, 15, 10))
+        onMouseClicked = { onClick() }
     }
 }

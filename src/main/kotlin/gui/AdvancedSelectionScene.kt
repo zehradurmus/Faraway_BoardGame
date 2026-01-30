@@ -41,23 +41,6 @@ class AdvancedSelectionScene (private val rootService: RootService) :
 
     private val cardImageLoader = CardImageLoader()
 
-    /**
-     * helper to convert #color to (r,g,b)
-     */
-    private fun hexToVisual(hexString: String): ColorVisual {
-        val cleanHex = hexString.removePrefix("#")
-
-        val r = cleanHex.take(2).toInt(16)
-        val g = cleanHex.substring(2, 4).toInt(16)
-        val b = cleanHex.substring(4, 6).toInt(16)
-
-        if (cleanHex.length == 8) {
-            val a = cleanHex.substring(6, 8).toInt(16)
-            return ColorVisual(r, g, b, a)
-        }
-
-        return ColorVisual(r, g, b)
-    }
 
     /**
      * helper lists to give player 3 cards
@@ -275,6 +258,23 @@ class AdvancedSelectionScene (private val rootService: RootService) :
             waitingPane,
             switchPlayerPane
         )
+    }
+    /**
+     * helper to convert #color to (r,g,b)
+     */
+    private fun hexToVisual(hexString: String): ColorVisual {
+        val cleanHex = hexString.removePrefix("#")
+
+        val r = cleanHex.take(2).toInt(16)
+        val g = cleanHex.substring(2, 4).toInt(16)
+        val b = cleanHex.substring(4, 6).toInt(16)
+
+        if (cleanHex.length == 8) {
+            val a = cleanHex.substring(6, 8).toInt(16)
+            return ColorVisual(r, g, b, a)
+        }
+
+        return ColorVisual(r, g, b)
     }
 
     /**

@@ -44,7 +44,6 @@ fun GameState.deepCopy(): GameState = GameState(
     advanced = advanced
 ).also { copy ->
     copy.regionCardsStack = regionCardsStack.map { it.deepCopy() }.toMutableList()
-    copy.discardPile = discardPile.map { it.deepCopy() }.toMutableList()
     copy.sanctuaryCardsStack = sanctuaryCardsStack.map { it.deepCopy() }.toMutableList()
     copy.newRegionsField = newRegionsField.map { it.deepCopy() }.toMutableList()
     copy.playerList = playerList.map { it.deepCopy() }.toMutableList()

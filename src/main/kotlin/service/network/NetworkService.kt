@@ -14,11 +14,6 @@ import service.RootService
  */
 class NetworkService(private val rootService: RootService) : AbstractRefreshingService() {
 
-    companion object {
-        const val SERVER_ADDRESS = "sopra.cs.tu-dortmund.de:80/bgw-net/connect"
-
-        const val GAME_ID = "FarAway"
-    }
 
     /** Network client*/
     var client: FarawayNetworkClient? = null
@@ -92,7 +87,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     }
 
     /**
-     *  Starts a new game as a host. Sends [initMessage] to other players to set up their game.
+     *  Starts a new game as a host. Sends [InitMessage] to other players to set up their game.
      *
      *  @param playerNames names of all the players that joined the game
      *  @param playerTypes player types of all the players (always human except local player)
@@ -294,7 +289,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         require(connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT){}
         val selectedRegionCard = allCards.find{ card -> card.id == message.selectedCard  }
         checkNotNull(selectedRegionCard)
-        rootService.playerActionService.playRegionCard(selectedRegionCard, false)
+        rootService.playerActionService.playRegionCard(selectedRegionCard)
         rootService.playerActionService.endTurn()
         val game = rootService.currentGame
         checkNotNull(game)
@@ -407,6 +402,14 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             }
         }
 
+    }
+    /**
+     * static server address and game id for the bgw server
+     */
+    companion object {
+        const val SERVER_ADDRESS = "sopra.cs.tu-dortmund.de:80/bgw-net/connect"
+
+        const val GAME_ID = "FarAway"
     }
 
 }

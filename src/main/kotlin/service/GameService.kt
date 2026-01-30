@@ -69,23 +69,19 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             checkNotNull(hostedGameSanctuaryStack)
             checkNotNull(hostedGameDrawStack)
             hostedGameDrawStack.forEach { id ->
-                val card = allCards.find { it.id == id }
-                    ?: error("Card with ID $id doesnt exist in cards")
+                val card = findCardById(id, allCards)
                 game.gameState.regionCardsStack.add(card)
             }
             hostedGameSanctuaryStack.forEach { id ->
-                val card = allCards.find { it.id == id }
-                ?: error("Card with ID $id doesnt exist in cards")
+                val card = findCardById(id, allCards)
                 game.gameState.sanctuaryCardsStack.add(card)
             }
         }
-        gameState.discardPile = mutableListOf()
         gameState.newRegionsField = mutableListOf()
 
         val playerList = mutableListOf<Player>()
 
         // Add players, now with types
-        assert(playerNames.size == playerTypes.size)
         if (playerNames.size != playerTypes.size) {
             throw IllegalArgumentException("Mismatched names and types list sizes")
         }
@@ -109,7 +105,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                     player.advancedHandCards.add(gameState.regionCardsStack.removeAt(0))
                     rootService.networkService.allAdvancedStartingHandCards.add(player.advancedHandCards.last())}
             }
-
         }
         if(!isOnline){
             repeat(gameState.playerList.size + 1) {
@@ -118,7 +113,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                 )
             }
         }
-
         // set game phase
         gameState.currentPhase = Phase.EXPLORING_REGION
 
@@ -128,9 +122,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         if(gameState.playerList[gameState.currentPlayer].type == PlayerType.BOT_EASY || gameState.playerList[gameState.currentPlayer].type == PlayerType.BOT_HARD){
             rootService.botService.refreshAfterEndTurn()
         }
-
         return game
-
     }
 
     /**
@@ -455,5 +447,10 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             .shuffled()
             .toMutableList()
     }
+
+    private fun findCardById(id: Int, allCards: List<Card>): Card =
+        allCards.find { it.id == id }
+            ?: error("Card with ID $id doesn't exist")
+
 
 }

@@ -227,7 +227,6 @@ class StartGameTest {
         assertNotNull(game.gameState.regionCardsStack)
         assertNotNull(game.gameState.sanctuaryCardsStack)
         assertTrue(game.gameState.regionCardsStack.isNotEmpty())
-        assertTrue(game.gameState.discardPile.isEmpty(), "Discard pile must be initialized as empty.")
     }
 
     /**

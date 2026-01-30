@@ -18,9 +18,6 @@ data class GameState(var currentPlayer: Int, var round: Int, val isOnline: Boole
     /** Stack of region cards. */
     var regionCardsStack: MutableList<Card> = mutableListOf()
 
-    /** Discard pile for used cards. */
-    var discardPile: MutableList<Card> = mutableListOf()
-
     /** Stack of sanctuary cards. */
     var sanctuaryCardsStack: MutableList<Card> = mutableListOf()
 

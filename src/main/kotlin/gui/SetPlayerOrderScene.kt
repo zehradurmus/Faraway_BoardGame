@@ -99,15 +99,6 @@ class SetPlayerOrderScene(
         }
     }
 
-    private fun updateAdvancedVisual() {
-        advancedButton.text = "Advanced: " + if (advanced) "ON" else "OFF"
-        advancedButton.visual = if (advanced) {
-            ColorVisual(150, 90, 200)
-        } else {
-            ColorVisual(240, 240, 240)
-        }
-    }
-
     private val addPlayerButton = Button(
         width = 150,
         height = 40,
@@ -144,10 +135,7 @@ class SetPlayerOrderScene(
         }
     }
 
-    private fun shufflePlayers() {
-        playerRows.shuffle()
-        layoutRows()
-    }
+
 
     private val backButton = Button(
         width = 150,
@@ -161,6 +149,42 @@ class SetPlayerOrderScene(
         onMouseClicked = { onBackToMain() }
     }
 
+
+    init {
+        background = ImageVisual("MainMenuBackground.png")
+
+        addComponents(
+            titleLabel,
+            infoLabel,
+            addPlayerButton,
+            removePlayerButton,
+            randomizeButton,
+            startButton,
+            advancedButton,
+            backButton,
+        )
+
+        addPlayerButton.onMouseClicked = {
+            if (playerRows.size < maxPlayers) {
+                val newRow = createRow("Player ${playerRows.size + 1}")
+                playerRows += newRow
+                layoutRows()
+            }
+        }
+
+        removePlayerButton.onMouseClicked = {
+            if (playerRows.size > 2) {
+                val last = playerRows.removeLast()
+                removeComponents(last.field, last.upButton, last.downButton, last.typeButton)
+                layoutRows()
+            }
+        }
+
+        playerRows += createRow("Player 1")
+        playerRows += createRow("Player 2")
+        layoutRows()
+        updateAdvancedVisual()
+    }
     private fun createRow(defaultName: String): PlayerRow {
         // standard: human
         var currentType = PlayerType.PLAYER
@@ -264,40 +288,18 @@ class SetPlayerOrderScene(
         addPlayerButton.isDisabled = playerRows.size >= maxPlayers
         removePlayerButton.isDisabled = playerRows.size <= 2
     }
-
-    init {
-        background = ImageVisual("MainMenuBackground.png")
-
-        addComponents(
-            titleLabel,
-            infoLabel,
-            addPlayerButton,
-            removePlayerButton,
-            randomizeButton,
-            startButton,
-            advancedButton,
-            backButton,
-        )
-
-        addPlayerButton.onMouseClicked = {
-            if (playerRows.size < maxPlayers) {
-                val newRow = createRow("Player ${playerRows.size + 1}")
-                playerRows += newRow
-                layoutRows()
-            }
-        }
-
-        removePlayerButton.onMouseClicked = {
-            if (playerRows.size > 2) {
-                val last = playerRows.removeLast()
-                removeComponents(last.field, last.upButton, last.downButton, last.typeButton)
-                layoutRows()
-            }
-        }
-
-        playerRows += createRow("Player 1")
-        playerRows += createRow("Player 2")
+    private fun shufflePlayers() {
+        playerRows.shuffle()
         layoutRows()
-        updateAdvancedVisual()
     }
+
+    private fun updateAdvancedVisual() {
+        advancedButton.text = "Advanced: " + if (advanced) "ON" else "OFF"
+        advancedButton.visual = if (advanced) {
+            ColorVisual(150, 90, 200)
+        } else {
+            ColorVisual(240, 240, 240)
+        }
+    }
+
 }

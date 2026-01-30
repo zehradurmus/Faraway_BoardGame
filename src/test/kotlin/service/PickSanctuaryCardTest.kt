@@ -157,7 +157,6 @@ class PickSanctuaryCardTest {
         rootService.playerActionService.pickSanctuaryCard(card)
 
         assertTrue(player.playerSanctuaryCards.contains(card))
-        assertEquals(0, gameState.discardPile.size)
         assertTrue(player.selectableSanctuaryCards.isEmpty())
         assertTrue(game.undoStack.isEmpty())
         assertTrue(game.redoStack.isEmpty())

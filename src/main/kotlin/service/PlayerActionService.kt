@@ -95,7 +95,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * @throws IllegalArgumentException If the selected card is not a region card or
      * is not contained in the player's hand.
      */
-    fun playRegionCard(regionCard: Card, ourTurn: Boolean = true) {
+    fun playRegionCard(regionCard: Card) {
         // Access the current game or fail if no game is active
         val game = rootService.currentGame
             ?: throw IllegalStateException("No active game.")
@@ -165,7 +165,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * @throws IllegalArgumentException If the selected region card is not available or if the action is attempted
      * in the last round
      */
-    fun pickRegionCard(regionCard: Card, ourTurn: Boolean = true) {
+    fun pickRegionCard(regionCard: Card) {
         val game = rootService.currentGame ?: throw IllegalStateException("No active game.")
         val gameState = checkNotNull(game.gameState)
         val player = gameState.playerList[gameState.currentPlayer]
@@ -461,9 +461,10 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
                 throw IllegalStateException("You must pick a new Region Card before ending your turn.")
             }
         }
-        if(gameState.isOnline && gameState.currentPhase == Phase.ENDING_EXPLORATION && gameState.round == 8
-            && activePlayer.name == rootService.networkService.client?.playerName) {
-            rootService.networkService.sendPhaseTwo(pickedSanctuaryCard, null)
+        if(gameState.isOnline && gameState.currentPhase == Phase.ENDING_EXPLORATION && gameState.round == 8) {
+            if(activePlayer.name == rootService.networkService.client?.playerName) {
+                rootService.networkService.sendPhaseTwo(pickedSanctuaryCard, null)
+            }
         }
 
         if(gameState.currentPhase == Phase.ENDING_EXPLORATION &&
@@ -506,7 +507,6 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
                 rootService.botService.refreshAfterEndTurn()
                 onAllRefreshables { refreshAfterEndTurn() }
             }
-            return
         }
         // case: either FINDING_SANCTUARIES or ENDING_EXPLORATION
         else {
@@ -517,10 +517,10 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
                 if (gameState.round >= 8) {
                     rootService.gameService.showResults(gameState)
                     onAllRefreshables { refreshAfterGameEnd() }
-                    return
+                }else{
+                    // round finished
+                    endRound()
                 }
-                // round finished
-                endRound()
             } else {
                  //next player with next phase
                 proceedToSanctuaryOrDrawPhase()

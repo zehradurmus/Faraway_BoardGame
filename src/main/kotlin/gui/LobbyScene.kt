@@ -146,17 +146,6 @@ class LobbyScene(
             }
         } else null
 
-    private fun updateAdvancedVisual() {
-        advancedButton?.apply {
-            text = "Advanced: " + if (advanced) "ON" else "OFF"
-            visual = if (advanced) {
-                ColorVisual(150, 90, 200)
-            } else {
-                ColorVisual(240, 240, 240)
-            }
-            font = Font(size = 16, color = Color(40, 40, 40))
-        }
-    }
 
     private val waitingLabel: Label? =
         if (!isHost) Label(
@@ -180,6 +169,27 @@ class LobbyScene(
         visual = ColorVisual(200, 200, 200)
         font = Font(size = 18, color = Color.BLACK)
         onMouseClicked = { onLeaveToMain() }
+    }
+
+
+    init {
+        background = ImageVisual("MainMenuBackground.png")
+
+        addComponents(
+            titleLabel,
+            roomCodeLabel,
+            leaveButton,
+            *playerLabels.toTypedArray(),
+            *upButtons.toTypedArray(),
+            *downButtons.toTypedArray(),
+        )
+        startButton?.let { addComponents(it) }
+        advancedButton?.let { addComponents(it) }
+        randomizeButton?.let { addComponents(it) }
+        waitingLabel?.let { addComponents(it) }
+
+        rebuildPlayerList()
+        updateAdvancedVisual()
     }
 
     private fun rebuildPlayerList() {
@@ -213,24 +223,16 @@ class LobbyScene(
         startButton?.isDisabled = !(isHost && playerNames.size in 2..6)
     }
 
-    init {
-        background = ImageVisual("MainMenuBackground.png")
-
-        addComponents(
-            titleLabel,
-            roomCodeLabel,
-            leaveButton,
-            *playerLabels.toTypedArray(),
-            *upButtons.toTypedArray(),
-            *downButtons.toTypedArray(),
-        )
-        startButton?.let { addComponents(it) }
-        advancedButton?.let { addComponents(it) }
-        randomizeButton?.let { addComponents(it) }
-        waitingLabel?.let { addComponents(it) }
-
-        rebuildPlayerList()
-        updateAdvancedVisual()
+    private fun updateAdvancedVisual() {
+        advancedButton?.apply {
+            text = "Advanced: " + if (advanced) "ON" else "OFF"
+            visual = if (advanced) {
+                ColorVisual(150, 90, 200)
+            } else {
+                ColorVisual(240, 240, 240)
+            }
+            font = Font(size = 16, color = Color(40, 40, 40))
+        }
     }
 
 

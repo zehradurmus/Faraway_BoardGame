@@ -37,8 +37,6 @@ class ResultMenuScene(
     private val tableW = 1180
     private val tableH = 860
 
-    private fun pxX(rel: Double): Int = (tableX + tableW * rel).toInt()
-    private fun pxY(rel: Double): Int = (tableY + tableH * rel).toInt()
 
     private val tableImage = Label(
         posX = tableX,
@@ -48,7 +46,7 @@ class ResultMenuScene(
         text = ""
     ).apply { visual = ImageVisual("ResultTable.png") }
 
-    private val COL_X = listOf(
+    private val colX = listOf(
         0.245,
         0.385,
         0.525,
@@ -58,7 +56,7 @@ class ResultMenuScene(
     )
 
 
-    private val ROW_Y = listOf(
+    private val rowY = listOf(
         0.130,
         0.220,
         0.310,
@@ -77,8 +75,8 @@ class ResultMenuScene(
     private val scoreMatrix: List<List<Label>> = List(10) { row ->
         List(6) { col ->
             Label(
-                posX = pxX(COL_X[col]) - cellW / 2,
-                posY = pxY(ROW_Y[row]) - cellH / 2,
+                posX = pxX(colX[col]) - cellW / 2,
+                posY = pxY(rowY[row]) - cellH / 2,
                 width = cellW,
                 height = cellH,
                 text = "",
@@ -95,7 +93,7 @@ class ResultMenuScene(
 
     private val playerButtons: List<Button> = List(6) { col ->
         Button(
-            posX = pxX(COL_X[col]) - playerBtnW / 2,
+            posX = pxX(colX[col]) - playerBtnW / 2,
             posY = tableY + 18,
             width = playerBtnW,
             height = playerBtnH,
@@ -190,11 +188,7 @@ class ResultMenuScene(
         onMouseClicked = { closeOverlay() }
     }
 
-    private fun sectionBox(x: Int, y: Int, w: Int, h: Int) =
-        Label(posX = x, posY = y, width = w, height = h, text = "").apply {
-            visual = ColorVisual(240, 240, 240, 255)
-            isVisible = false
-        }
+
 
     private val storyBox = sectionBox(80, 180, 1720, 200)
     private val sanctBox = sectionBox(80, 410, 1720, 200)
@@ -231,6 +225,47 @@ class ResultMenuScene(
     private val sanctSlots = createCardSlots(340, 445, 12)
     private val handSlots  = createCardSlots(340, 675, 10)
 
+
+
+
+
+    init {
+        background = ImageVisual("ResultBackground.png")
+
+        addComponents(
+            tableImage,
+            *scoreMatrix.flatten().toTypedArray(),
+            *playerButtons.toTypedArray(),
+            winnerHeader,
+            winnerBody,
+            restartButton,
+            quitButton,
+
+            overlayBackdrop,
+            overlayPanel,
+            overlayTitle,
+            overlayClose,
+            storyBox,
+            sanctBox,
+            handBox,
+            storyLabel,
+            sanctLabel,
+            handLabel,
+            *storySlots.toTypedArray(),
+            *sanctSlots.toTypedArray(),
+            *handSlots.toTypedArray()
+        )
+    }
+    private fun pxX(rel: Double): Int = (tableX + tableW * rel).toInt()
+    private fun pxY(rel: Double): Int = (tableY + tableH * rel).toInt()
+
+    private fun sectionBox(x: Int, y: Int, w: Int, h: Int) =
+        Label(posX = x, posY = y, width = w, height = h, text = "").apply {
+            visual = ColorVisual(240, 240, 240, 255)
+            isVisible = false
+        }
+
+
     private fun createCardSlots(startX: Int, startY: Int, max: Int): List<Label> {
 
         val w = 150
@@ -251,7 +286,6 @@ class ResultMenuScene(
             }
         }
     }
-
 
     private fun openOverlay(playerIndex: Int) {
         val game = rootService.currentGame ?: return
@@ -277,6 +311,7 @@ class ResultMenuScene(
         setCardsIntoSlots(player.playerSanctuaryCards, sanctSlots)
         setCardsIntoSlots(player.handCards, handSlots)
     }
+
 
     private fun closeOverlay() {
         overlayVisible = false
@@ -308,7 +343,6 @@ class ResultMenuScene(
         }
     }
 
-
     override fun refreshAfterGameEnd() {
         val game = rootService.currentGame ?: return
         val players = game.gameState.playerList
@@ -336,33 +370,5 @@ class ResultMenuScene(
         winnerBody.text = "${winnerName.uppercase()}\n\n$winnerPoints POINTS"
 
         if (overlayVisible) closeOverlay()
-    }
-
-    init {
-        background = ImageVisual("ResultBackground.png")
-
-        addComponents(
-            tableImage,
-            *scoreMatrix.flatten().toTypedArray(),
-            *playerButtons.toTypedArray(),
-            winnerHeader,
-            winnerBody,
-            restartButton,
-            quitButton,
-
-            overlayBackdrop,
-            overlayPanel,
-            overlayTitle,
-            overlayClose,
-            storyBox,
-            sanctBox,
-            handBox,
-            storyLabel,
-            sanctLabel,
-            handLabel,
-            *storySlots.toTypedArray(),
-            *sanctSlots.toTypedArray(),
-            *handSlots.toTypedArray()
-        )
     }
 }
