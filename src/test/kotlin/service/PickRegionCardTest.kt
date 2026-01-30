@@ -149,7 +149,7 @@ class PickRegionCardTest {
         gameState.currentPhase = Phase.ENDING_EXPLORATION
         gameState.round = 8
 
-        assertThrows<IllegalArgumentException> {
+        assertThrows<IllegalStateException> {
             rootService.playerActionService.pickRegionCard(selectedCard)
         }
     }

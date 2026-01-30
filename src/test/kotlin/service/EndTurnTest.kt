@@ -79,7 +79,7 @@ class EndTurnTest {
         val activePlayer = gameState.playerList[0]
         activePlayer.handCards.clear() //Hand size < 3
 
-        val exception = assertThrows<IllegalStateException> {
+        val exception = assertThrows<IllegalArgumentException> {
             playerActionService.endTurn()
         }
 

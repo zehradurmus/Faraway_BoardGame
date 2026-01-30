@@ -190,7 +190,7 @@ class StartGameTest {
         val playerNames = mutableListOf("P1", "P2", "P3")
         val playerTypes = mutableListOf(PlayerType.PLAYER, PlayerType.PLAYER) // Only 2 types
 
-        val exception = assertFailsWith<AssertionError> {
+        val exception = assertFailsWith<IllegalArgumentException> {
             gameService.startGame(
                 isOnline = false,
                 advanced = false,

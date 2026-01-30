@@ -241,7 +241,7 @@ class PlayRegionCardTest {
 
         player.handCards.add(secondCard)
 
-        assertThrows<IllegalArgumentException>{
+        assertThrows<IllegalStateException>{
             rootService.playerActionService.playRegionCard(secondCard)
         }
     }
@@ -354,7 +354,7 @@ class PlayRegionCardTest {
             quest = null
         )
 
-        assertThrows<IllegalArgumentException>{
+        assertThrows<IllegalStateException>{
             rootService.playerActionService.playRegionCard(regionCard)
         }
     }
