@@ -1,5 +1,8 @@
 package service.network
 
+/**
+ * Different connection states for the different game states during an online game
+ */
 enum class ConnectionState {
 
     DISCONNECTED,

@@ -4,6 +4,10 @@ import entity.PlayerType
 import service.network.ConnectionState
 import kotlin.test.*
 
+/**
+ * Class that contains test to assure the functionality of [NetworkService]. Connects to players to the BGW-Server and
+ * sent messages.
+ */
 class NetworkServiceTest {
 
     private lateinit var rootServiceHost: RootService
@@ -14,6 +18,10 @@ class NetworkServiceTest {
         const val NETWORK_SECRET = "SoFarAway"
     }
 
+
+    /**
+     * Initializes both connections to the server and creates 2 games
+     */
     private fun initConnection() {
         rootServiceHost = RootService()
         rootServiceGuest = RootService()
@@ -26,10 +34,11 @@ class NetworkServiceTest {
         rootServiceGuest.networkService.joinGame(NETWORK_SECRET,"Guest", sessionID)
         rootServiceGuest.waitForState(ConnectionState.WAITING_FOR_INIT)
 
-        //rootServiceGuest2.networkService.joinGame(NETWORK_SECRET,"Guest2", sessionID)
-        //rootServiceGuest2.waitForState(ConnectionState.WAITING_FOR_INIT)
     }
 
+    /**
+     * tests if hosting and joining was successful
+     */
     @Test
     fun testHostAndJoin(){
         initConnection()
@@ -37,6 +46,9 @@ class NetworkServiceTest {
         assertEquals(rootServiceGuest.networkService.connectionState, ConnectionState.WAITING_FOR_INIT)
     }
 
+    /**
+     * test if after starting the game, both games are in the same state and correct Connection state
+     */
     @Test
     fun testStartHostedGame() {
         initConnection()
@@ -49,6 +61,10 @@ class NetworkServiceTest {
         assertEquals(rootServiceHost.networkService.connectionState, ConnectionState.PLAYING_SELECT_REGION_CARD)
         assertEquals(rootServiceGuest.networkService.connectionState, ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
     }
+
+    /**
+     * test if a whole round can be played and the state is correct in both games
+     */
     @Test
     fun testPlayFullRound() {
         initConnection()
@@ -110,7 +126,9 @@ class NetworkServiceTest {
 
     }
 
-
+    /**
+     * tests if picking cards in advanced mode works correctly
+     */
     @Test
     fun advancedModeTest(){
         initConnection()
@@ -151,10 +169,6 @@ class NetworkServiceTest {
 
 
     }
-
-
-
-
 
 
     private fun RootService.waitForState(state: ConnectionState, timeout: Int = 5000) {

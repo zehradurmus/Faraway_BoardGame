@@ -7,6 +7,11 @@ import entity.PlayerType
 import service.AbstractRefreshingService
 import service.RootService
 
+/**
+ * Service class that implements the logic necessary for network games. Handles the incoming messages from
+ * [FarawayNetworkClient] and connects it to the other services. Also sends messages to other players during online
+ * games.
+ */
 class NetworkService(private val rootService: RootService) : AbstractRefreshingService() {
 
     companion object {
@@ -14,26 +19,45 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
         const val GAME_ID = "FarAway"
     }
+
+    /** Network client*/
     var client: FarawayNetworkClient? = null
         private set
 
+    /**
+     * Current state of local player in an online game
+     */
     var connectionState: ConnectionState = ConnectionState.DISCONNECTED
         private set
-    var pickedStartingHand: Boolean = false
 
-    var receivedStartingHandMessages = 0
+    // true if starting hand has been picked by local player
+    private var pickedStartingHand: Boolean = false
 
-    var turnCounter: Int = 0
+    // amount of receives starting hand messages
+    private var receivedStartingHandMessages = 0
 
+    /** List of all cards */
     val allAdvancedStartingHandCards = mutableListOf<Card>()
     private val selectedStartingHandCards = mutableListOf<Card>()
 
     private val allCards: List<Card> = rootService.gameService.loadAllCards()
 
+    /**
+     * [PlayerType] of the local player during an online game
+     */
     var myLocalPlayerType: PlayerType = PlayerType.PLAYER
 
     var onPlayerListUpdated: ((List<String>) -> Unit)? = null
 
+    /**
+     * Connects to server and creates a game as host
+     *
+     * @param secret secret "password" to connect to the server
+     * @param name player name
+     * @param sessionID sets sessionID
+     *
+     * @throws IllegalStateException if connecting to the server fails
+     */
     fun hostGame(secret: String, name: String, sessionID: String?){
         if(!connect(secret, name)){
             error("Error while connecting to the server")
@@ -49,6 +73,15 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
     }
 
+    /**
+     * Joins game as guest player.
+     *
+     * @param secret secret "password" to connect to the server
+     * @param name player name
+     * @param sessionID sessionID set by host
+     *
+     * @throws IllegalStateException if connecting to the server fails
+     */
     fun joinGame(secret: String, name: String, sessionID: String){
         if(!connect(secret, name)){
             error("Error while connecting to the server")
@@ -57,6 +90,18 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         client?.joinGame(sessionID, "Hi")
         updateConnectionState(ConnectionState.WAITING_FOR_JOIN_CONFIRMATION)
     }
+
+    /**
+     *  Starts a new game as a host. Sends [initMessage] to other players to set up their game.
+     *
+     *  @param playerNames names of all the players that joined the game
+     *  @param playerTypes player types of all the players (always human except local player)
+     *  @param isAdvanced true if game mode is advanced
+     *  @param isRandom true if random order (always false, randomisation happens in gui)
+     *
+     *  @throws IllegalStateException if game is null
+     *
+     */
     fun startNewHostedGame(playerNames: MutableList<String>, playerTypes:
     MutableList<PlayerType>, isAdvanced: Boolean = false, isRandom: Boolean = false){
         check(connectionState == ConnectionState.WAITING_FOR_GUESTS)
@@ -114,6 +159,15 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         onAllRefreshables { refreshAfterStartGame() }
     }
 
+    /**
+     * Starts a new game as guest with the received [InitMessage] from the host.
+     *
+     * @param message [InitMessage] received by host
+     * @param playerName player name
+     * @param playerType [playerType] of local player
+     *
+     * @throws IllegalStateException if game is not active
+     */
     fun startNewJoinedGame(message: InitMessage, playerName: String, playerType: PlayerType){
         val playerNames = message.players.map { it.first }.toMutableList()
 
@@ -163,8 +217,17 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         onAllRefreshables { refreshAfterStartGame() }
     }
 
+    /**
+     * Connects to the server.
+     * @param secret secret "password" to connect to the server
+     * @param name player name
+     *
+     * @throws IllegalStateException if [connectionState] is not [ConnectionState.DISCONNECTED]
+     * @throws IllegalArgumentException if secret is empty
+     * @throws IllegalArgumentException if name is empty
+     */
     private fun connect(secret: String, name: String): Boolean{
-        require(connectionState == ConnectionState.DISCONNECTED && client == null){}
+        check(connectionState == ConnectionState.DISCONNECTED && client == null){}
 
         require(secret.isNotBlank()) {}
         require(name.isNotBlank()) {}
@@ -182,6 +245,10 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             return false
         }
     }
+
+    /**
+     * disconnects from server
+     */
     fun disconnect() {
         client?.apply {
             if (sessionId != null){
@@ -195,18 +262,35 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         connectionState = ConnectionState.DISCONNECTED
     }
 
-
+    /**
+     * updates the [connectionState]
+     */
     fun updateConnectionState(newState: ConnectionState){
         this.connectionState = newState
     }
+
+    /**
+     * sends the selected region card to all other players
+     *
+     * @param card selected card
+     *
+     * @throws IllegalStateException if [connectionState] is not [ConnectionState.PLAYING_SELECT_REGION_CARD]
+     */
     fun sendSelectedRegionCard(card: Card){
-        require(connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD){}
+        check(connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD){"Wrong connection state"}
         val message = SelectedRegionCardMessage(card.id)
         client?.sendGameActionMessage(message)
-        turnCounter++
 
     }
-    fun receiveSelectedRegionCard(message: SelectedRegionCardMessage, sender: String){
+
+    /**
+     * Handles an incoming [SelectedRegionCardMessage] of an online opponent and copies the turn locally.
+     *
+     * @param [message] [SelectedRegionCardMessage] sent by opponent
+     *
+     * @throws IllegalStateException if game is not active
+     */
+    fun receiveSelectedRegionCard(message: SelectedRegionCardMessage){
         require(connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT){}
         val selectedRegionCard = allCards.find{ card -> card.id == message.selectedCard  }
         checkNotNull(selectedRegionCard)
@@ -218,19 +302,29 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             game.gameState.currentPhase == Phase.EXPLORING_REGION){
             updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
         }
-        turnCounter++
     }
 
+    /**
+     * Sends a [PhaseTwoMessage] to all other players.
+     *
+     * @param sanctuaryCard picked sanctuary card or null if none have been played
+     * @param card picked region card from middle, null if last round
+     */
     fun sendPhaseTwo(sanctuaryCard: Card?, card: Card?){
         require(connectionState == ConnectionState.PLAYING_PHASE_TWO)
         val message = PhaseTwoMessage(sanctuaryCard?.id, card?.id)
         client?.sendGameActionMessage(message)
-        turnCounter++
-
     }
 
-    fun receivePhaseTwo(message: PhaseTwoMessage, sender: String){
-        require(connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+    /**
+     * Handles a received [PhaseTwoMessage] sent by other online player and replicates turn locally.
+     *
+     * @param message received [PhaseTwoMessage]
+     *
+     * @throws IllegalStateException if [connectionState] is not [ConnectionState.PLAYING_WAITING_FOR_OPPONENT]
+     */
+    fun receivePhaseTwo(message: PhaseTwoMessage){
+        check(connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
         if(message.selectedSanctuaryCard != null) {
             val sanctuaryCard = allCards.find{ card -> card.id == message.selectedSanctuaryCard}
             checkNotNull(sanctuaryCard)
@@ -249,8 +343,15 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             rootService.playerActionService.endTurn()
         }
 
-        turnCounter++
     }
+
+    /**
+     * Sends [SelectedStartingHandMessage] to all other online players with the ids of all picked cards
+     *
+     * @param selectedCards list of picked cards
+     *
+     * @throws IllegalStateException if game is not active
+     */
     fun sendStartingHand(selectedCards: List<Card>){
         val game = rootService.currentGame
         checkNotNull(game)
@@ -268,14 +369,18 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             } else {
                 updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
             }
-
         }
-        turnCounter++
-
-
-
     }
 
+    /**
+     * Handles a [SelectedStartingHandMessage] received by another online player and sets up their hand cards
+     *
+     * @param message received [SelectedStartingHandMessage]
+     * @param sender sender of the message
+     *
+     * @throws IllegalStateException if game is not active
+     * @throws IllegalStateException if the sender isnt part of the game
+     */
     fun receiveStartingHand(message: SelectedStartingHandMessage, sender: String){
         val game = rootService.currentGame
         checkNotNull(game)
@@ -301,7 +406,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
                 updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
             }
         }
-        turnCounter++
 
     }
 
