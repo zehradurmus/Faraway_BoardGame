@@ -119,7 +119,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         rootService.currentGame = game
         if(!isOnline) onAllRefreshables { refreshAfterStartGame() }
 
-        if(gameState.playerList[gameState.currentPlayer].type == PlayerType.BOT_EASY || gameState.playerList[gameState.currentPlayer].type == PlayerType.BOT_HARD){
+        if(gameState.playerList[gameState.currentPlayer].type == PlayerType.BOT_EASY ||
+            gameState.playerList[gameState.currentPlayer].type == PlayerType.BOT_HARD){
             rootService.botService.refreshAfterEndTurn()
         }
         return game

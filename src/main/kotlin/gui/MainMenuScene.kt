@@ -18,7 +18,7 @@ import tools.aqua.bgw.visual.ImageVisual
  */
 
 class MainMenuScene(
-    private val rootService: RootService,
+    //private val rootService: RootService,
     private val onLocal: () -> Unit,
     private val onHost: () -> Unit,
     private val onLoadGame: () -> Unit,

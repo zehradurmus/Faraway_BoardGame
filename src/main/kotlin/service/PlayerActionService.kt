@@ -98,27 +98,25 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
     fun playRegionCard(regionCard: Card) {
         // Access the current game or fail if no game is active
         val game = rootService.currentGame
-            ?: throw IllegalStateException("No active game.")
+            checkNotNull(game){("No active game.")}
 
         // Access the current game state and the active player
         val gameState = game.gameState
         val player = gameState.playerList[gameState.currentPlayer]
 
         // check for right phase
-        require(gameState.currentPhase == Phase.EXPLORING_REGION)
+        check(gameState.currentPhase == Phase.EXPLORING_REGION)
 
         // Check that the selected card is a region card
-        if (regionCard.sanctuary) {
-            throw IllegalArgumentException("Not a region card.")
-        }
+        require(!regionCard.sanctuary) { ("Not a region card.") }
 
         // Check that the card is contained in the player's hand
-        if (!player.handCards.contains(regionCard)) {
-            throw IllegalArgumentException("The selected region card is not in the player's hand.")
+        require(player.handCards.contains(regionCard)) {
+             ("The selected region card is not in the player's hand.")
         }
         // player can play only one region card per round
-        if (player.playedRegion != null) {
-            throw IllegalArgumentException("Player already played a region card this round.")
+        check(player.playedRegion == null) {
+            ("Player already played a region card this round.")
         }
 
         // Store the current state for undo functionality for offline games
@@ -167,25 +165,25 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      */
     fun pickRegionCard(regionCard: Card) {
         val game = rootService.currentGame ?: throw IllegalStateException("No active game.")
-        val gameState = checkNotNull(game.gameState)
+        val gameState = game.gameState
         val player = gameState.playerList[gameState.currentPlayer]
 
         // check if player has enough hand cards
-        if (player.handCards.size >= 3) {
-            throw IllegalStateException("Dein Hand ist voll! Du kannst keine weitere Karte ziehen.")
+        check (player.handCards.size < 3) {
+            ("Dein Hand ist voll! Du kannst keine weitere Karte ziehen.")
         }
 
         // check for right phase
         require(gameState.currentPhase == Phase.ENDING_EXPLORATION)
 
-        if (gameState.round >= 8) {
-            throw IllegalArgumentException("Regions cannot be picked during the last round.")
+        check (gameState.round < 8) {
+            ("Regions cannot be picked during the last round.")
         }
-        if (player.selectableSanctuaryCards.isNotEmpty()) {
-            throw IllegalArgumentException("Pick a sanctuary card first.")
+        require (player.selectableSanctuaryCards.isEmpty()) {
+            ("Pick a sanctuary card first.")
         }
-        if (!gameState.newRegionsField.contains(regionCard)) {
-            throw IllegalArgumentException("The selected region cannot be picked.")
+        require (gameState.newRegionsField.contains(regionCard)) {
+            ("The selected region cannot be picked.")
         }
 
 
@@ -452,8 +450,8 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         val activePlayer = gameState.playerList[gameState.currentPlayer]
         // is player allowed to end turn
-        if (gameState.currentPhase == Phase.EXPLORING_REGION && activePlayer.playedRegion == null) {
-            throw IllegalStateException("You must play a region card before ending your turn.")
+        if (gameState.currentPhase == Phase.EXPLORING_REGION) {
+            require(activePlayer.playedRegion != null){("You must play a region card before ending your turn.")}
         }
         if (gameState.currentPhase == Phase.ENDING_EXPLORATION && gameState.round < 8) {
             if (activePlayer.handCards.size < 3) {

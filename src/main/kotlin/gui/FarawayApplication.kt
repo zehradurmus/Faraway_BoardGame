@@ -36,7 +36,7 @@ class FarawayApplication :
 
     init {
         mainMenuScene = MainMenuScene(
-            rootService = rootService,
+            //rootService = rootService,
 
             onLocal = {
                 setPlayerOrderScene = SetPlayerOrderScene(
