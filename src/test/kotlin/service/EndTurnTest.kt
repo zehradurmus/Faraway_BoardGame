@@ -32,6 +32,9 @@ class EndTurnTest {
             hostedGameDrawStack = null,
             hostedGameSanctuaryStack = null
         )
+
+        val refreshableTest = RefreshableTest()
+        rootService.addRefreshable(refreshableTest)
     }
 
     /**

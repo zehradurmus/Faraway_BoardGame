@@ -26,6 +26,9 @@ class LoadGameTest {
         gameService = GameService(rootService)
         // Clear previous things from test
         File(testPath).delete()
+
+        val refreshableTest = RefreshableTest()
+        rootService.addRefreshable(refreshableTest)
     }
 
     /**

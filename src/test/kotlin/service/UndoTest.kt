@@ -53,6 +53,9 @@ class UndoTest {
         gameState.newRegionsField.add(card)
 
         rootService.playerActionService.pickRegionCard(card)
+
+        val refreshableTest = RefreshableTest()
+        rootService.addRefreshable(refreshableTest)
     }
 
     /**

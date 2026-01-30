@@ -57,6 +57,9 @@ class PickSanctuaryCardTest {
 
         player.selectableSanctuaryCards.clear()
         player.selectableSanctuaryCards.addAll(listOf(card1, card2))
+
+        val refreshableTest = RefreshableTest()
+        rootService.addRefreshable(refreshableTest)
     }
 
     /**

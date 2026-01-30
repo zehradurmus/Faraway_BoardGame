@@ -50,6 +50,10 @@ class PickAdvancedHandCardsTest {
         player.advancedHandCards.clear()
         player.handCards.clear()
         player.advancedHandCards.addAll(listOf(card1, card2, card3))
+
+
+        val refreshableTest = RefreshableTest()
+        rootService.addRefreshable(refreshableTest)
     }
 
     /**

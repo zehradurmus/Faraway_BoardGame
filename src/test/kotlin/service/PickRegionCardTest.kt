@@ -57,6 +57,9 @@ class PickRegionCardTest {
 
         gameState.newRegionsField.clear()
         gameState.newRegionsField.addAll(listOf(card1, card2))
+
+        val refreshableTest = RefreshableTest()
+        rootService.addRefreshable(refreshableTest)
     }
 
     /**

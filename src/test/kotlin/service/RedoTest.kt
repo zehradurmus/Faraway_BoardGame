@@ -47,6 +47,9 @@ class RedoTest {
         rootService.playerActionService.pickRegionCard(cardFromField)
 
         rootService.playerActionService.undo()
+
+        val refreshableTest = RefreshableTest()
+        rootService.addRefreshable(refreshableTest)
     }
 
 
