@@ -282,7 +282,7 @@ class PlayRegionCardTest {
 
         rootService.networkService.updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
 
-        rootService.playerActionService.playRegionCard(regionCard, ourTurn = true)
+        rootService.playerActionService.playRegionCard(regionCard)
 
         assertFalse(player.handCards.contains(regionCard))
         assertTrue (player.playerRegionCards.contains(regionCard))
@@ -328,7 +328,7 @@ class PlayRegionCardTest {
 
         rootService.networkService.updateConnectionState(ConnectionState.DISCONNECTED)
 
-        rootService.playerActionService.playRegionCard(regionCard, ourTurn = false)
+        rootService.playerActionService.playRegionCard(regionCard)
     }
 
     /**

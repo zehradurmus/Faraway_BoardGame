@@ -205,7 +205,6 @@ class PickAdvancedHandCardsTest {
             gameState.playerList[0].advancedHandCards[0],
             gameState.playerList[0].advancedHandCards[1],
             gameState.playerList[0].advancedHandCards[2],
-            ourTurn = false
         )
 
         rootService.playerActionService.pickAdvancedHandCards(
@@ -213,7 +212,6 @@ class PickAdvancedHandCardsTest {
             gameState.playerList[1].advancedHandCards[0],
             gameState.playerList[1].advancedHandCards[1],
             gameState.playerList[1].advancedHandCards[2],
-            ourTurn = false
         )
 
         assertEquals(Phase.EXPLORING_REGION, gameState.currentPhase)

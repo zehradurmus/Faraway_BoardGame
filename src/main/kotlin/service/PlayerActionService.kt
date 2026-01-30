@@ -368,7 +368,6 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         card1: Card,
         card2: Card,
         card3: Card,
-        ourTurn: Boolean = true
     ) {
         val game = rootService.currentGame ?: throw IllegalStateException("No active game.")
         val gameState = game.gameState
