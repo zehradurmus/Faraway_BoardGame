@@ -159,11 +159,10 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      *
      * @param message [InitMessage] received by host
      * @param playerName player name
-     * @param playerType [playerType] of local player
      *
      * @throws IllegalStateException if game is not active
      */
-    fun startNewJoinedGame(message: InitMessage, playerName: String, playerType: PlayerType){
+    fun startNewJoinedGame(message: InitMessage, playerName: String){
         val playerNames = message.players.map { it.first }.toMutableList()
 
         // set type of local player to assigned type & set all other players to human because we do not care of the type
@@ -374,7 +373,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      * @param sender sender of the message
      *
      * @throws IllegalStateException if game is not active
-     * @throws IllegalStateException if the sender isnt part of the game
+     * @throws IllegalStateException if the sender is not part of the game
      */
     fun receiveStartingHand(message: SelectedStartingHandMessage, sender: String){
         val game = rootService.currentGame

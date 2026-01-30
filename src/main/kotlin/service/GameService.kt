@@ -61,22 +61,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
         val game = Faraway(gameState)
 
-        val allCards = loadAllCards()
-        if(!onlineNotHost || !isOnline) {
-            gameState.regionCardsStack = createRegionCardsStack(allCards)
-            gameState.sanctuaryCardsStack = createSanctuaryCardsStack(allCards)
-        } else {
-            checkNotNull(hostedGameSanctuaryStack)
-            checkNotNull(hostedGameDrawStack)
-            hostedGameDrawStack.forEach { id ->
-                val card = findCardById(id, allCards)
-                game.gameState.regionCardsStack.add(card)
-            }
-            hostedGameSanctuaryStack.forEach { id ->
-                val card = findCardById(id, allCards)
-                game.gameState.sanctuaryCardsStack.add(card)
-            }
-        }
+        createStartingDecks(onlineNotHost,isOnline,hostedGameDrawStack,hostedGameSanctuaryStack,game)
+
         gameState.newRegionsField = mutableListOf()
 
         val playerList = mutableListOf<Player>()
@@ -445,6 +431,29 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             .filter { it.sanctuary }
             .shuffled()
             .toMutableList()
+    }
+    private fun createStartingDecks(onlineNotHost: Boolean,
+                                    isOnline: Boolean,
+                                    hostedGameDrawStack: List<Int>?,
+                                    hostedGameSanctuaryStack: List<Int>?,
+                                    game: Faraway) {
+        val gameState = game.gameState
+        val allCards = loadAllCards()
+        if(!onlineNotHost || !isOnline) {
+            gameState.regionCardsStack = createRegionCardsStack(allCards)
+            gameState.sanctuaryCardsStack = createSanctuaryCardsStack(allCards)
+        } else {
+            checkNotNull(hostedGameSanctuaryStack)
+            checkNotNull(hostedGameDrawStack)
+            hostedGameDrawStack.forEach { id ->
+                val card = findCardById(id, allCards)
+                game.gameState.regionCardsStack.add(card)
+            }
+            hostedGameSanctuaryStack.forEach { id ->
+                val card = findCardById(id, allCards)
+                game.gameState.sanctuaryCardsStack.add(card)
+            }
+        }
     }
 
     private fun findCardById(id: Int, allCards: List<Card>): Card =

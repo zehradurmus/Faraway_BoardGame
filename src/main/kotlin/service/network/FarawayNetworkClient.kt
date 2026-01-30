@@ -103,7 +103,7 @@ class FarawayNetworkClient(
     fun onInitReceived(message: InitMessage, sender: String){
         BoardGameApplication.runOnGUIThread {
             networkService.startNewJoinedGame(
-                message = message, playerName, PlayerType.PLAYER
+                message = message, playerName
                 )
             allPlayerNames = message.players.map { it.first }.toMutableList()
         }
