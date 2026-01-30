@@ -37,7 +37,7 @@ class MainMenuScene(
 
 
     private val localButton = createMenuButton("LOCAL", 0) { onLocal() }
-    private val hostButton  = createMenuButton("HOST", 1) { onHost() }
+    private val hostButton  = createMenuButton("ONLINE", 1) { onHost() }
     private val loadButton  = createMenuButton("LOAD", 2) { onLoadGame() }
     private val exitButton  = createMenuButton("EXIT", 3) { onExit() }
 
