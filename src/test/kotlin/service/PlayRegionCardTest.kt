@@ -62,6 +62,9 @@ class PlayRegionCardTest {
         game.undoStack.clear()
         game.redoStack.clear()
 
+        val refreshableTest = RefreshableTest()
+        rootService.addRefreshable(refreshableTest)
+
     }
 
     /**

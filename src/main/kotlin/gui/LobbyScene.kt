@@ -254,6 +254,12 @@ class LobbyScene(
         rebuildPlayerList()
     }
 
+
+    /**
+     * Updates the lobby player list with the provided names.
+     *
+     * @param newNames list of player names currently in the lobby
+     */
     fun updateLobby(newNames: List<String>) {
         playerNames.clear()
         playerNames.addAll(newNames)
