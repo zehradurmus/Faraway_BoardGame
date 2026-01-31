@@ -232,15 +232,16 @@ class ResultMenuScene(
     init {
         background = ImageVisual("ResultBackground.png")
 
+        addComponents(tableImage)
+
+        scoreMatrix.flatten().forEach { addComponents(it) }
+        playerButtons.forEach { addComponents(it) }
+
         addComponents(
-            tableImage,
-            *scoreMatrix.flatten().toTypedArray(),
-            *playerButtons.toTypedArray(),
             winnerHeader,
             winnerBody,
             restartButton,
             quitButton,
-
             overlayBackdrop,
             overlayPanel,
             overlayTitle,
@@ -250,12 +251,14 @@ class ResultMenuScene(
             handBox,
             storyLabel,
             sanctLabel,
-            handLabel,
-            *storySlots.toTypedArray(),
-            *sanctSlots.toTypedArray(),
-            *handSlots.toTypedArray()
+            handLabel
         )
+
+        storySlots.forEach { addComponents(it) }
+        sanctSlots.forEach { addComponents(it) }
+        handSlots.forEach { addComponents(it) }
     }
+
     private fun pxX(rel: Double): Int = (tableX + tableW * rel).toInt()
     private fun pxY(rel: Double): Int = (tableY + tableH * rel).toInt()
 
