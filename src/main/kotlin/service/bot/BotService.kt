@@ -237,8 +237,8 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
                     eval+= 5
                 }
                 if(cardPreq.isNotEmpty()){
+                    var i = 0
                     cardPreq.forEach {  preq->
-                        var i = 0
                         if(preq>0){
                             if(wondersList[i++]>0){
                                 eval+=8
@@ -309,8 +309,8 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
                 }
 
                 if(cardPreq.isNotEmpty()){
+                    var i = 0
                     cardPreq.forEach {  preq->
-                        var i = 0
                         if(preq>0){
                             if(wondersList[i++]>0){
                                 eval+=8
@@ -365,7 +365,9 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
     }
 
     private fun getCommon(wonders: Wonders):Int{
-        return maxOf(wonders.animal,wonders.plant,wonders.mineral)
+        return listOf(wonders.animal,wonders.mineral,wonders.plant).count(){
+            it>0
+        }
     }
 
 
