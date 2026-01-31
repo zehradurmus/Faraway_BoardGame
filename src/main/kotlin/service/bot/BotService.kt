@@ -22,7 +22,7 @@ import kotlin.random.Random
  * @property rootService gives access to other services and stores the current game instance.
  */
 class BotService(private val rootService: RootService) : Refreshable, AbstractRefreshingService() {
-    var notFullfilledPreq = Wonders(0,0,0)
+    var notFullfilledPreq = Wonders(0, 0, 0)
 
     private fun stupidBotEvaluate() {
 
@@ -62,14 +62,12 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
     private fun smartBotEvaluate() {
         val gameState = checkNotNull(rootService.currentGame).gameState
         println("current phase : ${gameState.currentPhase}")
-        if(gameState.round <= 3){
-            earlygame(gameState,rootService)
-        }
-        else if(gameState.round <= 6){
-            midGame(gameState,rootService)
-        }
-        else{
-            endGame(gameState,rootService)
+        if (gameState.round <= 3) {
+            earlyGame(gameState, rootService)
+        } else if (gameState.round <= 6) {
+            midGame(gameState, rootService)
+        } else {
+            endGame(gameState, rootService)
         }
 
     }
@@ -78,7 +76,10 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
     // Main bot update method
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-    private fun botUpdate() {
+    /**
+     * Updates the bot
+     */
+    fun updateBot() {
         // Start a thread to avoid blocking behavior due to passive waiting
         Thread {
             val gameState = checkNotNull(rootService.currentGame).gameState
@@ -92,10 +93,6 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
                 smartBotEvaluate()
             }
         }.start()
-    }
-
-    override fun refreshAfterEndTurn() {
-        botUpdate()
     }
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -178,30 +175,37 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
         )
     }
 
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    private fun endGame(game: GameState,rootService: RootService){}
-    private fun midGame(game: GameState, rootService: RootService){}
-    private fun earlygame(game: GameState,rootService: RootService) {
-        var index : Int? = null
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    private fun endGame(game: GameState, rootService: RootService) {
+
+    }
+
+    private fun midGame(game: GameState, rootService: RootService) {
+
+    }
+
+    private fun earlyGame(game: GameState, rootService: RootService) {
+        var index: Int? = null
         val currentBot = game.playerList[game.currentPlayer]
         when (game.currentPhase) {
             Phase.EXPLORING_REGION -> {
                 println("Bot plays region card")
-                index = evaluatePlayRegionCard_EARLYGAME(game)
+                index = evalPlayRegionCardEarlyGame(game)
             }
+
             Phase.ENDING_EXPLORATION, Phase.FINDING_SANCTUARIES -> {
                 if (game.currentPhase == Phase.FINDING_SANCTUARIES) {
                     game.currentPhase = Phase.ENDING_EXPLORATION
                 }
                 println("Bot picks sanctuary card")
-                index = evaluatePickSanctuaryCard_EARLYGAME(game)
+                index = evalPickSanctuaryCardEarlyGame(game)
 
                 if (game.round == 8) {
                     rootService.playerActionService.endTurn()
                     return
                 }
                 println("Bot picks region card")
-                index = evaluatePickRegionCard_EARLYGAME(game)
+                index = evalPickRegionCardEarlyGame(game)
 
             }
 
@@ -209,164 +213,180 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
         }
 
 
-
     }
-    private fun evaluatePickRegionCard_EARLYGAME(game: GameState):Int?{return 0}
-    private fun evaluatePickSanctuaryCard_EARLYGAME(game: GameState):Int?{return 0}
-    private fun evaluatePlayRegionCard_EARLYGAME(game: GameState):Int?{
-        var cardsScore = mutableListOf<Int>()
-        var preqSum = 0
-        var index : Int? = null
+
+    private fun evalPickRegionCardEarlyGame(game: GameState): Int {
+        return 0
+    }
+
+    private fun evalPickSanctuaryCardEarlyGame(game: GameState): Int {
+        return 0
+    }
+
+    private fun evalPlayRegionCardEarlyGame(game: GameState): Int {
+        val cardsScore = mutableListOf<Int>()
+        var preqSum: Int?
+        var index: Int?
         val currentBot = game.playerList[game.currentPlayer]
-        if(game.round == 1){
-            currentBot.handCards.forEach { card ->
-                var cardPreq = mutableListOf<Int>()
-                val wondersList = listOf<Int>(card.wonders.animal, card.wonders.mineral,card.wonders.plant )
-                if(card.quest!=null){
-                    cardPreq.add(card.quest.prerequisites.animal)
-                    cardPreq.add(card.quest.prerequisites.mineral)
-                    cardPreq.add(card.quest.prerequisites.plant)
+        when (game.round) {
+            1 -> {
+                currentBot.handCards.forEach { card ->
+                    val cardPreq = mutableListOf<Int>()
+                    val wondersList = listOf<Int>(card.wonders.animal, card.wonders.mineral, card.wonders.plant)
+                    if (card.quest != null) {
+                        cardPreq.add(card.quest.prerequisites.animal)
+                        cardPreq.add(card.quest.prerequisites.mineral)
+                        cardPreq.add(card.quest.prerequisites.plant)
 
-                }
+                    }
 
-                var eval = 0
-                if(card.clue){
-                    eval+=3
-                }
-                if(wondersList.sum() >= 1){
-                    eval+= 5
-                }
-                if(cardPreq.isNotEmpty()){
-                    var i = 0
-                    cardPreq.forEach {  preq->
-                        if(preq>0){
-                            if(wondersList[i++]>0){
-                                eval+=8
+                    var eval = 0
+                    if (card.clue) {
+                        eval += 3
+                    }
+                    if (wondersList.sum() >= 1) {
+                        eval += 5
+                    }
+                    if (cardPreq.isNotEmpty()) {
+                        var i = 0
+                        cardPreq.forEach { preq ->
+                            if (preq > 0) {
+                                if (wondersList[i++] > 0) {
+                                    eval += 8
+                                }
                             }
                         }
                     }
-                }
 
-                if(card.quest != null){
-                    preqSum = cardPreq.sum()
-                    when(preqSum){
-                        5 -> {
-                            eval += 25
-                        }
-                        4 -> {
-                            eval+=10
-                            val commonType = getCommon(card.quest.prerequisites)
-                            when(commonType){
-                                3 -> eval+= 6
-                                2 -> eval+= 2
+                    if (card.quest != null) {
+                        preqSum = cardPreq.sum()
+                        when (preqSum) {
+                            5 -> {
+                                eval += 25
                             }
-                        }
-                        3-> {
-                            val commonType = getCommon(card.quest.prerequisites)
-                            when(commonType){
-                                3-> eval+= 2
-                                2->eval+=1
+
+                            4 -> {
+                                eval += 10
+                                val commonType = getCommon(card.quest.prerequisites)
+                                when (commonType) {
+                                    3 -> eval += 6
+                                    2 -> eval += 2
+                                }
                             }
-                        }
-                        2-> {
-                            eval+=4
-                            val commonType = getCommon(card.quest.prerequisites)
-                            if(commonType == 2){
-                                eval++
+
+                            3 -> {
+                                val commonType = getCommon(card.quest.prerequisites)
+                                when (commonType) {
+                                    3 -> eval += 2
+                                    2 -> eval += 1
+                                }
                             }
+
+                            2 -> {
+                                eval += 4
+                                val commonType = getCommon(card.quest.prerequisites)
+                                if (commonType == 2) {
+                                    eval++
+                                }
+                            }
+
+                            1 -> eval += 6
+                            0 -> eval += 9
                         }
-                        1-> eval+=6
-                        0-> eval+= 9
                     }
+                    cardsScore.add(eval)
                 }
-                cardsScore.add(eval)
+                index = cardsScore.indexOf(cardsScore.max())
+
+                notFullfilledPreq = checkNotNull(currentBot.handCards[index].quest).prerequisites
+                return index
             }
-            index = cardsScore.indexOf(cardsScore.max())
+            2 -> {
+                currentBot.handCards.forEach { card ->
+                    val wondersList = listOf<Int>(card.wonders.animal, card.wonders.mineral, card.wonders.plant)
+                    val cardPreq = mutableListOf<Int>()
+                    if (card.quest != null) {
+                        cardPreq.add(card.quest.prerequisites.animal)
+                        cardPreq.add(card.quest.prerequisites.mineral)
+                        cardPreq.add(card.quest.prerequisites.plant)
 
-            notFullfilledPreq= checkNotNull(currentBot.handCards[index].quest).prerequisites
-            return index
-        }
-        else if (game.round == 2){
-            currentBot.handCards.forEach { card ->
-                val wondersList = listOf<Int>(card.wonders.animal, card.wonders.mineral,card.wonders.plant )
-                var cardPreq = mutableListOf<Int>()
-                if(card.quest!=null){
-                    cardPreq.add(card.quest.prerequisites.animal)
-                    cardPreq.add(card.quest.prerequisites.mineral)
-                    cardPreq.add(card.quest.prerequisites.plant)
+                    }
+                    var eval = 0
+                    if (card.clue) {
+                        eval += 4
+                    }
+                    if (wondersList.sum() >= 1) {
+                        eval += 5
+                    }
 
-                }
-                var eval = 0
-                if(card.clue){
-                    eval+=4
-                }
-                if(wondersList.sum() >= 1){
-                    eval+= 5
-                }
+                    if (currentBot.playerRegionCards.last().time.duration < card.time.duration) {
+                        eval += 5
+                    }
 
-                if(currentBot.playerRegionCards.last().time.duration < card.time.duration){
-                    eval+=5
-                }
-
-                if(cardPreq.isNotEmpty()){
-                    var i = 0
-                    cardPreq.forEach {  preq->
-                        if(preq>0){
-                            if(wondersList[i++]>0){
-                                eval+=8
+                    if (cardPreq.isNotEmpty()) {
+                        var i = 0
+                        cardPreq.forEach { preq ->
+                            if (preq > 0) {
+                                if (wondersList[i++] > 0) {
+                                    eval += 8
+                                }
                             }
                         }
                     }
-                }
 
 
-                if(card.quest != null){
-                    preqSum = cardPreq.sum()
-                    when(preqSum){
-                        5 -> {
-                            eval += 15
-                        }
-                        4 -> {
-                            eval+=10
-                            val commonType = getCommon(card.quest.prerequisites)
-                            when(commonType){
-                                3 -> eval+= 6
-                                2 -> eval+= 2
+                    if (card.quest != null) {
+                        preqSum = cardPreq.sum()
+                        when (preqSum) {
+                            5 -> {
+                                eval += 15
                             }
-                        }
-                        3-> {
-                            val commonType = getCommon(card.quest.prerequisites)
-                            when(commonType){
-                                3-> eval+= 2
-                                2->eval+=1
+
+                            4 -> {
+                                eval += 10
+                                val commonType = getCommon(card.quest.prerequisites)
+                                when (commonType) {
+                                    3 -> eval += 6
+                                    2 -> eval += 2
+                                }
                             }
-                        }
-                        2-> {
-                            eval+=3
-                            val commonType = getCommon(card.quest.prerequisites)
-                            if(commonType == 2){
-                                eval++
+
+                            3 -> {
+                                val commonType = getCommon(card.quest.prerequisites)
+                                when (commonType) {
+                                    3 -> eval += 2
+                                    2 -> eval += 1
+                                }
                             }
+
+                            2 -> {
+                                eval += 3
+                                val commonType = getCommon(card.quest.prerequisites)
+                                if (commonType == 2) {
+                                    eval++
+                                }
+                            }
+
+                            1 -> eval += 5
+                            0 -> eval += 6
                         }
-                        1-> eval+=5
-                        0-> eval+= 6
                     }
+                    cardsScore.add(eval)
                 }
-                cardsScore.add(eval)
+                index = cardsScore.indexOf(cardsScore.max())
+
+                notFullfilledPreq = checkNotNull(currentBot.handCards[index].quest).prerequisites
+                return index
             }
-            index = cardsScore.indexOf(cardsScore.max())
-
-            notFullfilledPreq= checkNotNull(currentBot.handCards[index].quest).prerequisites
-            return index
-        }
-        else{
-            return 0
+            else -> {
+                return 0
+            }
         }
     }
 
-    private fun getCommon(wonders: Wonders):Int{
-        return listOf(wonders.animal,wonders.mineral,wonders.plant).count(){
-            it>0
+    private fun getCommon(wonders: Wonders): Int {
+        return listOf(wonders.animal, wonders.mineral, wonders.plant).count {
+            it > 0
         }
     }
 

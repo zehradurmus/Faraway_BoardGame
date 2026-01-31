@@ -1,4 +1,5 @@
 package service
+
 import entity.*
 import entity.Card
 import kotlinx.serialization.json.Json
@@ -49,19 +50,23 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      *  - the table is initialized correctly.
      *  - current player is set to the first player.
      */
-    fun startGame(isOnline: Boolean, advanced: Boolean, random: Boolean,
+    fun startGame(
+        isOnline: Boolean, advanced: Boolean, random: Boolean,
         playerNames: MutableList<String>, playerTypes: MutableList<PlayerType>,
         onlineNotHost: Boolean = false, hostedGameDrawStack: List<Int>?,
-        hostedGameSanctuaryStack: List<Int>?): Faraway {
+        hostedGameSanctuaryStack: List<Int>?
+    ): Faraway {
 
         require(playerNames.size in 2..6) { "Player count must be between 2 and 6." }
 
-        val gameState = GameState(currentPlayer = 0, round = 1, isOnline = isOnline,
-            simSpeed = 1000, random = random, advanced = advanced)
+        val gameState = GameState(
+            currentPlayer = 0, round = 1, isOnline = isOnline,
+            simSpeed = 1000, random = random, advanced = advanced
+        )
 
         val game = Faraway(gameState)
 
-        createStartingDecks(onlineNotHost,isOnline,hostedGameDrawStack,hostedGameSanctuaryStack,game)
+        createStartingDecks(onlineNotHost, isOnline, hostedGameDrawStack, hostedGameSanctuaryStack, game)
 
         gameState.newRegionsField = mutableListOf()
 
@@ -80,16 +85,18 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         if (!advanced && !onlineNotHost) {
             repeat(3) {
                 for (player in gameState.playerList) {
-                    player.handCards.add(gameState.regionCardsStack.removeAt(0))}
+                    player.handCards.add(gameState.regionCardsStack.removeAt(0))
+                }
             }
-        } else if(advanced && !onlineNotHost){
+        } else if (advanced && !onlineNotHost) {
             repeat(5) {
                 for (player in gameState.playerList) {
                     player.advancedHandCards.add(gameState.regionCardsStack.removeAt(0))
-                    rootService.networkService.allAdvancedStartingHandCards.add(player.advancedHandCards.last())}
+                    rootService.networkService.allAdvancedStartingHandCards.add(player.advancedHandCards.last())
+                }
             }
         }
-        if(!isOnline){
+        if (!isOnline) {
             repeat(gameState.playerList.size + 1) {
                 gameState.newRegionsField.add(
                     gameState.regionCardsStack.removeAt(0)
@@ -100,11 +107,12 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         gameState.currentPhase = if (advanced) Phase.ADVANCED_MODE_PICK else Phase.EXPLORING_REGION
 
         rootService.currentGame = game
-        if(!isOnline) onAllRefreshables { refreshAfterStartGame() }
+        if (!isOnline) onAllRefreshables { refreshAfterStartGame() }
 
-        if(gameState.playerList[gameState.currentPlayer].type == PlayerType.BOT_EASY ||
-            gameState.playerList[gameState.currentPlayer].type == PlayerType.BOT_HARD){
-            rootService.botService.refreshAfterEndTurn()
+        if (gameState.playerList[gameState.currentPlayer].type == PlayerType.BOT_EASY ||
+            gameState.playerList[gameState.currentPlayer].type == PlayerType.BOT_HARD
+        ) {
+            rootService.botService.updateBot()
         }
         return game
     }
@@ -167,7 +175,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         }
 
         //determine the winner with a helper method
-        val winner = determineWinner(results,gameState)
+        val winner = determineWinner(results, gameState)
         //  Winner Name im GameState speichern
         gameState.winner = winner.first
         println("The winner is ${winner.first} with ${winner.second} points!")
@@ -188,7 +196,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * @param player The player whose score is being calculated.
      * @return The total score of the player as an [Int]
      */
-     fun calculatePlayerScore(player: Player): Int {
+    fun calculatePlayerScore(player: Player): Int {
         //Clear and initialize the cardsScore list
         player.cardsScore.clear()
         repeat(9) { player.cardsScore.add(0) } //0-7 for region, last index for sanctuary
@@ -197,7 +205,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         var cardIndex = 0
 
         //the collected symbols from sanctuary cards are collected in a pool
-        var mineral  = player.playerSanctuaryCards.sumOf { it.wonders.mineral }
+        var mineral = player.playerSanctuaryCards.sumOf { it.wonders.mineral }
         var animal = player.playerSanctuaryCards.sumOf { it.wonders.animal }
         var plant = player.playerSanctuaryCards.sumOf { it.wonders.plant }
 
@@ -248,8 +256,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             }
 
         }
-            player.cardsScore[8] = sanctuaryTotalScore
-            totalScore += sanctuaryTotalScore
+        player.cardsScore[8] = sanctuaryTotalScore
+        totalScore += sanctuaryTotalScore
 
         return totalScore
     }
@@ -285,6 +293,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         }
         return fameSum
     }
+
     /**
      * Checks if the provided list of cards contains at least one of each main biome (Blue, Green, Red, Yellow).
      *
@@ -302,6 +311,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         //check if the player has all required biomes in their acquired biomes.
         return playerBiomes.containsAll(requiredBiomes)
     }
+
     /**
      * Determines the winner of the game based on the highest fame score.
      * If there is a tie, the player with the lowest total exploration
@@ -312,7 +322,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * @return A [Pair] containing the winning player's name and their total fame score.
      * @throws IllegalStateException if the results list is empty.
      */
-    private fun determineWinner(results: List<Pair<String,Int>>, gameState: GameState): Pair<String, Int> {
+    private fun determineWinner(results: List<Pair<String, Int>>, gameState: GameState): Pair<String, Int> {
         //pinpoint the maximum scores (it.second refers to Int (score of the player)
         val maxScore = results.maxOf { it.second }
         //filter the maximum scores in the case of multiplicity
@@ -341,8 +351,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
     }
 
 
-
-
     /**
      * Saves the current [GameState] of the game, if it exists.
      *
@@ -351,7 +359,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
     // I should change docs
     fun saveGame(fileName: String) {
         val game = rootService.currentGame
-        checkNotNull(game){
+        checkNotNull(game) {
             throw IllegalStateException("no active game exists")
         }
         val path = "src/main/resources/saves"
@@ -379,7 +387,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
     fun loadGame(fileName: String) {
         val path = "src/main/resources/saves"
         val file = File("${path}/${fileName}")
-        if(!file.exists()){
+        if (!file.exists()) {
             throw IllegalArgumentException("file does not exist")
         }
         val savedGame = Json.decodeFromString<Faraway>(file.readText())
@@ -432,14 +440,17 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             .shuffled()
             .toMutableList()
     }
-    private fun createStartingDecks(onlineNotHost: Boolean,
-                                    isOnline: Boolean,
-                                    hostedGameDrawStack: List<Int>?,
-                                    hostedGameSanctuaryStack: List<Int>?,
-                                    game: Faraway) {
+
+    private fun createStartingDecks(
+        onlineNotHost: Boolean,
+        isOnline: Boolean,
+        hostedGameDrawStack: List<Int>?,
+        hostedGameSanctuaryStack: List<Int>?,
+        game: Faraway
+    ) {
         val gameState = game.gameState
         val allCards = loadAllCards()
-        if(!onlineNotHost || !isOnline) {
+        if (!onlineNotHost || !isOnline) {
             gameState.regionCardsStack = createRegionCardsStack(allCards)
             gameState.sanctuaryCardsStack = createSanctuaryCardsStack(allCards)
         } else {

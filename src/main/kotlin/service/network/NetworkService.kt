@@ -119,7 +119,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
                 },
                 game.gameState.regionCardsStack.map { card -> card.id },
                 game.gameState.sanctuaryCardsStack.map { card -> card.id },
-                isAdvanced = isAdvanced
+                isAdvanced = false
             )
             client?.sendGameActionMessage(message)
         }
@@ -130,7 +130,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
                 },
                 game.gameState.regionCardsStack.map { card -> card.id },
                 game.gameState.sanctuaryCardsStack.map { card -> card.id },
-                isAdvanced = isAdvanced
+                isAdvanced = true
             )
             client?.sendGameActionMessage(message)
         }
@@ -182,7 +182,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         checkNotNull(game)
         if (!message.isAdvanced){
             for (i in 0..<game.gameState.playerList.size) {
-                println("adding cards to player"+ i)
+                println("Adding cards to player: $i")
                 game.gameState.playerList[i].handCards.add(allCards[handCards[i][0]])
                 game.gameState.playerList[i].handCards.add(allCards[handCards[i][1]])
                 game.gameState.playerList[i].handCards.add(allCards[handCards[i][2]])

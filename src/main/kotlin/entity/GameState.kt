@@ -31,12 +31,4 @@ data class GameState(var currentPlayer: Int, var round: Int, val isOnline: Boole
     var currentPhase : Phase = Phase.NONE
     var winner: String = ""
 
-
-    /**
-     * Checks if this object is the same instance as another one.
-     *
-     * Used for better readability in tests.
-     */
-    fun isTheSameAs(other: Any?): Boolean
-        = (other is GameState) && (this === other)
 }

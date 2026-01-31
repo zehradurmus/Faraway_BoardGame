@@ -404,13 +404,15 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         val allReady = game.gameState.playerList.all { it.handCards.size == 3 }
 
+        // Update the bot
+        rootService.botService.updateBot()
+
         if (allReady) {
             game.gameState.currentPhase = Phase.EXPLORING_REGION
 
             // set back current player in case it has been changed
             game.gameState.currentPlayer = 0
 
-            println("refreshAFterAdvancedSelectionFinished")
             onAllRefreshables { refreshAfterAdvancedSelectionFinished() }
         } else {
             // next player for hot-seat
@@ -418,7 +420,6 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
                 game.gameState.currentPlayer = (game.gameState.currentPlayer + 1) % game.gameState.playerList.size
             }
 
-            println("refreshAfterAdvancedCardsSelected")
             onAllRefreshables { refreshAfterAdvancedCardSelected() }
         }
     }
@@ -488,7 +489,10 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             } else {
                 // player(s) not played yet -> next player
                 gameState.currentPlayer = (gameState.currentPlayer + 1) % gameState.playerList.size
-                rootService.botService.refreshAfterEndTurn()
+
+                // Update the bot
+                rootService.botService.updateBot()
+
                 onAllRefreshables { refreshAfterEndTurn() }
             }
         }
@@ -558,7 +562,8 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         gameState.currentPhase = Phase.EXPLORING_REGION
 
-        rootService.botService.refreshAfterEndTurn()
+        rootService.botService.updateBot()
+
         onAllRefreshables { refreshAfterEndTurn() }
 
     }
@@ -570,10 +575,8 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         val game = rootService.currentGame ?: throw IllegalStateException("No active game.")
         val currentPlayer = game.gameState.playerList[game.gameState.currentPlayer]
         if(currentPlayer.name == rootService.networkService.client?.playerName) {
-            println("test2")
             rootService.networkService.updateConnectionState(ConnectionState.PLAYING_PHASE_TWO)
         }else {
-            println("test1")
             rootService.networkService.updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
         }
 
@@ -588,7 +591,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             // case: round 2-8 -> sanctuary phase
             selectSanctuaryCards()
         }
-        rootService.botService.refreshAfterEndTurn()
+        rootService.botService.updateBot()
 
     }
 
