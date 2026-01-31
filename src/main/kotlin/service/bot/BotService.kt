@@ -196,7 +196,33 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
     }
 
     private fun midGame(game: GameState, rootService: RootService) {
+        var index: Int? = null
+        val currentBot = game.playerList[game.currentPlayer]
+        when (game.currentPhase) {
+            Phase.EXPLORING_REGION -> {
+                println("Bot plays region card")
+                index = evalPlayRegionCardMIDGAME(game)
+                rootService.playerActionService.playRegionCard(currentBot.handCards[checkNotNull(index)])
+            }
 
+            Phase.ENDING_EXPLORATION, Phase.FINDING_SANCTUARIES -> {
+                if (game.currentPhase == Phase.FINDING_SANCTUARIES) {
+                    game.currentPhase = Phase.ENDING_EXPLORATION
+                }
+                println("Bot picks sanctuary card")
+                index = evalPickSanctuaryCardMIDGAME(game) //TODO
+                rootService.playerActionService.pickSanctuaryCard(currentBot.handCards[checkNotNull(index)])
+                if (game.round == 8) {
+                    rootService.playerActionService.endTurn()
+                    return
+                }
+                println("Bot picks region card")
+                index = evalPickRegionCardMIDGAME(game)//TODO
+                rootService.playerActionService.pickRegionCard(game.newRegionsField[checkNotNull(index)])
+            }
+            else -> return
+        }
+        rootService.playerActionService.endTurn()
     }
 
     private fun earlyGame(game: GameState, rootService: RootService) {
@@ -230,6 +256,7 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
 
 
     }
+///////////////////////////////////////////////////////////////////////
 
     private fun evalPickRegionCardEarlyGame(game: GameState): Int? {
         return 0
@@ -253,7 +280,6 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
                         cardPreq.add(card.quest.prerequisites.animal)
                         cardPreq.add(card.quest.prerequisites.mineral)
                         cardPreq.add(card.quest.prerequisites.plant)
-
                     }
 
                     var eval = 0 // heuristic evaluation
@@ -499,6 +525,74 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
         }
     }
 
+////////////////////////////////////////////////////////////////////////
+    private fun evalPlayRegionCardMIDGAME(game: GameState):Int?{
+    val cardsScore = mutableListOf<Int>()
+    var preqSum: Int?
+    var index: Int?
+    val currentBot = game.playerList[game.currentPlayer]
+    currentBot.handCards.forEach { card ->
+        val cardPreq = mutableListOf<Int>() // card prerequisites list
+        val wondersList = listOf<Int>(card.wonders.animal, card.wonders.mineral, card.wonders.plant) // card wonders list
+        if (card.quest != null) {
+            cardPreq.add(card.quest.prerequisites.animal)
+            cardPreq.add(card.quest.prerequisites.mineral)
+            cardPreq.add(card.quest.prerequisites.plant)
+        }
+        var eval = 0 // heuristic evaluation
+        // clue && clue bonus
+        if(card.clue){
+            when(clueBonus){
+                2-> eval+=6
+                1-> eval+=4
+                0->eval += 0
+                else -> eval+=10
+            }
+        }
+        // night && night bonus
+        if(card.time.night){
+            when(clueBonus){
+                2-> eval+=4
+                1-> eval+=2
+                0->eval += 0
+                else -> eval+=8
+            }
+        }
+        // wonder number
+        when(wondersList.sum()){
+            0-> eval+=0
+            1-> eval+= 6
+            2-> eval+=10
+        }
+        // wonder match preq
+        if (cardPreq.isNotEmpty()) {
+            var i = 0
+            cardPreq.forEach { preq ->
+                if (preq > 0) {
+                    if (wondersList[i++] > 0) {
+                        eval += 8
+                    }
+                }
+            }
+        }
+
+        // wonder fulfill preq
+
+
+
+
+
+
+    }
+    return 0
+    }
+    private fun evalPickSanctuaryCardMIDGAME(game: GameState):Int?{
+        return null
+    }
+    private fun evalPickRegionCardMIDGAME(game: GameState):Int?{
+        return null
+    }
+    /////////////////////////////////////////////////////////////////
     private fun getCommon(wonders: Wonders): Int {
         return listOf(wonders.animal, wonders.mineral, wonders.plant).count {
             it > 0
