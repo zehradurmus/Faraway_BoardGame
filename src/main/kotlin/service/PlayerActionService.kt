@@ -404,9 +404,6 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         val allReady = game.gameState.playerList.all { it.handCards.size == 3 }
 
-        // Update the bot
-        rootService.botService.updateBot()
-
         if (allReady) {
             game.gameState.currentPhase = Phase.EXPLORING_REGION
 
@@ -422,6 +419,9 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
             onAllRefreshables { refreshAfterAdvancedCardSelected() }
         }
+
+        // Update the bot
+        rootService.botService.updateBot()
     }
     /**
      * Ends the current player's turn and advances the game flow.

@@ -9,6 +9,8 @@ import service.AbstractRefreshingService
 
 import service.Refreshable
 import service.RootService
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 import kotlin.random.Random
 
 /**
@@ -23,6 +25,8 @@ import kotlin.random.Random
  */
 class BotService(private val rootService: RootService) : Refreshable, AbstractRefreshingService() {
     var notFullfilledPreq = Wonders(0, 0, 0)
+
+    private val botExecutor: ExecutorService = Executors.newSingleThreadExecutor()
 
     private fun stupidBotEvaluate() {
 
@@ -80,19 +84,18 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
      * Updates the bot
      */
     fun updateBot() {
-        // Start a thread to avoid blocking behavior due to passive waiting
-        Thread {
+        botExecutor.submit {
             val gameState = checkNotNull(rootService.currentGame).gameState
             val nextPlayer = gameState.playerList[gameState.currentPlayer]
 
             Thread.sleep(gameState.simSpeed)
 
-            if (nextPlayer.type == PlayerType.BOT_EASY) {
-                stupidBotEvaluate()
-            } else if (nextPlayer.type == PlayerType.BOT_HARD) {
-                smartBotEvaluate()
+            when (nextPlayer.type) {
+                PlayerType.BOT_EASY -> stupidBotEvaluate()
+                PlayerType.BOT_HARD -> smartBotEvaluate()
+                else -> {}
             }
-        }.start()
+        }
     }
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -104,6 +107,7 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
         randCardList.addAll(bot.advancedHandCards)
         randCardList.removeAt(randCardList.indices.random())
         randCardList.removeAt(randCardList.indices.random())
+
         randCardList.forEach { id -> println(id.toString()) }
 
         rootService.playerActionService.pickAdvancedHandCards(
