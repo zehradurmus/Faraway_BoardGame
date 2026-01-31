@@ -11,7 +11,7 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 data class Wonders(
-    val mineral: Int,
-    val animal: Int,
-    val plant: Int
+    var mineral: Int,
+    var animal: Int,
+    var plant: Int
 )

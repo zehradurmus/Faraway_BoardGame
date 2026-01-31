@@ -3,7 +3,9 @@ package service.bot
 import entity.Card
 import entity.GameState
 import entity.Phase
+import entity.Player
 import entity.PlayerType
+import entity.QuestType
 import entity.Wonders
 import service.AbstractRefreshingService
 
@@ -24,7 +26,16 @@ import kotlin.random.Random
  * @property rootService gives access to other services and stores the current game instance.
  */
 class BotService(private val rootService: RootService) : Refreshable, AbstractRefreshingService() {
+    //all preqs that not yet fulfilled will be saved in this mutable list
     var notFullfilledPreq = Wonders(0, 0, 0)
+    // regions of played cards
+    var regionBonus = mutableListOf<QuestType>()
+    // cards with clues
+    var clueBonus = 0
+    // wonder bonus
+    var wonderBonus = Wonders(0,0,0)
+    // night bonus
+    var nightBonus = 0
 
     private val botExecutor: ExecutorService = Executors.newSingleThreadExecutor()
 
@@ -195,6 +206,7 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
             Phase.EXPLORING_REGION -> {
                 println("Bot plays region card")
                 index = evalPlayRegionCardEarlyGame(game)
+                rootService.playerActionService.playRegionCard(currentBot.handCards[checkNotNull(index)])
             }
 
             Phase.ENDING_EXPLORATION, Phase.FINDING_SANCTUARIES -> {
@@ -202,32 +214,32 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
                     game.currentPhase = Phase.ENDING_EXPLORATION
                 }
                 println("Bot picks sanctuary card")
-                index = evalPickSanctuaryCardEarlyGame(game)
-
+                index = evalPickSanctuaryCardEarlyGame(game) //TODO
+                rootService.playerActionService.pickSanctuaryCard(currentBot.handCards[checkNotNull(index)])
                 if (game.round == 8) {
                     rootService.playerActionService.endTurn()
                     return
                 }
                 println("Bot picks region card")
-                index = evalPickRegionCardEarlyGame(game)
-
+                index = evalPickRegionCardEarlyGame(game)//TODO
+                rootService.playerActionService.pickRegionCard(game.newRegionsField[checkNotNull(index)])
             }
-
             else -> return
         }
+        rootService.playerActionService.endTurn()
 
 
     }
 
-    private fun evalPickRegionCardEarlyGame(game: GameState): Int {
+    private fun evalPickRegionCardEarlyGame(game: GameState): Int? {
         return 0
     }
 
-    private fun evalPickSanctuaryCardEarlyGame(game: GameState): Int {
+    private fun evalPickSanctuaryCardEarlyGame(game: GameState): Int? {
         return 0
     }
 
-    private fun evalPlayRegionCardEarlyGame(game: GameState): Int {
+    private fun evalPlayRegionCardEarlyGame(game: GameState): Int? {
         val cardsScore = mutableListOf<Int>()
         var preqSum: Int?
         var index: Int?
@@ -235,8 +247,8 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
         when (game.round) {
             1 -> {
                 currentBot.handCards.forEach { card ->
-                    val cardPreq = mutableListOf<Int>()
-                    val wondersList = listOf<Int>(card.wonders.animal, card.wonders.mineral, card.wonders.plant)
+                    val cardPreq = mutableListOf<Int>() // card prerequisites list
+                    val wondersList = listOf<Int>(card.wonders.animal, card.wonders.mineral, card.wonders.plant) // card wonders list
                     if (card.quest != null) {
                         cardPreq.add(card.quest.prerequisites.animal)
                         cardPreq.add(card.quest.prerequisites.mineral)
@@ -244,13 +256,16 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
 
                     }
 
-                    var eval = 0
+                    var eval = 0 // heuristic evaluation
+                    // card has clue?
                     if (card.clue) {
                         eval += 3
                     }
+                    // card has at least wonder
                     if (wondersList.sum() >= 1) {
                         eval += 5
                     }
+                    // wonder matches card preq
                     if (cardPreq.isNotEmpty()) {
                         var i = 0
                         cardPreq.forEach { preq ->
@@ -261,7 +276,11 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
                             }
                         }
                     }
-
+                    // night card
+                    if(card.time.night){
+                        eval+=2
+                    }
+                    // number of prerequisites
                     if (card.quest != null) {
                         preqSum = cardPreq.sum()
                         when (preqSum) {
@@ -273,7 +292,8 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
                                 eval += 10
                                 val commonType = getCommon(card.quest.prerequisites)
                                 when (commonType) {
-                                    3 -> eval += 6
+                                    4 -> eval += 6
+                                    3 -> eval += 4
                                     2 -> eval += 2
                                 }
                             }
@@ -281,8 +301,8 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
                             3 -> {
                                 val commonType = getCommon(card.quest.prerequisites)
                                 when (commonType) {
-                                    3 -> eval += 2
-                                    2 -> eval += 1
+                                    3 -> eval += 5
+                                    2 -> eval += 2
                                 }
                             }
 
@@ -301,13 +321,18 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
                     cardsScore.add(eval)
                 }
                 index = cardsScore.indexOf(cardsScore.max())
-
-                notFullfilledPreq = checkNotNull(currentBot.handCards[index].quest).prerequisites
+                // update notFullfilledPreq, regions, clueCounter, wonderBonus
+                updateGoals(index,currentBot)
+                println("eval table : $cardsScore")
+                println("bot chose card $index")
                 return index
             }
             2 -> {
+
                 currentBot.handCards.forEach { card ->
+                    // card wonders list
                     val wondersList = listOf<Int>(card.wonders.animal, card.wonders.mineral, card.wonders.plant)
+                    // card prerequisites list
                     val cardPreq = mutableListOf<Int>()
                     if (card.quest != null) {
                         cardPreq.add(card.quest.prerequisites.animal)
@@ -315,18 +340,21 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
                         cardPreq.add(card.quest.prerequisites.plant)
 
                     }
+                    // heuristic evaluation
                     var eval = 0
+                    // card has clue?
                     if (card.clue) {
-                        eval += 4
+                        eval += 3
                     }
+                    // card has at least wonder
                     if (wondersList.sum() >= 1) {
                         eval += 5
                     }
-
+                    // duration is greater than duration of last played card
                     if (currentBot.playerRegionCards.last().time.duration < card.time.duration) {
-                        eval += 5
+                        eval += 2
                     }
-
+                    // wonder matches card preq
                     if (cardPreq.isNotEmpty()) {
                         var i = 0
                         cardPreq.forEach { preq ->
@@ -337,8 +365,11 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
                             }
                         }
                     }
-
-
+                    // night card
+                    if(card.time.night){
+                        eval+=2
+                    }
+                    // number of prerequisites
                     if (card.quest != null) {
                         preqSum = cardPreq.sum()
                         when (preqSum) {
@@ -378,12 +409,92 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
                     cardsScore.add(eval)
                 }
                 index = cardsScore.indexOf(cardsScore.max())
-
-                notFullfilledPreq = checkNotNull(currentBot.handCards[index].quest).prerequisites
+                // update notFullfilledPreq, regions, clueCounter, wonderBonus
+                updateGoals(index,currentBot)
+                println("eval table : $cardsScore")
+                println("bot chose card $index")
                 return index
             }
-            else -> {
-                return 0
+            3 -> {
+                currentBot.handCards.forEach { card ->
+                    val cardPreq = mutableListOf<Int>()
+                    val wondersList = listOf<Int>(card.wonders.animal, card.wonders.mineral, card.wonders.plant)
+                    if (card.quest != null) {
+                        cardPreq.add(card.quest.prerequisites.animal)
+                        cardPreq.add(card.quest.prerequisites.mineral)
+                        cardPreq.add(card.quest.prerequisites.plant)
+
+                    }
+
+                    var eval = 0
+                    if (card.clue) {
+                        eval += 5
+                    }
+                    if (wondersList.sum() >= 1) {
+                        eval += 7
+                    }
+                    if (cardPreq.isNotEmpty()) {
+                        var i = 0
+                        cardPreq.forEach { preq ->
+                            if (preq > 0) {
+                                if (wondersList[i++] > 0) {
+                                    eval += 8
+                                }
+                            }
+                        }
+                    }
+                    if(card.time.night){
+                        eval+=3
+                    }
+                    if (card.quest != null) {
+                        preqSum = cardPreq.sum()
+                        when (preqSum) {
+                            5 -> {
+                                eval += 5
+                            }
+
+                            4 -> {
+                                eval += 6
+                                val commonType = getCommon(card.quest.prerequisites)
+                                when (commonType) {
+                                    3 -> eval += 2
+                                    2 -> eval += 1
+                                }
+                            }
+
+                            3 -> {
+                                eval += 7
+                                val commonType = getCommon(card.quest.prerequisites)
+                                when (commonType) {
+                                    3 -> eval += 2
+                                    2 -> eval += 1
+                                }
+                            }
+
+                            2 -> {
+                                eval += 8
+                                val commonType = getCommon(card.quest.prerequisites)
+                                if (commonType == 2) {
+                                    eval++
+                                }
+                            }
+
+                            1 -> eval += 9
+                            0 -> eval += 7
+                        }
+                    }
+                    cardsScore.add(eval)
+                }
+                index = cardsScore.indexOf(cardsScore.max())
+                // update notFullfilledPreq, regions, clueCounter, wonderBonus
+                updateGoals(index,currentBot)
+                println("eval table : $cardsScore")
+                println("bot chose card $index")
+                return index
+            }
+
+            else->{
+                return null
             }
         }
     }
@@ -393,6 +504,35 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
             it > 0
         }
     }
+    private fun updateGoals(index: Int,currentBot: Player){
+        if(currentBot.handCards[index].quest!=null){
+            notFullfilledPreq.animal += checkNotNull(currentBot.handCards[index].quest).prerequisites.animal
+            notFullfilledPreq.mineral += checkNotNull(currentBot.handCards[index].quest).prerequisites.mineral
+            notFullfilledPreq.plant += checkNotNull(currentBot.handCards[index].quest).prerequisites.plant
+            if(checkNotNull(currentBot.handCards[index].quest).types.isNotEmpty()){
+                checkNotNull(currentBot.handCards[index].quest).types.forEach { biome->
+                    when(biome){
+                        QuestType.BIOME_RED -> regionBonus.add(biome)
+                        QuestType.BIOME_BLUE -> regionBonus.add(biome)
+                        QuestType.BIOME_GREEN -> regionBonus.add(biome)
+                        QuestType.BIOME_YELLOW -> regionBonus.add(biome)
+                        QuestType.WONDERS_PLANT -> wonderBonus.plant++
+                        QuestType.BIOME_ALL -> {
+                            regionBonus.add(biome)
+                            regionBonus.add(biome)
+                            regionBonus.add(biome)
+                            regionBonus.add(biome)
+                        }
+                        QuestType.WONDERS_ANIMAL -> wonderBonus.animal++
+                        QuestType.WONDERS_MINERAL -> wonderBonus.mineral++
+                        QuestType.CLUE -> clueBonus++
+                        QuestType.NIGHT -> nightBonus++
+                    }
+                }
+            }
+        }
+    }
+
 
 
 }
