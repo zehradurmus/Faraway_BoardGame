@@ -166,7 +166,7 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
             val totalPoints = evalPlayRegionCardRequirements(
                 gameState, card, (1.0 / gameState.round.toDouble())
             )
-
+            println(totalPoints)
             if (totalPoints > maxScore) {
                 maxScore = totalPoints
                 playedCard = card
@@ -174,6 +174,7 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
         }
 
         checkNotNull(playedCard)
+        println("bot plays this card $playedCard")
         rootService.playerActionService.playRegionCard(playedCard)
         rootService.playerActionService.endTurn()
     }
@@ -424,11 +425,11 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
             }
         }
 
-        when {
-            clueCounter >= playedRegionCards.size * 0.75 -> localEval+=1.8 / roundWeight
-            clueCounter >= playedRegionCards.size * 0.5  ->localEval+= 1.6 / roundWeight
-            clueCounter == 0 ->localEval+= 0.0
-            else-> localEval+=0.8 / roundWeight
+        localEval += when {
+            clueCounter >= playedRegionCards.size * 0.75 -> 1.8 / roundWeight
+            clueCounter >= playedRegionCards.size * 0.5  -> 1.6 / roundWeight
+            clueCounter == 0 -> 0.0
+            else-> 0.8 / roundWeight
         }
         return localEval
     }
@@ -444,11 +445,11 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
                 }
             }
 
-        when {
-            nightCounter >= playedRegionCards.size * 0.75 -> localEval+=1.1 / roundWeight
-            nightCounter >= playedRegionCards.size * 0.5  ->localEval+= 0.7 / roundWeight
-            nightCounter == 0 ->localEval+= 0.0
-            else-> localEval+=0.3 / roundWeight
+        localEval += when {
+            nightCounter >= playedRegionCards.size * 0.75 -> 1.1 / roundWeight
+            nightCounter >= playedRegionCards.size * 0.5  -> 0.7 / roundWeight
+            nightCounter == 0 -> 0.0
+            else-> 0.3 / roundWeight
         }
         return localEval
     }
@@ -457,11 +458,11 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
         var localEval = 0.0
         val mostCommonregionCounter = mostCommonregionCounter(playedRegionCards,card)
 
-        when {
-            mostCommonregionCounter >= playedRegionCards.size * 0.75 -> localEval+=1.5 / roundWeight
-            mostCommonregionCounter >= playedRegionCards.size * 0.5  ->localEval+= 1.3 / roundWeight
-            mostCommonregionCounter == 0 ->localEval+= 0.0
-            else-> localEval+=0.8 / roundWeight
+        localEval += when {
+            mostCommonregionCounter >= playedRegionCards.size * 0.75 -> 1.5 / roundWeight
+            mostCommonregionCounter >= playedRegionCards.size * 0.5  -> 1.3 / roundWeight
+            mostCommonregionCounter == 0 -> 0.0
+            else-> 0.8 / roundWeight
         }
         return localEval
     }
@@ -470,11 +471,11 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
         var localEval = 0.0
         val mostCommonWonderCounter = mostCommonWonderCounter(playedRegionCards,card)
 
-        when {
-            mostCommonWonderCounter >= playedRegionCards.size * 0.75 -> localEval+=1.7 / roundWeight
-            mostCommonWonderCounter >= playedRegionCards.size * 0.5  ->localEval+= 1.5 / roundWeight
-            mostCommonWonderCounter == 0 ->localEval+= 0.0
-            else-> localEval+=0.8 / roundWeight
+        localEval += when {
+            mostCommonWonderCounter >= playedRegionCards.size * 0.75 -> 1.7 / roundWeight
+            mostCommonWonderCounter >= playedRegionCards.size * 0.5  -> 1.5 / roundWeight
+            mostCommonWonderCounter == 0 -> 0.0
+            else-> 0.8 / roundWeight
         }
         return localEval
     }
@@ -482,11 +483,11 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
         val playedRegionCards = gameState.playerList[gameState.currentPlayer].playerRegionCards
         var localEval = 0.0
         val mostCommonPreqCounter = mostCommonPreqCounter(playedRegionCards,card)
-        when {
-            mostCommonPreqCounter >= playedRegionCards.size * 0.75 -> localEval+=2.2 / roundWeight
-            mostCommonPreqCounter >= playedRegionCards.size * 0.5  ->localEval+= 1.8 / roundWeight
-            mostCommonPreqCounter == 0 ->localEval+= 0.0
-            else-> localEval+=1.5 / roundWeight
+        localEval += when {
+            mostCommonPreqCounter >= playedRegionCards.size * 0.75 -> 2.2 / roundWeight
+            mostCommonPreqCounter >= playedRegionCards.size * 0.5  -> 1.8 / roundWeight
+            mostCommonPreqCounter == 0 -> 0.0
+            else-> 1.5 / roundWeight
         }
         return localEval
     }
