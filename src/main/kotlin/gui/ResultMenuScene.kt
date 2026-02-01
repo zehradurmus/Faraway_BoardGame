@@ -257,11 +257,7 @@ class ResultMenuScene(
         )
     }
 
-    private fun sectionBox(x: Int, y: Int, w: Int, h: Int) =
-        Label(posX = x, posY = y, width = w, height = h, text = "").apply {
-            visual = ColorVisual(240, 240, 240, 255)
-            isVisible = false
-        }
+
 
     private fun pxX(rel: Double): Int = (tableX + tableW * rel).toInt()
     private fun pxY(rel: Double): Int = (tableY + tableH * rel).toInt()
@@ -378,5 +374,10 @@ class ResultMenuScene(
         if (overlayVisible) closeOverlay()
     }
 
+    private fun sectionBox(x: Int, y: Int, w: Int, h: Int) =
+        Label(posX = x, posY = y, width = w, height = h, text = "").apply {
+            visual = ColorVisual(240, 240, 240, 255)
+            isVisible = false
+        }
 
 }
