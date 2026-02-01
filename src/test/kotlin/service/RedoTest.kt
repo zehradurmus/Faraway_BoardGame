@@ -81,7 +81,7 @@ class RedoTest {
             rootService.playerActionService.redo()
         }
 
-        assertEquals("Undo stack is empty", exception.message)
+        assertEquals("Redo stack is empty", exception.message)
     }
 
     /**
