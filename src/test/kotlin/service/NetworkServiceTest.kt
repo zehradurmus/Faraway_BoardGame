@@ -156,7 +156,8 @@ class NetworkServiceTest {
             advCardsHost[0],advCardsHost[1],advCardsHost[2])
         Thread.sleep(1000)
 
-        rootServiceGuest.playerActionService.pickAdvancedHandCards(guestGame.gameState.playerList[1],advCardsGuest[0],advCardsGuest[1],advCardsGuest[2])
+        rootServiceGuest.playerActionService.pickAdvancedHandCards(guestGame.gameState.playerList[1],
+            advCardsGuest[0],advCardsGuest[1],advCardsGuest[2])
         rootServiceGuest.waitForState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
         rootServiceHost.waitForState(ConnectionState.PLAYING_SELECT_REGION_CARD)
 
