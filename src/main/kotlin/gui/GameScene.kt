@@ -576,14 +576,13 @@ class GameScene (private val rootService: RootService) :
         posY = 310,
         width = 480,
         height = 100,
-        text = "SAFE GAME",
+        text = "SAFE GAME & QUIT",
         font = Font(size = 30, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
             fontWeight = Font.FontWeight.BOLD),
         visual = safeButtonColor
     ).apply {
         onMouseClicked = {
-            // pauseMenuPane.isVisible = false
-            // safeGamePane.isVisible = true
+            pauseMenuPane.isVisible = false
 
             // disable button online
             if (rootService.currentGame?.gameState?.isOnline == true) {
@@ -653,6 +652,7 @@ class GameScene (private val rootService: RootService) :
     ).apply {
         // onMouseClicked will go back so Main Menu
         onMouseClicked = {
+            pauseMenuPane.isVisible = false
             onQuitGame?.invoke()
         }
     }
@@ -1164,14 +1164,11 @@ class GameScene (private val rootService: RootService) :
             if (isMyTurn && isRightPhase) {
                 if (activePlayer.handCards.size == 3) {
                     // hover effect
-                    var isHovered = false
                     cardView.onMouseEntered = {
                             cardView.posY -= 20
-                            isHovered = true
                     }
                     cardView.onMouseExited = {
                             cardView.posY += 20
-                            isHovered = false
 
                     }
 
@@ -1245,13 +1242,207 @@ class GameScene (private val rootService: RootService) :
     }
 
     /**
+     * function to update the name label for one opponent
+     */
+    private fun updateOpponentNameLabel(columnIndex: Int, playerName: Player) {
+        val game = rootService.currentGame
+        checkNotNull(game) {"No started game found."}
+
+        val playerIcon = when (playerName.type) {
+            PlayerType.BOT_HARD -> "🦾"
+            PlayerType.BOT_EASY -> "🤖"
+            PlayerType.PLAYER -> "👤"
+        }
+
+        val otherPlayerNameLabel = Label(
+            width = 130,
+            height = 30,
+            text = "$playerIcon ${playerName.name}",
+            font = Font(size = 15, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
+                fontWeight = Font.FontWeight.BOLD),
+            alignment = Alignment.CENTER,
+            visual = ColorVisual(230, 120, 40)
+        )
+
+        // highlight player name if it is players turn
+        if (playerName == game.gameState.playerList[game.gameState.currentPlayer]) {
+            otherPlayerNameLabel.font = Font(20, color = Color.RED, fontWeight = Font.FontWeight.BOLD)
+        }
+
+        otherPlayersLayout[columnIndex, 0] = otherPlayerNameLabel
+
+    }
+
+    /**
+     * function to update the hand cards for one opponent
+     */
+    private fun updateOpponentHandCards(columnIndex: Int, playerName: Player, opponents: Collection<Player>) {
+        val game = rootService.currentGame
+        checkNotNull(game) {"No started game found."}
+
+        // row 2: player hand
+        val otherPlayerHand = LinearLayout<CardView>(
+            width = 380,
+            height = 90,
+            spacing = 5,
+            visual = ColorVisual.TRANSPARENT,
+            alignment = Alignment.CENTER
+        )
+
+        for (card in playerName.handCards) {
+            val cardView = CardView(
+                height = 90,
+                width = 90,
+                front = cardImageLoader.getCardImage(card.id),
+                back = cardImageLoader.getBackside(cardImageLoader.isSanctuary(card.id))
+            )
+
+            // show front of card
+            cardView.showFront()
+
+            otherPlayerHand.add(cardView)
+        }
+
+        val handCardsPane = Pane<ComponentView>(
+            width = otherPlayerHand.width,
+            height = otherPlayerHand.height,
+            visual = ColorVisual.TRANSPARENT
+        )
+
+        handCardsPane.add(otherPlayerHand)
+
+        val isLeft = (columnIndex == 0)
+        val isRight = (columnIndex == opponents.size - 1)
+
+        otherPlayerHand.apply {
+            onMouseEntered = {
+                handCardsPane.toFront()
+
+                // zoom
+                scaleX = 1.5
+                scaleY = 1.5
+
+                if (isLeft) {
+                    posX = 30.0
+                } else if (isRight) {
+                    posX = -30.0
+                }
+            }
+            onMouseExited = {
+                scaleX = 1.0
+                scaleY = 1.0
+                posX =  0.0
+            }
+        }
+
+        otherPlayersLayout[columnIndex, 1] = handCardsPane
+    }
+
+    /**
+     * function to update the played region cards for one opponent
+     */
+    private fun updateOpponentRegionCards(columnIndex: Int, playerName: Player) {
+        val game = rootService.currentGame
+        checkNotNull(game) {"No started game found."}
+
+        val otherPlayerRegionCards = GridPane<CardView>(
+            columns = 4,
+            rows = 2,
+            spacing = 5,
+            layoutFromCenter = false,
+            visual = ColorVisual.TRANSPARENT
+        ).apply {
+            // hover effect
+            onMouseEntered = {
+                scaleX = 1.5
+                scaleY = 1.5
+                this.toFront()
+
+            }
+            onMouseExited = {
+                scaleX = 1.0
+                scaleY = 1.0
+            }
+        }
+
+        playerName.playerRegionCards.forEachIndexed { index, card ->
+            val cardView = CardView(
+                height = 90,
+                width = 90,
+                front = cardImageLoader.getCardImage(card.id),
+                back = cardImageLoader.getBackside(cardImageLoader.isSanctuary(card.id))
+            )
+            val isCardFromCurrentRound = (index == playerName.playerRegionCards.lastIndex) &&
+                    (playerName.playerRegionCards.size == game.gameState.round)
+
+            val shouldHide = isCardFromCurrentRound && (game.gameState.currentPhase == Phase.EXPLORING_REGION)
+
+            if (shouldHide) {
+                cardView.showBack()
+            } else {
+                cardView.showFront()
+            }
+
+            // position in grid
+            val col = index % 4
+            val row = index / 4
+
+            otherPlayerRegionCards[col, row] = cardView
+        }
+
+        otherPlayersLayout[columnIndex, 2] = otherPlayerRegionCards
+    }
+
+    /**
+     * function to update the sanctuary cards for one opponent
+     */
+    private fun updateOpponentSanctuaryCards(columnIndex: Int, playerName: Player) {
+        val game = rootService.currentGame
+        checkNotNull(game) {"No started game found."}
+
+        val otherPlayerSanctuary = LinearLayout<CardView>(
+            width = 380,
+            height = 90,
+            spacing = -15,
+            visual = ColorVisual.TRANSPARENT,
+            alignment = Alignment.CENTER
+        ).apply {
+            // hover effect
+            onMouseEntered = {
+                scaleX = 1.5
+                scaleY = 1.5
+                this.toFront()
+
+            }
+            onMouseExited = {
+                scaleX = 1.0
+                scaleY = 1.0
+            }
+        }
+
+        for (card in playerName.playerSanctuaryCards) {
+            val cardView = CardView(
+                height = 90,
+                width = 58,
+                front = cardImageLoader.getCardImage(card.id),
+                back = cardImageLoader.getBackside(cardImageLoader.isSanctuary(card.id))
+            )
+
+            // show front of card
+            cardView.showFront()
+
+            otherPlayerSanctuary.add(cardView)
+        }
+
+        otherPlayersLayout[columnIndex, 3] = otherPlayerSanctuary
+    }
+
+    /**
      * function to update on single opponent area; contains his name label, handCards, regionCards & sanctuaryCards
      */
     private fun updateOpponents(bottomPlayerName: Player) {
         val game = rootService.currentGame
         checkNotNull(game) {"No started game found."}
-
-        //val allPlayersReady = game.gameState.playerList.all { it.playerRegionCards.size == game.gameState.round }
 
         for (col in 0 until otherPlayersLayout.columns) {
             for (row in 0 until otherPlayersLayout.rows) {
@@ -1264,180 +1455,17 @@ class GameScene (private val rootService: RootService) :
 
         // fill grid for each player
         opponents.forEachIndexed { columnIndex, player ->
-            //--------------------------------------------
-            val playerIcon = when (player.type) {
-                PlayerType.BOT_HARD -> "🦾"
-                PlayerType.BOT_EASY -> "🤖"
-                PlayerType.PLAYER -> "👤"
-            }
+            // row 1: player name label
+            updateOpponentNameLabel(columnIndex, player)
 
-            // row 0: player name label
-            val otherPlayerNameLabel = Label(
-                width = 130,
-                height = 30,
-                text = "$playerIcon ${player.name}",
-                font = Font(size = 15, color = Color.BLACK,family =  "JetBrains Mono ExtraBold",
-                    fontWeight = Font.FontWeight.BOLD),
-                alignment = Alignment.CENTER,
-                visual = ColorVisual(230, 120, 40)
-            )
-
-            // highlight player name if it is players turn
-            if (player == game.gameState.playerList[game.gameState.currentPlayer]) {
-                otherPlayerNameLabel.font = Font(20, color = Color.RED, fontWeight = Font.FontWeight.BOLD)
-            }
-
-            otherPlayersLayout[columnIndex, 0] = otherPlayerNameLabel
-            //------------------------------------------------
-
-            //--------------------------------------------
             // row 2: player hand
-            // handCardsPane(otherPLayerHand) -> for scaling
-            val otherPlayerHand = LinearLayout<CardView>(
-                width = 380,
-                height = 90,
-                spacing = 5,
-                visual = ColorVisual.TRANSPARENT,
-                alignment = Alignment.CENTER
-            )
+            updateOpponentHandCards(columnIndex, player, opponents)
 
-            for (card in player.handCards) {
-                val cardView = CardView(
-                    height = 90,
-                    width = 90,
-                    front = cardImageLoader.getCardImage(card.id),
-                    back = cardImageLoader.getBackside(cardImageLoader.isSanctuary(card.id))
-                )
-
-                // show front of card
-                cardView.showFront()
-
-                otherPlayerHand.add(cardView)
-            }
-
-            val handCardsPane = Pane<ComponentView>(
-                width = otherPlayerHand.width,
-                height = otherPlayerHand.height,
-                visual = ColorVisual.TRANSPARENT
-            )
-
-            handCardsPane.add(otherPlayerHand)
-
-            val isLeft = (columnIndex == 0)
-            val isRight = (columnIndex == opponents.size - 1)
-
-            otherPlayerHand.apply {
-                onMouseEntered = {
-                    handCardsPane.toFront()
-
-                    // zoom
-                    scaleX = 1.5
-                    scaleY = 1.5
-
-                    if (isLeft) {
-                        posX = 30.0
-                    } else if (isRight) {
-                        posX = -30.0
-                    }
-                }
-                onMouseExited = {
-                    scaleX = 1.0
-                    scaleY = 1.0
-                    posX =  0.0
-                }
-            }
-
-            otherPlayersLayout[columnIndex, 1] = handCardsPane
-            //--------------------------------------------
-
-            //--------------------------------------------
             // row 3: player region cards
-            val otherPlayerRegionCards = GridPane<CardView>(
-                columns = 4,
-                rows = 2,
-                spacing = 5,
-                layoutFromCenter = false,
-                visual = ColorVisual.TRANSPARENT
-            ).apply {
-                // hover effect
-                onMouseEntered = {
-                    scaleX = 1.5
-                    scaleY = 1.5
-                    this.toFront()
+            updateOpponentRegionCards(columnIndex, player)
 
-                }
-                onMouseExited = {
-                    scaleX = 1.0
-                    scaleY = 1.0
-                }
-            }
-
-            player.playerRegionCards.forEachIndexed { index, card ->
-                val cardView = CardView(
-                    height = 90,
-                    width = 90,
-                    front = cardImageLoader.getCardImage(card.id),
-                    back = cardImageLoader.getBackside(cardImageLoader.isSanctuary(card.id))
-                )
-                val isCardFromCurrentRound = (index == player.playerRegionCards.lastIndex) &&
-                        (player.playerRegionCards.size == game.gameState.round)
-
-                val shouldHide = isCardFromCurrentRound && (game.gameState.currentPhase == Phase.EXPLORING_REGION)
-
-                if (shouldHide) {
-                    cardView.showBack()
-                } else {
-                    cardView.showFront()
-                }
-
-                // position in grid
-                val col = index % 4
-                val row = index / 4
-
-                otherPlayerRegionCards[col, row] = cardView
-            }
-
-            otherPlayersLayout[columnIndex, 2] = otherPlayerRegionCards
-            //--------------------------------------------
-
-            //--------------------------------------------
             // row 4: player sanctuary cards
-            val otherPlayerSanctuary = LinearLayout<CardView>(
-                width = 380,
-                height = 90,
-                spacing = -15,
-                visual = ColorVisual.TRANSPARENT,
-                alignment = Alignment.CENTER
-            ).apply {
-                // hover effect
-                onMouseEntered = {
-                    scaleX = 1.5
-                    scaleY = 1.5
-                    this.toFront()
-
-                }
-                onMouseExited = {
-                    scaleX = 1.0
-                    scaleY = 1.0
-                }
-            }
-
-            for (card in player.playerSanctuaryCards) {
-                val cardView = CardView(
-                    height = 90,
-                    width = 58,
-                    front = cardImageLoader.getCardImage(card.id),
-                    back = cardImageLoader.getBackside(cardImageLoader.isSanctuary(card.id))
-                )
-
-                // show front of card
-                cardView.showFront()
-
-                otherPlayerSanctuary.add(cardView)
-            }
-
-            otherPlayersLayout[columnIndex, 3] = otherPlayerSanctuary
-            //--------------------------------------------
+            updateOpponentSanctuaryCards(columnIndex, player)
         }
     }
 
@@ -1545,14 +1573,11 @@ class GameScene (private val rootService: RootService) :
             if (isMyTurn && isRightPhase && !isLastRound) {
                 if (activePlayer.handCards.size < 3) {
                     // hover effect
-                    var isHovered = false
                     cardView.onMouseEntered = {
                             cardView.posY -= 20
-                            isHovered = true
                     }
                     cardView.onMouseExited = {
                             cardView.posY += 20
-                            isHovered = false
                     }
                     cardView.onMouseClicked = {
                         // player action
@@ -1744,6 +1769,7 @@ class GameScene (private val rootService: RootService) :
     override fun refreshAfterStartGame() {
         if (rootService.currentGame == null) return
         updateAll()
+        pauseMenuPane.isVisible = false
     }
 
     override fun refreshAfterLoadGame() {

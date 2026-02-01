@@ -282,7 +282,6 @@ class AdvancedSelectionScene (private val rootService: RootService) :
      */
     private fun updateSelectionScene() {
         val game = rootService.currentGame ?: return
-
         val myself = if (game.gameState.isOnline) {
             val localName = rootService.networkService.client?.playerName
             game.gameState.playerList.find { it.name == localName }
@@ -290,19 +289,14 @@ class AdvancedSelectionScene (private val rootService: RootService) :
         } else {
             game.gameState.playerList[game.gameState.currentPlayer]
         }
-
         playersPickedHand.clear()
         select3of5Layout.clear()
-
         if (myself.type != PlayerType.PLAYER) {
             nameLabel.text = "Bot ${myself.name} is selecting his hand:"
-
             readyButton.isVisible = false
             select3of5Pane.isVisible = false
-
             return
         }
-
         val playerIcon = if (myself.isBot) {
             if (game.areBotsHard) {
                 "🦾" // hard bot
@@ -312,9 +306,7 @@ class AdvancedSelectionScene (private val rootService: RootService) :
         } else {
             "👤" // human
         }
-
         nameLabel.text = "$playerIcon ${myself.name}"
-
         myself.advancedHandCards.forEach { card ->
             val cardView = CardView(
                 height = 200,
@@ -323,7 +315,6 @@ class AdvancedSelectionScene (private val rootService: RootService) :
                 back = cardImageLoader.getBackside(cardImageLoader.isSanctuary(card.id))
             )
             cardView.showFront()
-
             if (selectedCards.contains(card)) {
                 // card that was already selected will be shown in playersPickedHand
                 // hover effect
@@ -345,7 +336,6 @@ class AdvancedSelectionScene (private val rootService: RootService) :
                     selectedCards.remove(card)
                     updateSelectionScene()
                 }
-
                 playersPickedHand.add(cardView)
             } else {
                 // card not chosen will be shown in select3of5Layout
@@ -370,11 +360,9 @@ class AdvancedSelectionScene (private val rootService: RootService) :
                         updateSelectionScene()
                     }
                 }
-
                 select3of5Layout.add(cardView)
             }
         }
-
         readyButton.isVisible = (selectedCards.size == 3)
     }
 
