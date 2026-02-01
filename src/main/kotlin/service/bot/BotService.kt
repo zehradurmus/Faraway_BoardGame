@@ -1,6 +1,6 @@
 package service.bot
 
-import entity.Biome
+
 import entity.Card
 import entity.GameState
 import entity.Phase
@@ -8,16 +8,11 @@ import entity.PlayerType
 import entity.QuestType
 import entity.Wonders
 import service.AbstractRefreshingService
-
 import service.Refreshable
 import service.RootService
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
-import javax.management.QueryEval
 import kotlin.collections.set
-import kotlin.math.max
-import kotlin.math.round
-import kotlin.math.sqrt
 import kotlin.random.Random
 
 /**
@@ -251,7 +246,7 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
         var index: Int?
         val currentBot = gameState.playerList[gameState.currentPlayer]
         val cardPreq = mutableListOf<Int>() // card prerequisites list
-        val wondersList = listOf<Int>(card.wonders.animal, card.wonders.mineral, card.wonders.plant) // card wonders list
+        val wondersList = listOf(card.wonders.animal, card.wonders.mineral, card.wonders.plant) // card wonders list
         if (card.quest != null) {
             cardPreq.add(card.quest.prerequisites.animal)
             cardPreq.add(card.quest.prerequisites.mineral)
@@ -460,7 +455,7 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
     private fun evaluationMatchRegionQuest(gameState: GameState, card: Card, roundWeight: Double): Double{
         val playedRegionCards = gameState.playerList[gameState.currentPlayer].playerRegionCards
         var localEval = 0.0
-        var mostCommonregionCounter = mostCommonregionCounter(playedRegionCards,card)
+        val mostCommonregionCounter = mostCommonregionCounter(playedRegionCards,card)
 
         when {
             mostCommonregionCounter >= playedRegionCards.size * 0.75 -> localEval+=1.5 / roundWeight
@@ -473,7 +468,7 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
     private fun evaluationMatchWonderQuest(gameState: GameState, card: Card, roundWeight: Double): Double{
         val playedRegionCards = gameState.playerList[gameState.currentPlayer].playerRegionCards
         var localEval = 0.0
-        var mostCommonWonderCounter = mostCommonWonderCounter(playedRegionCards,card)
+        val mostCommonWonderCounter = mostCommonWonderCounter(playedRegionCards,card)
 
         when {
             mostCommonWonderCounter >= playedRegionCards.size * 0.75 -> localEval+=1.7 / roundWeight
@@ -486,7 +481,7 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
     private fun evaluationMatchPreq(gameState: GameState, card: Card, roundWeight: Double): Double{
         val playedRegionCards = gameState.playerList[gameState.currentPlayer].playerRegionCards
         var localEval = 0.0
-        var mostCommonPreqCounter = mostCommonPreqCounter(playedRegionCards,card)
+        val mostCommonPreqCounter = mostCommonPreqCounter(playedRegionCards,card)
         when {
             mostCommonPreqCounter >= playedRegionCards.size * 0.75 -> localEval+=2.2 / roundWeight
             mostCommonPreqCounter >= playedRegionCards.size * 0.5  ->localEval+= 1.8 / roundWeight
@@ -515,16 +510,14 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
         )
 
         playedRegionCard.forEach { card->
-            if(card.quest!=null){
-                card.quest.types.forEach { questType->
-                    when(questType){
-                        QuestType.BIOME_YELLOW-> regionMap[QuestType.BIOME_YELLOW]= ++yellowCounter
-                        QuestType.BIOME_BLUE-> regionMap[QuestType.BIOME_BLUE]= ++blueCounter
-                        QuestType.BIOME_GREEN-> regionMap[QuestType.BIOME_GREEN] = ++greenCounter
-                        QuestType.BIOME_RED->regionMap[QuestType.BIOME_RED] = ++redCounter
-                        QuestType.BIOME_ALL->regionMap[QuestType.BIOME_ALL]= ++allBiomeCounter
-                        else -> {}
-                    }
+            card.quest?.types?.forEach { questType->
+                when(questType){
+                    QuestType.BIOME_YELLOW-> regionMap[QuestType.BIOME_YELLOW]= ++yellowCounter
+                    QuestType.BIOME_BLUE-> regionMap[QuestType.BIOME_BLUE]= ++blueCounter
+                    QuestType.BIOME_GREEN-> regionMap[QuestType.BIOME_GREEN] = ++greenCounter
+                    QuestType.BIOME_RED->regionMap[QuestType.BIOME_RED] = ++redCounter
+                    QuestType.BIOME_ALL->regionMap[QuestType.BIOME_ALL]= ++allBiomeCounter
+                    else -> {}
                 }
             }
         }
@@ -540,19 +533,17 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
         var animalCounter = 0
         var plantCounter = 0
         var mineralCounter = 0
-        val wondermap = mutableMapOf<QuestType,Int>(QuestType.WONDERS_ANIMAL to 0,
+        val wondermap = mutableMapOf(QuestType.WONDERS_ANIMAL to 0,
             QuestType.WONDERS_MINERAL to 0,
             QuestType.WONDERS_PLANT to 0)
 
         playedRegionCard.forEach { card->
-            if(card.quest!=null){
-                card.quest.types.forEach { questType->
-                    when(questType){
-                        QuestType.WONDERS_PLANT-> wondermap[QuestType.BIOME_YELLOW]= ++plantCounter
-                        QuestType.WONDERS_ANIMAL-> wondermap[QuestType.BIOME_BLUE]= ++animalCounter
-                        QuestType.WONDERS_MINERAL-> wondermap[QuestType.BIOME_GREEN] = ++mineralCounter
-                        else->{}
-                    }
+            card.quest?.types?.forEach { questType->
+                when(questType){
+                    QuestType.WONDERS_PLANT-> wondermap[QuestType.BIOME_YELLOW]= ++plantCounter
+                    QuestType.WONDERS_ANIMAL-> wondermap[QuestType.BIOME_BLUE]= ++animalCounter
+                    QuestType.WONDERS_MINERAL-> wondermap[QuestType.BIOME_GREEN] = ++mineralCounter
+                    else->{}
                 }
             }
         }
@@ -564,8 +555,8 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
         return 0
     }
     private fun mostCommonPreqCounter(playedRegionCard: MutableList<Card>,card: Card): Int{
-        val listALLPreqCards = mutableListOf<Int>(0,0,0)
-        val listCardPreq = listOf<Int>(checkNotNull(card.quest).prerequisites.mineral,checkNotNull(card.quest).prerequisites.animal,checkNotNull(card.quest).prerequisites.plant)
+        val listALLPreqCards = mutableListOf(0,0,0)
+        val listCardPreq = listOf(checkNotNull(card.quest).prerequisites.mineral,checkNotNull(card.quest).prerequisites.animal,checkNotNull(card.quest).prerequisites.plant)
         playedRegionCard.forEach {card ->
             listALLPreqCards[0]+=checkNotNull(card.quest).prerequisites.mineral
             listALLPreqCards[1]+=checkNotNull(card.quest).prerequisites.animal
