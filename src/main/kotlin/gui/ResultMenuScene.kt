@@ -38,8 +38,7 @@ class ResultMenuScene(
     private val tableW = 1250
     private val tableH = 860
 
-    private fun pxX(rel: Double): Int = (tableX + tableW * rel).toInt()
-    private fun pxY(rel: Double): Int = (tableY + tableH * rel).toInt()
+
 
     private val tableImage = Label(
         posX = tableX,
@@ -191,11 +190,7 @@ class ResultMenuScene(
         onMouseClicked = { closeOverlay() }
     }
 
-    private fun sectionBox(x: Int, y: Int, w: Int, h: Int) =
-        Label(posX = x, posY = y, width = w, height = h, text = "").apply {
-            visual = ColorVisual(240, 240, 240, 255)
-            isVisible = false
-        }
+
 
     private val storyBox = sectionBox(80, 180, 1720, 200)
     private val sanctBox = sectionBox(80, 410, 1720, 200)
@@ -232,26 +227,7 @@ class ResultMenuScene(
     private val sanctSlots = createCardSlots(240, 470, 12)
     private val handSlots  = createCardSlots(240, 750, 10)
 
-    private fun createCardSlots(startX: Int, startY: Int, max: Int): List<CardView> {
-        val w = 170
-        val h = 200
-        val gap = 22
 
-        val dummyFront = imageLoader.getBackside(false)
-
-        return List(max) { i ->
-            CardView(
-                posX = startX + i * (w + gap),
-                posY = startY,
-                width = w,
-                height = h,
-                front = dummyFront
-            ).apply {
-                isVisible = false
-                showFront()
-            }
-        }
-    }
 
     init {
         background = ImageVisual("ResultBackground.png")
@@ -279,6 +255,36 @@ class ResultMenuScene(
             *sanctSlots.toTypedArray(),
             *handSlots.toTypedArray()
         )
+    }
+
+    private fun sectionBox(x: Int, y: Int, w: Int, h: Int) =
+        Label(posX = x, posY = y, width = w, height = h, text = "").apply {
+            visual = ColorVisual(240, 240, 240, 255)
+            isVisible = false
+        }
+
+    private fun pxX(rel: Double): Int = (tableX + tableW * rel).toInt()
+    private fun pxY(rel: Double): Int = (tableY + tableH * rel).toInt()
+
+    private fun createCardSlots(startX: Int, startY: Int, max: Int): List<CardView> {
+        val w = 170
+        val h = 200
+        val gap = 22
+
+        val dummyFront = imageLoader.getBackside(false)
+
+        return List(max) { i ->
+            CardView(
+                posX = startX + i * (w + gap),
+                posY = startY,
+                width = w,
+                height = h,
+                front = dummyFront
+            ).apply {
+                isVisible = false
+                showFront()
+            }
+        }
     }
 
     private fun openOverlay(playerIndex: Int) {
