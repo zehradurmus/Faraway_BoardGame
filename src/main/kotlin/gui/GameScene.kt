@@ -1164,13 +1164,7 @@ class GameScene (private val rootService: RootService) :
             if (isMyTurn && isRightPhase) {
                 if (activePlayer.handCards.size == 3) {
                     // hover effect
-                    cardView.onMouseEntered = {
-                            cardView.posY -= 20
-                    }
-                    cardView.onMouseExited = {
-                            cardView.posY += 20
-
-                    }
+                    hoverEffect(cardView)
 
                     // play region
                     cardView.onMouseClicked = {
@@ -1573,12 +1567,7 @@ class GameScene (private val rootService: RootService) :
             if (isMyTurn && isRightPhase && !isLastRound) {
                 if (activePlayer.handCards.size < 3) {
                     // hover effect
-                    cardView.onMouseEntered = {
-                            cardView.posY -= 20
-                    }
-                    cardView.onMouseExited = {
-                            cardView.posY += 20
-                    }
+                    hoverEffect(cardView)
                     cardView.onMouseClicked = {
                         // player action
                         rootService.playerActionService.pickRegionCard(card)
@@ -1696,6 +1685,7 @@ class GameScene (private val rootService: RootService) :
                             selectSanctuaryPane.isVisible = false
                         }
                     }
+                    hoverEffect(cardView)
                     selectSanctuaryLayout.add(cardView)
                 }
             }
@@ -1761,6 +1751,25 @@ class GameScene (private val rootService: RootService) :
         }
 
         return ColorVisual(r, g, b)
+    }
+
+    /**
+     * helper to add hover effect
+     */
+    private fun hoverEffect (cardView: CardView) {
+        var isHovered = false
+        cardView.onMouseEntered = {
+            if (!isHovered) {
+                cardView.posY -= 20
+                isHovered = true
+            }
+        }
+        cardView.onMouseExited = {
+            if (isHovered) {
+                cardView.posY += 20
+                isHovered = false
+            }
+        }
     }
 
     /**

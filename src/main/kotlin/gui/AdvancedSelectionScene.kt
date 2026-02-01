@@ -318,19 +318,7 @@ class AdvancedSelectionScene (private val rootService: RootService) :
             if (selectedCards.contains(card)) {
                 // card that was already selected will be shown in playersPickedHand
                 // hover effect
-                var isHovered = false
-                cardView.onMouseEntered = {
-                    if (!isHovered) {
-                        cardView.posY -= 20
-                        isHovered = true
-                    }
-                }
-                cardView.onMouseExited = {
-                    if (isHovered) {
-                        cardView.posY += 20
-                        isHovered = false
-                    }
-                }
+                hoverEffect(cardView)
                 // click on card removes it from picked hand
                 cardView.onMouseClicked = {
                     selectedCards.remove(card)
@@ -340,19 +328,7 @@ class AdvancedSelectionScene (private val rootService: RootService) :
             } else {
                 // card not chosen will be shown in select3of5Layout
                 // hover effect
-                var isHovered = false
-                cardView.onMouseEntered = {
-                    if (!isHovered) {
-                        cardView.posY -= 20
-                        isHovered = true
-                    }
-                }
-                cardView.onMouseExited = {
-                    if (isHovered) {
-                        cardView.posY += 20
-                        isHovered = false
-                    }
-                }
+                hoverEffect(cardView)
                 // click will add it to picked hand
                 cardView.onMouseClicked = {
                     if (selectedCards.size < 3) {
@@ -364,6 +340,22 @@ class AdvancedSelectionScene (private val rootService: RootService) :
             }
         }
         readyButton.isVisible = (selectedCards.size == 3)
+    }
+
+    private fun hoverEffect (cardView: CardView) {
+        var isHovered = false
+        cardView.onMouseEntered = {
+            if (!isHovered) {
+                cardView.posY -= 20
+                isHovered = true
+            }
+        }
+        cardView.onMouseExited = {
+            if (isHovered) {
+                cardView.posY += 20
+                isHovered = false
+            }
+        }
     }
 
     override fun refreshAfterAdvancedCardSelected() {
