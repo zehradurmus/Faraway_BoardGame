@@ -253,6 +253,33 @@ class ResultMenuScene(
         }
     }
 
+    init {
+        background = ImageVisual("ResultBackground.png")
+
+        addComponents(
+            tableImage,
+            *scoreMatrix.flatten().toTypedArray(),
+            *playerButtons.toTypedArray(),
+            winnerHeader,
+            winnerBody,
+            restartButton,
+            quitButton,
+
+            overlayBackdrop,
+            overlayPanel,
+            overlayTitle,
+            overlayClose,
+            storyBox,
+            sanctBox,
+            handBox,
+            storyLabel,
+            sanctLabel,
+            handLabel,
+            *storySlots.toTypedArray(),
+            *sanctSlots.toTypedArray(),
+            *handSlots.toTypedArray()
+        )
+    }
 
     private fun openOverlay(playerIndex: Int) {
         val game = rootService.currentGame ?: return
@@ -345,31 +372,5 @@ class ResultMenuScene(
         if (overlayVisible) closeOverlay()
     }
 
-    init {
-        background = ImageVisual("ResultBackground.png")
 
-        addComponents(
-            tableImage,
-            *scoreMatrix.flatten().toTypedArray(),
-            *playerButtons.toTypedArray(),
-            winnerHeader,
-            winnerBody,
-            restartButton,
-            quitButton,
-
-            overlayBackdrop,
-            overlayPanel,
-            overlayTitle,
-            overlayClose,
-            storyBox,
-            sanctBox,
-            handBox,
-            storyLabel,
-            sanctLabel,
-            handLabel,
-            *storySlots.toTypedArray(),
-            *sanctSlots.toTypedArray(),
-            *handSlots.toTypedArray()
-        )
-    }
 }
