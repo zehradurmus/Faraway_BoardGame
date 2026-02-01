@@ -1,15 +1,23 @@
 package service.bot
 
+import entity.Biome
 import entity.Card
 import entity.GameState
 import entity.Phase
 import entity.PlayerType
+import entity.QuestType
+import entity.Wonders
 import service.AbstractRefreshingService
 
 import service.Refreshable
 import service.RootService
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import javax.management.QueryEval
+import kotlin.collections.set
+import kotlin.math.max
+import kotlin.math.round
+import kotlin.math.sqrt
 import kotlin.random.Random
 
 /**
@@ -236,7 +244,47 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
     private fun evalPlayRegionCardRequirements(
         gameState: GameState, card: Card, roundWeight: Double
     ): Double {
-        return 0.0
+        val cardsScore = mutableListOf<Double>()
+        var preqSum: Int?
+        var index: Int?
+        val currentBot = gameState.playerList[gameState.currentPlayer]
+        val cardPreq = mutableListOf<Int>() // card prerequisites list
+        val wondersList = listOf<Int>(card.wonders.animal, card.wonders.mineral, card.wonders.plant) // card wonders list
+        if (card.quest != null) {
+            cardPreq.add(card.quest.prerequisites.animal)
+            cardPreq.add(card.quest.prerequisites.mineral)
+            cardPreq.add(card.quest.prerequisites.plant)
+        }
+
+        var eval = 0.0// heuristic evaluation
+        // card has clue?
+        if (card.clue) {
+            eval += 0.75 / roundWeight
+            eval+=evaluationMatchClueQuest(gameState,card,roundWeight)
+        }
+        // card has at least wonder
+        if (wondersList.sum() >= 1) {
+            eval += (wondersList.sum() * 1.25) / roundWeight
+            eval+=evaluationMatchPreq(gameState,card,roundWeight)
+            eval+=evaluationMatchWonderQuest(gameState,card,roundWeight)
+        }
+            // night card
+        if (card.time.night) {
+            eval += 0.5 / roundWeight
+            eval+=evaluationMatchNightQuest(gameState,card,roundWeight)
+        }
+        // wonder matches card preq
+        if (cardPreq.isNotEmpty()) {
+            var i = 0
+            cardPreq.forEach { preq ->
+                if (preq > 0) {
+                    if (wondersList[i++] > 0) eval += 2.0
+                    }
+                }
+            }
+        eval+=evaluationBynumberOfPrequisities(gameState,cardPreq,card,roundWeight)
+        eval+=evaluationMatchRegionQuest(gameState,card,roundWeight)
+        return eval
     }
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -321,6 +369,216 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
             currentBot.selectableSanctuaryCards[randomSanctuaryCardIndex]
         )
     }
+
+    ///////////////////////////////////////////////////////
+    // local  functions
+    ///////////////////////////////////////////////////////
+
+    private fun evaluationBynumberOfPrequisities(gameState: GameState, cardPreq: MutableList<Int>,card: Card,roundWeight: Double): Double{
+        var localEval = 0.0
+        if (card.quest != null) {
+            val preqSum = cardPreq.sum()
+            when (preqSum) {
+                5 -> {
+                    localEval += 3.0 * roundWeight * roundWeight
+                }
+
+                4 -> {
+                    localEval += 2.0 * roundWeight
+                    val commonType = getMostCommonType(card.quest.prerequisites)
+                    when (commonType) {
+                        4 -> localEval += 0.5
+                        3 -> localEval += 0.3
+                        2 -> localEval += 0.1
+                    }
+                }
+
+                3 -> {
+                    localEval += 1.2 / roundWeight
+                    val commonType = getMostCommonType(card.quest.prerequisites)
+                    when (commonType) {
+                        3 -> localEval += 0.2
+                        2 -> localEval += 0.1
+                    }
+                }
+
+                2 -> {
+                    localEval += 1.4 / roundWeight
+                    val commonType = getMostCommonType(card.quest.prerequisites)
+                    if (commonType == 2) {
+                        localEval+=0.2
+                    }
+                }
+                1 -> localEval += 1.5 / roundWeight
+                0 -> localEval += 1.7 / roundWeight
+            }
+        }
+        return localEval
+
+    }
+    private fun evaluationMatchClueQuest(gameState: GameState, card: Card, roundWeight: Double): Double{
+        val playedRegionCards = gameState.playerList[gameState.currentPlayer].playerRegionCards
+        var clueCounter = 0
+        var localEval = 0.0
+        if(checkNotNull(card.quest).types.contains(QuestType.CLUE))
+        playedRegionCards.forEach {card->
+            if (card.clue){
+                clueCounter++
+            }
+        }
+
+        when {
+            clueCounter >= playedRegionCards.size * 0.75 -> localEval+=1.8 / roundWeight
+            clueCounter >= playedRegionCards.size * 0.5  ->localEval+= 1.6 / roundWeight
+            clueCounter == 0 ->localEval+= 0.0
+            else-> localEval+=0.8 / roundWeight
+        }
+        return localEval
+    }
+
+    private fun evaluationMatchNightQuest(gameState: GameState, card: Card, roundWeight: Double): Double{
+        val playedRegionCards = gameState.playerList[gameState.currentPlayer].playerRegionCards
+        var nightCounter = 0
+        var localEval = 0.0
+        if(checkNotNull(card.quest).types.contains(QuestType.CLUE))
+            playedRegionCards.forEach {card->
+                if (card.clue){
+                    nightCounter++
+                }
+            }
+
+        when {
+            nightCounter >= playedRegionCards.size * 0.75 -> localEval+=1.1 / roundWeight
+            nightCounter >= playedRegionCards.size * 0.5  ->localEval+= 0.7 / roundWeight
+            nightCounter == 0 ->localEval+= 0.0
+            else-> localEval+=0.3 / roundWeight
+        }
+        return localEval
+    }
+    private fun evaluationMatchRegionQuest(gameState: GameState, card: Card, roundWeight: Double): Double{
+        val playedRegionCards = gameState.playerList[gameState.currentPlayer].playerRegionCards
+        var localEval = 0.0
+        var mostCommonregionCounter = mostCommonregionCounter(playedRegionCards,card)
+
+        when {
+            mostCommonregionCounter >= playedRegionCards.size * 0.75 -> localEval+=1.5 / roundWeight
+            mostCommonregionCounter >= playedRegionCards.size * 0.5  ->localEval+= 1.3 / roundWeight
+            mostCommonregionCounter == 0 ->localEval+= 0.0
+            else-> localEval+=0.8 / roundWeight
+        }
+        return localEval
+    }
+    private fun evaluationMatchWonderQuest(gameState: GameState, card: Card, roundWeight: Double): Double{
+        val playedRegionCards = gameState.playerList[gameState.currentPlayer].playerRegionCards
+        var localEval = 0.0
+        var mostCommonWonderCounter = mostCommonWonderCounter(playedRegionCards,card)
+
+        when {
+            mostCommonWonderCounter >= playedRegionCards.size * 0.75 -> localEval+=1.7 / roundWeight
+            mostCommonWonderCounter >= playedRegionCards.size * 0.5  ->localEval+= 1.5 / roundWeight
+            mostCommonWonderCounter == 0 ->localEval+= 0.0
+            else-> localEval+=0.8 / roundWeight
+        }
+        return localEval
+    }
+    private fun evaluationMatchPreq(gameState: GameState, card: Card, roundWeight: Double): Double{
+        val playedRegionCards = gameState.playerList[gameState.currentPlayer].playerRegionCards
+        var localEval = 0.0
+        var mostCommonPreqCounter = mostCommonPreqCounter(playedRegionCards,card)
+        when {
+            mostCommonPreqCounter >= playedRegionCards.size * 0.75 -> localEval+=2.2 / roundWeight
+            mostCommonPreqCounter >= playedRegionCards.size * 0.5  ->localEval+= 1.8 / roundWeight
+            mostCommonPreqCounter == 0 ->localEval+= 0.0
+            else-> localEval+=1.5 / roundWeight
+        }
+        return localEval
+    }
+    private fun getMostCommonType(preqs: Wonders):Int{
+        return listOf(preqs.animal, preqs.mineral, preqs.plant).count {
+            it > 0
+        }
+    }
+    private fun mostCommonregionCounter(playedRegionCard: MutableList<Card>,card: Card): Int{
+        var blueCounter = 0
+        var greenCounter = 0
+        var yellowCounter = 0
+        var redCounter = 0
+        var allBiomeCounter = 0
+        val regionMap = mutableMapOf(
+            QuestType.BIOME_GREEN to 0,
+            QuestType.BIOME_BLUE to 0,
+            QuestType.BIOME_YELLOW to 0,
+            QuestType.BIOME_RED to 0,
+            QuestType.BIOME_ALL to 0
+        )
+
+        playedRegionCard.forEach { card->
+            if(card.quest!=null){
+                card.quest.types.forEach { questType->
+                    when(questType){
+                        QuestType.BIOME_YELLOW-> regionMap[QuestType.BIOME_YELLOW]= ++yellowCounter
+                        QuestType.BIOME_BLUE-> regionMap[QuestType.BIOME_BLUE]= ++blueCounter
+                        QuestType.BIOME_GREEN-> regionMap[QuestType.BIOME_GREEN] = ++greenCounter
+                        QuestType.BIOME_RED->regionMap[QuestType.BIOME_RED] = ++redCounter
+                        QuestType.BIOME_ALL->regionMap[QuestType.BIOME_ALL]= ++allBiomeCounter
+                        else -> {}
+                    }
+                }
+            }
+        }
+        val mostCommonRegionCounter = maxOf(yellowCounter,greenCounter,blueCounter,redCounter,allBiomeCounter)
+        val mostCommonRegion = regionMap.maxBy { it.value }.key
+        if(checkNotNull(card.quest).types.contains(mostCommonRegion)){
+            return mostCommonRegionCounter
+        }
+        return 0
+    }
+
+    private fun mostCommonWonderCounter(playedRegionCard: MutableList<Card>,card: Card): Int{
+        var animalCounter = 0
+        var plantCounter = 0
+        var mineralCounter = 0
+        val wondermap = mutableMapOf<QuestType,Int>(QuestType.WONDERS_ANIMAL to 0,
+            QuestType.WONDERS_MINERAL to 0,
+            QuestType.WONDERS_PLANT to 0)
+
+        playedRegionCard.forEach { card->
+            if(card.quest!=null){
+                card.quest.types.forEach { questType->
+                    when(questType){
+                        QuestType.WONDERS_PLANT-> wondermap[QuestType.BIOME_YELLOW]= ++plantCounter
+                        QuestType.WONDERS_ANIMAL-> wondermap[QuestType.BIOME_BLUE]= ++animalCounter
+                        QuestType.WONDERS_MINERAL-> wondermap[QuestType.BIOME_GREEN] = ++mineralCounter
+                        else->{}
+                    }
+                }
+            }
+        }
+        val mostCommonWonderCounter = maxOf(plantCounter,animalCounter,mineralCounter)
+        val mostCommonWonder = wondermap.maxBy { it.value }.key
+        if(checkNotNull(card.quest).types.contains(mostCommonWonder)){
+            return mostCommonWonderCounter
+        }
+        return 0
+    }
+    private fun mostCommonPreqCounter(playedRegionCard: MutableList<Card>,card: Card): Int{
+        val listALLPreqCards = mutableListOf<Int>(0,0,0)
+        val listCardPreq = listOf<Int>(checkNotNull(card.quest).prerequisites.mineral,checkNotNull(card.quest).prerequisites.animal,checkNotNull(card.quest).prerequisites.plant)
+        playedRegionCard.forEach {card ->
+            listALLPreqCards[0]+=checkNotNull(card.quest).prerequisites.mineral
+            listALLPreqCards[1]+=checkNotNull(card.quest).prerequisites.animal
+            listALLPreqCards[2]+=checkNotNull(card.quest).prerequisites.plant
+        }
+        val mostCommonAllPreqCounter = listALLPreqCards.max()
+        val mostCommonCardCounter = listCardPreq.max()
+        val mostCommonCardIndex = listALLPreqCards.indexOf(mostCommonAllPreqCounter)
+        val mostCommonAllPreqIndex = listCardPreq.indexOf(mostCommonCardCounter)
+        if(mostCommonAllPreqIndex == mostCommonCardIndex){
+            return mostCommonAllPreqCounter
+        }
+        return 0
+    }
+
 
 }
 
