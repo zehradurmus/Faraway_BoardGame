@@ -61,7 +61,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
         val gameState = GameState(
             currentPlayer = 0, round = 1, isOnline = isOnline,
-            simSpeed = 1000, random = random, advanced = advanced
+            simSpeed = 100, random = random, advanced = advanced
         )
 
         val game = Faraway(gameState)
