@@ -183,7 +183,9 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
         rootService.playerActionService.endTurn()
     }
 
-    // Struct of cards and its corresponding value for the advanced cards selection
+    /**
+     * Struct of cards and its corresponding value for the advanced cards selection
+     */
     data class ValueCard(
         val card: Card,
         val value: Double

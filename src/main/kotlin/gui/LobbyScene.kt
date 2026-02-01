@@ -175,14 +175,12 @@ class LobbyScene(
     init {
         background = ImageVisual("MainMenuBackground.png")
 
-        addComponents(
-            titleLabel,
-            roomCodeLabel,
-            leaveButton,
-            *playerLabels.toTypedArray(),
-            *upButtons.toTypedArray(),
-            *downButtons.toTypedArray(),
-        )
+        addComponents(titleLabel, roomCodeLabel, leaveButton)
+
+        playerLabels.forEach { addComponents(it) }
+        upButtons.forEach { addComponents(it) }
+        downButtons.forEach { addComponents(it) }
+
         startButton?.let { addComponents(it) }
         advancedButton?.let { addComponents(it) }
         randomizeButton?.let { addComponents(it) }
@@ -191,6 +189,7 @@ class LobbyScene(
         rebuildPlayerList()
         updateAdvancedVisual()
     }
+
 
     private fun rebuildPlayerList() {
         for (i in 0 until maxPlayers) {

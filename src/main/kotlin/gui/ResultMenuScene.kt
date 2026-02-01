@@ -39,7 +39,6 @@ class ResultMenuScene(
     private val tableH = 860
 
 
-
     private val tableImage = Label(
         posX = tableX,
         posY = tableY,
@@ -191,10 +190,9 @@ class ResultMenuScene(
     }
 
 
-
     private val storyBox = sectionBox(80, 180, 1720, 200)
     private val sanctBox = sectionBox(80, 410, 1720, 200)
-    private val handBox  = sectionBox(80, 640, 1720, 200)
+    private val handBox = sectionBox(80, 640, 1720, 200)
 
     private val storyLabel = Label(
         posX = 80, posY = 170, width = 220, height = 44,
@@ -225,8 +223,7 @@ class ResultMenuScene(
 
     private val storySlots = createCardSlots(240, 215, 12)
     private val sanctSlots = createCardSlots(240, 470, 12)
-    private val handSlots  = createCardSlots(240, 750, 10)
-
+    private val handSlots = createCardSlots(240, 750, 10)
 
 
     init {
@@ -234,13 +231,10 @@ class ResultMenuScene(
 
         addComponents(
             tableImage,
-            *scoreMatrix.flatten().toTypedArray(),
-            *playerButtons.toTypedArray(),
             winnerHeader,
             winnerBody,
             restartButton,
             quitButton,
-
             overlayBackdrop,
             overlayPanel,
             overlayTitle,
@@ -250,18 +244,17 @@ class ResultMenuScene(
             handBox,
             storyLabel,
             sanctLabel,
-            handLabel,
-            *storySlots.toTypedArray(),
-            *sanctSlots.toTypedArray(),
-            *handSlots.toTypedArray()
+            handLabel
         )
+
+        scoreMatrix.flatten().forEach { addComponents(it) }
+        playerButtons.forEach { addComponents(it) }
+
+        storySlots.forEach { addComponents(it) }
+        sanctSlots.forEach { addComponents(it) }
+        handSlots.forEach { addComponents(it) }
     }
 
-    private fun sectionBox(x: Int, y: Int, w: Int, h: Int) =
-        Label(posX = x, posY = y, width = w, height = h, text = "").apply {
-            visual = ColorVisual(240, 240, 240, 255)
-            isVisible = false
-        }
 
     private fun pxX(rel: Double): Int = (tableX + tableW * rel).toInt()
     private fun pxY(rel: Double): Int = (tableY + tableH * rel).toInt()
@@ -293,42 +286,44 @@ class ResultMenuScene(
         val player = game.gameState.playerList[playerIndex]
 
         overlayVisible = true
-        overlayBackdrop.isVisible = true
-        overlayPanel.isVisible = true
-        overlayTitle.isVisible = true
-        overlayClose.isVisible = true
 
-        storyBox.isVisible = true
-        sanctBox.isVisible = true
-        handBox.isVisible = true
-        storyLabel.isVisible = true
-        sanctLabel.isVisible = true
-        handLabel.isVisible = true
+        //Result UI AUSBLENDEN
+        setResultUiVisible(false)
+
+        //Overlay EINBLENDEN
+        setOverlayVisible(true)
+
+        //Overlay nach vorne
+        overlayBackdrop.toFront()
+        overlayPanel.toFront()
+        overlayTitle.toFront()
+        overlayClose.toFront()
+
+        storyBox.toFront()
+        sanctBox.toFront()
+        handBox.toFront()
+        storyLabel.toFront()
+        sanctLabel.toFront()
+        handLabel.toFront()
 
         overlayTitle.text = "${player.name.uppercase()}'S EXPLORATION"
 
         setCardsIntoSlots(player.playerRegionCards, storySlots)
         setCardsIntoSlots(player.playerSanctuaryCards, sanctSlots)
         setCardsIntoSlots(player.handCards, handSlots)
+
+        // Karten nach vorne
+        storySlots.forEach { it.toFront() }
+        sanctSlots.forEach { it.toFront() }
+        handSlots.forEach { it.toFront() }
     }
 
     private fun closeOverlay() {
         overlayVisible = false
-
-        overlayBackdrop.isVisible = false
-        overlayPanel.isVisible = false
-        overlayTitle.isVisible = false
-        overlayClose.isVisible = false
-
-        storyBox.isVisible = false
-        sanctBox.isVisible = false
-        handBox.isVisible = false
-        storyLabel.isVisible = false
-        sanctLabel.isVisible = false
-        handLabel.isVisible = false
-
-        (storySlots + sanctSlots + handSlots).forEach { it.isVisible = false }
+        setOverlayVisible(false)
+        setResultUiVisible(true)
     }
+
 
     private fun setCardsIntoSlots(cards: List<Card>, slots: List<CardView>) {
         slots.forEach {
@@ -346,7 +341,6 @@ class ResultMenuScene(
             slots[i].isVisible = true
         }
     }
-
 
 
     override fun refreshAfterGameEnd() {
@@ -376,6 +370,43 @@ class ResultMenuScene(
         winnerBody.text = "${winnerName.uppercase()}\n\n$winnerPoints POINTS"
 
         if (overlayVisible) closeOverlay()
+    }
+
+    private fun sectionBox(x: Int, y: Int, w: Int, h: Int) =
+        Label(posX = x, posY = y, width = w, height = h, text = "").apply {
+            visual = ColorVisual(240, 240, 240, 255)
+            isVisible = false
+        }
+
+    private fun setResultUiVisible(visible: Boolean) {
+        tableImage.isVisible = visible
+
+        scoreMatrix.flatten().forEach { it.isVisible = visible }
+        playerButtons.forEach { it.isVisible = visible }
+
+        winnerHeader.isVisible = visible
+        winnerBody.isVisible = visible
+        restartButton.isVisible = visible
+        quitButton.isVisible = visible
+    }
+
+    private fun setOverlayVisible(visible: Boolean) {
+        overlayBackdrop.isVisible = visible
+        overlayPanel.isVisible = visible
+        overlayTitle.isVisible = visible
+        overlayClose.isVisible = visible
+
+        storyBox.isVisible = visible
+        sanctBox.isVisible = visible
+        handBox.isVisible = visible
+
+        storyLabel.isVisible = visible
+        sanctLabel.isVisible = visible
+        handLabel.isVisible = visible
+
+        if (!visible) {
+            (storySlots + sanctSlots + handSlots).forEach { it.isVisible = false }
+        }
     }
 
 

@@ -14,9 +14,9 @@ class NetworkServiceTest {
     private lateinit var rootServiceGuest: RootService
 
     private val playerTypes = mutableListOf(PlayerType.PLAYER, PlayerType.PLAYER)
-    companion object {
-        const val NETWORK_SECRET = "SoFarAway"
-    }
+
+
+
 
 
     /**
@@ -90,7 +90,7 @@ class NetworkServiceTest {
         rootServiceGuest.waitForState(ConnectionState.PLAYING_SELECT_REGION_CARD)
         assertTrue(game.gameState.playerList[0].handCards.size == 2)
         assertTrue(game.gameState.playerList[1].handCards.size == 3)
-        rootServiceGuest.playerActionService.playRegionCard(game.gameState.playerList[1].handCards[0])
+        rootServiceGuest.playerActionService.playRegionCard(game2.gameState.playerList[1].handCards[0])
         rootServiceGuest.playerActionService.endTurn()
 
         if(id1 < id2){
@@ -100,14 +100,14 @@ class NetworkServiceTest {
             rootServiceHost.playerActionService.endTurn()
             rootServiceHost.waitForState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
             rootServiceGuest.waitForState(ConnectionState.PLAYING_PHASE_TWO)
-            rootServiceGuest.playerActionService.pickRegionCard(game.gameState.newRegionsField[1])
+            rootServiceGuest.playerActionService.pickRegionCard(game2.gameState.newRegionsField[1])
             rootServiceGuest.playerActionService.endTurn()
             rootServiceHost.waitForState(ConnectionState.PLAYING_SELECT_REGION_CARD)
 
         }else {
             rootServiceGuest.waitForState(ConnectionState.PLAYING_PHASE_TWO)
             rootServiceHost.waitForState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
-            rootServiceGuest.playerActionService.pickRegionCard(game.gameState.newRegionsField[0])
+            rootServiceGuest.playerActionService.pickRegionCard(game2.gameState.newRegionsField[0])
             rootServiceGuest.playerActionService.endTurn()
             rootServiceGuest.waitForState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
             rootServiceHost.waitForState(ConnectionState.PLAYING_PHASE_TWO)
@@ -156,7 +156,8 @@ class NetworkServiceTest {
             advCardsHost[0],advCardsHost[1],advCardsHost[2])
         Thread.sleep(1000)
 
-        rootServiceGuest.playerActionService.pickAdvancedHandCards(guestGame.gameState.playerList[1],advCardsGuest[0],advCardsGuest[1],advCardsGuest[2])
+        rootServiceGuest.playerActionService.pickAdvancedHandCards(guestGame.gameState.playerList[1],
+            advCardsGuest[0],advCardsGuest[1],advCardsGuest[2])
         rootServiceGuest.waitForState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
         rootServiceHost.waitForState(ConnectionState.PLAYING_SELECT_REGION_CARD)
 
@@ -183,6 +184,11 @@ class NetworkServiceTest {
         }
         error("Did not arrive at state $state after waiting $timeout ms")
     }
-
+    /**
+     * constant object for [NETWORK_SECRET] as SoFarAway
+     */
+    companion object {
+        const val NETWORK_SECRET = "SoFarAway"
+    }
 
 }
