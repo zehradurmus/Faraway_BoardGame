@@ -11,6 +11,7 @@ import tools.aqua.bgw.core.Color
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
+import tools.aqua.bgw.components.gamecomponentviews.CardView
 
 /**
  * Result screen that displays each player's score after the game ends.
@@ -32,11 +33,13 @@ class ResultMenuScene(
 
     private val imageLoader = CardImageLoader()
 
-    private val tableX = 70
+    private val tableX = 40
     private val tableY = 120
-    private val tableW = 1180
+    private val tableW = 1250
     private val tableH = 860
 
+    private fun pxX(rel: Double): Int = (tableX + tableW * rel).toInt()
+    private fun pxY(rel: Double): Int = (tableY + tableH * rel).toInt()
 
     private val tableImage = Label(
         posX = tableX,
@@ -44,29 +47,29 @@ class ResultMenuScene(
         width = tableW,
         height = tableH,
         text = ""
-    ).apply { visual = ImageVisual("ResultTable.png") }
+    ).apply { visual = ImageVisual("ResultTableNeu.png") }
 
-    private val colX = listOf(
-        0.245,
-        0.385,
-        0.525,
-        0.665,
-        0.805,
-        0.945
+    private val xPosition = listOf(
+        0.150,
+        0.300,
+        0.440,
+        0.580,
+        0.730,
+        0.870
     )
 
 
     private val rowY = listOf(
-        0.130,
-        0.220,
-        0.310,
-        0.400,
-        0.490,
+        0.100,
+        0.180,
+        0.280,
+        0.380,
+        0.470,
         0.580,
         0.670,
         0.760,
         0.850,
-        0.945
+        0.940
     )
 
     private val cellW = 130
@@ -75,7 +78,7 @@ class ResultMenuScene(
     private val scoreMatrix: List<List<Label>> = List(10) { row ->
         List(6) { col ->
             Label(
-                posX = pxX(colX[col]) - cellW / 2,
+                posX = pxX(xPosition[col]) - cellW / 2,
                 posY = pxY(rowY[row]) - cellH / 2,
                 width = cellW,
                 height = cellH,
@@ -89,12 +92,12 @@ class ResultMenuScene(
     }
 
     private val playerBtnW = 150
-    private val playerBtnH = 44
+    private val playerBtnH = 25
 
     private val playerButtons: List<Button> = List(6) { col ->
         Button(
-            posX = pxX(colX[col]) - playerBtnW / 2,
-            posY = tableY + 18,
+            posX = pxX(xPosition[col]) - playerBtnW / 2,
+            posY = tableY + 10,
             width = playerBtnW,
             height = playerBtnH,
             text = "PLAYER ${col + 1}"
@@ -188,14 +191,18 @@ class ResultMenuScene(
         onMouseClicked = { closeOverlay() }
     }
 
-
+    private fun sectionBox(x: Int, y: Int, w: Int, h: Int) =
+        Label(posX = x, posY = y, width = w, height = h, text = "").apply {
+            visual = ColorVisual(240, 240, 240, 255)
+            isVisible = false
+        }
 
     private val storyBox = sectionBox(80, 180, 1720, 200)
     private val sanctBox = sectionBox(80, 410, 1720, 200)
     private val handBox  = sectionBox(80, 640, 1720, 200)
 
     private val storyLabel = Label(
-        posX = 100, posY = 195, width = 220, height = 44,
+        posX = 80, posY = 170, width = 220, height = 44,
         text = "STORY:", alignment = Alignment.CENTER
     ).apply {
         visual = ColorVisual(0, 0, 0, 0)
@@ -204,7 +211,7 @@ class ResultMenuScene(
     }
 
     private val sanctLabel = Label(
-        posX = 100, posY = 425, width = 260, height = 44,
+        posX = 80, posY = 425, width = 260, height = 44,
         text = "SANCTUARIES:", alignment = Alignment.CENTER
     ).apply {
         visual = ColorVisual(0, 0, 0, 0)
@@ -213,7 +220,7 @@ class ResultMenuScene(
     }
 
     private val handLabel = Label(
-        posX = 100, posY = 655, width = 240, height = 44,
+        posX = 80, posY = 680, width = 240, height = 44,
         text = "HAND-CARDS:", alignment = Alignment.CENTER
     ).apply {
         visual = ColorVisual(0, 0, 0, 0)
@@ -221,74 +228,31 @@ class ResultMenuScene(
         isVisible = false
     }
 
-    private val storySlots = createCardSlots(340, 215, 12)
-    private val sanctSlots = createCardSlots(340, 445, 12)
-    private val handSlots  = createCardSlots(340, 675, 10)
+    private val storySlots = createCardSlots(240, 215, 12)
+    private val sanctSlots = createCardSlots(240, 470, 12)
+    private val handSlots  = createCardSlots(240, 750, 10)
 
-
-
-
-
-    init {
-        background = ImageVisual("ResultBackground.png")
-
-        addComponents(tableImage)
-
-        scoreMatrix.flatten().forEach { addComponents(it) }
-        playerButtons.forEach { addComponents(it) }
-
-        addComponents(
-            winnerHeader,
-            winnerBody,
-            restartButton,
-            quitButton,
-            overlayBackdrop,
-            overlayPanel,
-            overlayTitle,
-            overlayClose,
-            storyBox,
-            sanctBox,
-            handBox,
-            storyLabel,
-            sanctLabel,
-            handLabel
-        )
-
-        storySlots.forEach { addComponents(it) }
-        sanctSlots.forEach { addComponents(it) }
-        handSlots.forEach { addComponents(it) }
-    }
-
-    private fun pxX(rel: Double): Int = (tableX + tableW * rel).toInt()
-    private fun pxY(rel: Double): Int = (tableY + tableH * rel).toInt()
-
-    private fun sectionBox(x: Int, y: Int, w: Int, h: Int) =
-        Label(posX = x, posY = y, width = w, height = h, text = "").apply {
-            visual = ColorVisual(240, 240, 240, 255)
-            isVisible = false
-        }
-
-
-    private fun createCardSlots(startX: Int, startY: Int, max: Int): List<Label> {
-
-        val w = 150
+    private fun createCardSlots(startX: Int, startY: Int, max: Int): List<CardView> {
+        val w = 170
         val h = 200
+        val gap = 22
 
-        val gap = 40
+        val dummyFront = imageLoader.getBackside(false)
 
         return List(max) { i ->
-            Label(
+            CardView(
                 posX = startX + i * (w + gap),
                 posY = startY,
                 width = w,
                 height = h,
-                text = ""
+                front = dummyFront
             ).apply {
-                visual = ColorVisual(255, 255, 255, 0)
                 isVisible = false
+                showFront()
             }
         }
     }
+
 
     private fun openOverlay(playerIndex: Int) {
         val game = rootService.currentGame ?: return
@@ -315,7 +279,6 @@ class ResultMenuScene(
         setCardsIntoSlots(player.handCards, handSlots)
     }
 
-
     private fun closeOverlay() {
         overlayVisible = false
 
@@ -334,17 +297,24 @@ class ResultMenuScene(
         (storySlots + sanctSlots + handSlots).forEach { it.isVisible = false }
     }
 
-    private fun setCardsIntoSlots(cards: List<Card>, slots: List<Label>) {
+    private fun setCardsIntoSlots(cards: List<Card>, slots: List<CardView>) {
         slots.forEach {
             it.isVisible = false
-            it.visual = ColorVisual(255, 255, 255, 0)
+            it.showFront()
         }
+
         val n = minOf(cards.size, slots.size)
         for (i in 0 until n) {
-            slots[i].visual = imageLoader.getCardImage(cards[i].id)
+            val img = imageLoader.getCardImage(cards[i].id)
+
+            slots[i].frontVisual = img
+
+            slots[i].showFront()
             slots[i].isVisible = true
         }
     }
+
+
 
     override fun refreshAfterGameEnd() {
         val game = rootService.currentGame ?: return
@@ -373,5 +343,33 @@ class ResultMenuScene(
         winnerBody.text = "${winnerName.uppercase()}\n\n$winnerPoints POINTS"
 
         if (overlayVisible) closeOverlay()
+    }
+
+    init {
+        background = ImageVisual("ResultBackground.png")
+
+        addComponents(
+            tableImage,
+            *scoreMatrix.flatten().toTypedArray(),
+            *playerButtons.toTypedArray(),
+            winnerHeader,
+            winnerBody,
+            restartButton,
+            quitButton,
+
+            overlayBackdrop,
+            overlayPanel,
+            overlayTitle,
+            overlayClose,
+            storyBox,
+            sanctBox,
+            handBox,
+            storyLabel,
+            sanctLabel,
+            handLabel,
+            *storySlots.toTypedArray(),
+            *sanctSlots.toTypedArray(),
+            *handSlots.toTypedArray()
+        )
     }
 }

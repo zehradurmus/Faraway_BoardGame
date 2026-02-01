@@ -10,36 +10,26 @@ import tools.aqua.bgw.core.BoardGameApplication
  *
  * Creates RootService and all scenes and controls scene switching.
  */
-class FarawayApplication :
-    BoardGameApplication("Faraway"), Refreshable {
+class FarawayApplication : BoardGameApplication("Faraway"), Refreshable {
 
     val rootService = RootService()
 
-    private lateinit var mainMenuScene: MainMenuScene
-    private lateinit var setPlayerOrderScene: SetPlayerOrderScene
-    private lateinit var hostScene: HostScene
-    private lateinit var lobbyScene: LobbyScene
-    private lateinit var waitingForHostScene: WaitingForHostScene
     private val gameScene = GameScene(rootService)
-    private val resultMenuScene = ResultMenuScene(
-        rootService = rootService,
-        onRestart = {
-            showMenuScene(mainMenuScene)
-        },
-        onQuit = {
-            exit()
-        }
-    )
-
-
     private val advancedSelectionScene = AdvancedSelectionScene(rootService)
 
-    init {
-        mainMenuScene = MainMenuScene(
-            //rootService = rootService,
+    private val resultMenuScene = ResultMenuScene(
+        rootService = rootService,
+        onRestart = { showMenuScene(mainMenuScene) },
+        onQuit = { exit() }
+    )
+
+     //MainMenu als lazy, damit es in Callbacks (onRestart etc.) sauber referenzierbar ist, ohne lateinit.
+
+    private val mainMenuScene: MainMenuScene by lazy {
+        MainMenuScene(
 
             onLocal = {
-                setPlayerOrderScene = SetPlayerOrderScene(
+                val setPlayerOrderScene = SetPlayerOrderScene(
                     rootService = rootService,
                     onBackToMain = { showMenuScene(mainMenuScene) }
                 )
@@ -48,22 +38,24 @@ class FarawayApplication :
             },
 
             onHost = {
-                hostScene = HostScene(
+                val hostScene = HostScene(
                     rootService = rootService,
                     onBackToMain = {
                         rootService.networkService.disconnect()
                         showMenuScene(mainMenuScene)
                     },
-                    onCreatedRoom = { roomCode ->
-                        val initialNames = rootService.networkService.client?.allPlayerNames?:
-                            listOf(rootService.networkService.client?.playerName ?: "Host")
-                        val initialTypes = MutableList(initialNames.size) { PlayerType.PLAYER }
 
+                    onCreatedRoom = { roomCode ->
+                        val initialNames =
+                            rootService.networkService.client?.allPlayerNames
+                                ?: listOf(rootService.networkService.client?.playerName ?: "Host")
+
+                        val initialTypes = MutableList(initialNames.size) { PlayerType.PLAYER }
                         if (initialTypes.isNotEmpty()) {
                             initialTypes[0] = rootService.networkService.myLocalPlayerType
                         }
 
-                        lobbyScene = LobbyScene(
+                        val lobbyScene = LobbyScene(
                             rootService = rootService,
                             advancedInitial = false,
                             isHost = true,
@@ -75,14 +67,17 @@ class FarawayApplication :
                                 showMenuScene(mainMenuScene)
                             }
                         )
+
                         rootService.networkService.onPlayerListUpdated = { names ->
                             lobbyScene.updateLobby(newNames = names)
                         }
+
                         rootService.addRefreshable(lobbyScene)
                         showMenuScene(lobbyScene)
                     },
+
                     onJoinedRoom = { roomCode ->
-                        waitingForHostScene = WaitingForHostScene(
+                        val waitingForHostScene = WaitingForHostScene(
                             roomCode = roomCode,
                             onLeaveToMain = {
                                 rootService.networkService.disconnect()
@@ -93,6 +88,7 @@ class FarawayApplication :
                         showMenuScene(waitingForHostScene)
                     }
                 )
+
                 rootService.addRefreshable(hostScene)
                 showMenuScene(hostScene)
             },
@@ -102,24 +98,20 @@ class FarawayApplication :
                 showGameScene(gameScene)
             },
 
-            onExit = {
-                exit()
-            }
+            onExit = { exit() }
         )
+    }
 
-        gameScene.onQuitGame = {
-            showMenuScene(mainMenuScene)
-        }
+    init {
+        gameScene.onQuitGame = { showMenuScene(mainMenuScene) }
 
         rootService.addRefreshables(
             this,
             mainMenuScene,
             gameScene,
             advancedSelectionScene,
-            resultMenuScene,
+            resultMenuScene
         )
-
-
 
         showMenuScene(mainMenuScene)
     }

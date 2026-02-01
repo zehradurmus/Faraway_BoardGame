@@ -186,7 +186,6 @@ class SetPlayerOrderScene(
         updateAdvancedVisual()
     }
     private fun createRow(defaultName: String): PlayerRow {
-        // standard: human
         var currentType = PlayerType.PLAYER
         val typeButton = Button(width = 130, height = 35, posX = 0,
             posY = 0, text = "👤Human", font = Font(size = 18, color = Color.WHITE),
