@@ -438,9 +438,9 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
         val playedRegionCards = gameState.playerList[gameState.currentPlayer].playerRegionCards
         var nightCounter = 0
         var localEval = 0.0
-        if(checkNotNull(card.quest).types.contains(QuestType.CLUE))
+        if(checkNotNull(card.quest).types.contains(QuestType.NIGHT))
             playedRegionCards.forEach {card->
-                if (card.clue){
+                if (card.time.night){
                     nightCounter++
                 }
             }
@@ -538,12 +538,13 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
             QuestType.WONDERS_MINERAL to 0,
             QuestType.WONDERS_PLANT to 0)
 
+
         playedRegionCard.forEach { card->
             card.quest?.types?.forEach { questType->
                 when(questType){
-                    QuestType.WONDERS_PLANT-> wondermap[QuestType.BIOME_YELLOW]= ++plantCounter
-                    QuestType.WONDERS_ANIMAL-> wondermap[QuestType.BIOME_BLUE]= ++animalCounter
-                    QuestType.WONDERS_MINERAL-> wondermap[QuestType.BIOME_GREEN] = ++mineralCounter
+                    QuestType.WONDERS_PLANT-> wondermap[QuestType.WONDERS_PLANT]= ++plantCounter
+                    QuestType.WONDERS_ANIMAL-> wondermap[QuestType.WONDERS_ANIMAL]= ++animalCounter
+                    QuestType.WONDERS_MINERAL-> wondermap[QuestType.WONDERS_MINERAL] = ++mineralCounter
                     else->{}
                 }
             }
@@ -572,7 +573,6 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
         }
         return 0
     }
-
 
 }
 
