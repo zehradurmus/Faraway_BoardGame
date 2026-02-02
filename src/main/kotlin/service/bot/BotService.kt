@@ -337,9 +337,11 @@ class BotService(private val rootService: RootService) : Refreshable, AbstractRe
         for (prev in played) {
             val quest = prev.quest ?: continue
 
-            if (quest.types.contains(QuestType.BIOME_BLUE) ||
-                quest.types.contains(QuestType.BIOME_GREEN) ||
-                quest.types.contains(QuestType.BIOME_RED) ||
+            val questTypes = quest.types.contains(QuestType.BIOME_BLUE) ||
+                    quest.types.contains(QuestType.BIOME_GREEN) ||
+                    quest.types.contains(QuestType.BIOME_RED)
+
+            if (questTypes ||
                 quest.types.contains(QuestType.BIOME_YELLOW) ||
                 quest.types.contains(QuestType.BIOME_ALL)
             ) {
